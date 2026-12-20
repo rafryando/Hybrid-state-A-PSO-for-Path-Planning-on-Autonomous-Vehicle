@@ -29,3 +29,6 @@ Detail yang tidak disebut naskah rev14. Satu baris per asumsi.
 | R7: k_b dimajukan 2 m sepanjang jalur lama per percobaan, selama waktu < t_bud; lewat t_bud → HOLD. Ulang R2 setelah "buang" maksimal 3 kali, lalu HOLD. | Langkah majunya tidak disebut naskah. | 3.2.2.6 R7 |
 | Jendela lokal R4/R5 = kotak pembatas sampel k_a..k_b + 8 m; EDT diambil dari peta penuh. Kunci keadaan awal q_a: mode dan κ terdekat di K dari jalur lama. | Membatasi peta Dijkstra h_h untuk q_b. | 3.2.2.6 R4 |
 | Simulator: pose yang dibaca R2 = pose saat kejadian O_new; selama perencanaan kendaraan terus bergerak u_max·(waktu berjalan). Saat HOLD kendaraan menempuh u·t_lat lalu mengerem a_dec. | t_lat dan t_pose sudah masuk rumus k_a (R3). | 3.2.2.6 |
+| R5: tenggat PSO segmen disisihkan 2 × waktu pembentukan + validasi kandidat P0 segmen agar validasi G (R6) selesai sebelum t_bud. | Tanpa ini t_rep melewati t_bud 0.05–0.7 s. | 3.2.2.6 R5 |
+| Set tuning G = 10 pasang G5 di `run_global.G5_PAIRS` + koridor L; set tuning L = 10 instans L1 jalan lurus. Pasangan evaluasi G5 harus lain. | Skenario lengkap (Fase 8) belum dibangun. | 3.3 |
+| Kriteria pemilihan set bobot: κ maks terkecil bila panjang dan clearance setara (beda < 1%). | Naskah tidak menyebut kriteria. | 3.2.2.4, 3.3 |

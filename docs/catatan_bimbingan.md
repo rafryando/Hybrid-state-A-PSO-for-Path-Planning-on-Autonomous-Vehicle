@@ -37,3 +37,12 @@ Pilihan yang bisa dibahas (belum diterapkan):
   t_rep melewati t_bud karena validasi dan PSO dijalankan setelah tenggat pencarian.
 - Kriteria keberhasilan 4 (p95 t_rep ≤ t_bud) belum terpenuhi dengan spesifikasi saat ini. Opsi untuk dibahas
   sama dengan di atas (weighted A*, kunci sel tanpa κ/μ, numba, rute dua tingkat).
+
+## Hasil tuning (2026-12-20, rincian di docs/tuning.md)
+
+- Penyebab utama lambatnya Hybrid A* adalah heuristik tanpa bobot. Dengan h_weight 2 dan h_factor 1.0
+  (`configs/planner_tuned.yaml`): G5 10/10 (rev14 6/10), replan RP2 15/15 dengan p95 t_rep 0.86 s ≤ t_bud.
+  Harga: P0 bukan lagi optimal (paling buruk +6.1% panjang di set tuning).
+- Perlu keputusan pembimbing: memakai konfigurasi tuned (mengubah Tabel 3.5 dan menambah h_weight)
+  atau tetap rev14. Kode default masih rev14; tuned dipilih dengan `--config tuned`.
+- ε_S = 0.2169, ε_δ = 0.4136 sudah dihitung dengan prosedur naskah. Set bobot terpilih W2.

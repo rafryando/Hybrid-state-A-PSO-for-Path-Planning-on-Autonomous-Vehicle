@@ -139,7 +139,8 @@ class LiveApp:
         lab(row1, "Metode")
         ttk.Combobox(row1, textvariable=self.v_method, values=["P", "B3", "B0"], width=4,
                      state="readonly").pack(side="left")
-        self.v_w = tk.StringVar(value="W1")
+        wname = next((n for n in ("W1", "W2", "W3") if weight_set(n) == dict(self.P.pso.weights)), "W1")
+        self.v_w = tk.StringVar(value=wname)
         lab(row1, "Bobot")
         ttk.Combobox(row1, textvariable=self.v_w, values=["W1", "W2", "W3"], width=4,
                      state="readonly").pack(side="left")
@@ -663,7 +664,11 @@ def main(argv=None):
     ap.add_argument("--auto", action="store_true", help="langsung rencanakan saat dibuka")
     ap.add_argument("--snapshot", default=None,
                     help="(uji) rencanakan, tambah satu rintangan, simpan tangkapan jendela lalu tutup")
+    ap.add_argument("--config", default=None, help="rev14 (naskah) atau tuned (configs/planner_tuned.yaml)")
     a = ap.parse_args(argv)
+    if a.config:
+        import os
+        os.environ["HAPSO_PLANNER"] = a.config
     root = tk.Tk()
     app = LiveApp(root, a.start, a.goal, a.method, a.seed)
     if a.auto or a.snapshot:

@@ -73,6 +73,8 @@ class HybridAStar:
         self.R = P.vehicle.R_min
         self.cx, self.rho, self.dm = P.env.circle_x, P.env.rho, P.env.d_margin
         self.dtheta = P.search.dtheta
+        self.w = P.search.h_weight
+        self.key_k = P.search.key_kappa
         self.n_theta = int(round(2 * math.pi / self.dtheta))
         self.mode_ix = {m: i for i, m in enumerate(self.prims.modes)}
         # tabel successor per (mode, ikappa) dalam bentuk array agar cek tabrakan tervektorisasi
@@ -95,7 +97,7 @@ class HybridAStar:
         r = self.gm.resolution
         it = int((th % (2 * math.pi)) / self.dtheta) % self.n_theta
         return (math.floor((x - self.gm.origin[0]) / r), math.floor((y - self.gm.origin[1]) / r),
-                it, self.mode_ix[mode], ik)
+                it, self.mode_ix[mode], ik if self.key_k else 0)
 
     def sample_segments(self, segs, step):
         """Sampel pose sepanjang segmen dengan interval <= step (tanpa titik awal segmen pertama)."""
@@ -154,7 +156,8 @@ class HybridAStar:
         keys = [self._key(start[0], start[1], start[2], start_mode, start_ikappa)]
         best = {keys[0]: 0}
         closed = set()
-        heap = [(h0, 0, False)]
+        w = self.w
+        heap = [(w * h0, 0, False)]
         exp, explored, last_report = 0, [], 0
 
         def chain(nid):
@@ -172,7 +175,7 @@ class HybridAStar:
                 continue
             x, y, th, g = X[nid], Y[nid], T[nid], G[nid]
             if use_rs and not exact:
-                fe = g + max(HH[nid], reeds_shepp.length((x, y, th), goal, self.R))
+                fe = g + w * max(HH[nid], reeds_shepp.length((x, y, th), goal, self.R))
                 if fe > f + 1e-9:                     # evaluasi h_RS tertunda: f naik, masuk ulang
                     heapq.heappush(heap, (fe, nid, True))
                     continue
@@ -223,7 +226,7 @@ class HybridAStar:
                 G.append(ng); PAR.append(nid); PRIM.append(p); HH.append(float(hv[j])); keys.append(k)
                 new = len(X) - 1
                 best[k] = new
-                heapq.heappush(heap, (ng + float(hv[j]), new, not use_rs))
+                heapq.heappush(heap, (ng + w * float(hv[j]), new, not use_rs))
         yield done(False, "open_empty", exp=exp, explored=explored)
 
     def search(self, start, goal, **kw):

@@ -24,7 +24,11 @@ def main():
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--budget", type=float, default=None, help="ganti t_bud (s) untuk eksplorasi")
     ap.add_argument("--out", default="out/replan")
+    ap.add_argument("--config", default=None, help="rev14 (naskah) atau tuned (configs/planner_tuned.yaml)")
     a = ap.parse_args()
+    if a.config:
+        import os
+        os.environ["HAPSO_PLANNER"] = a.config
     P = load_params()
     g = np.ones((70, 400), np.int8)
     g[5:65, 5:395] = 0

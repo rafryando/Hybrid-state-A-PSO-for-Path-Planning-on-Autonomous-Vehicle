@@ -64,7 +64,11 @@ def main():
     ap.add_argument("--margin", type=float, default=30.0, help="margin koridor peta (m)")
     ap.add_argument("--max-expansions", type=int, default=None)
     ap.add_argument("--out", default="out/global")
+    ap.add_argument("--config", default=None, help="rev14 (naskah) atau tuned (configs/planner_tuned.yaml)")
     a = ap.parse_args()
+    if a.config:
+        import os
+        os.environ["HAPSO_PLANNER"] = a.config
     from hapso.params import weight_set
 
     P = load_params()

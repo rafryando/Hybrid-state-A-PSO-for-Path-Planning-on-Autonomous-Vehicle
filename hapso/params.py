@@ -97,6 +97,8 @@ class SearchParams:
     eps_theta: float
     N_max: int
     modes: tuple
+    h_weight: float = 1.0       # bobot heuristik f = g + w h (naskah: 1.0, tanpa bobot)
+    key_kappa: bool = True      # kunci sel memuat i_kappa (naskah: ya)
 
 
 @dataclass(frozen=True)
@@ -184,11 +186,18 @@ class Params:
         return self.vehicle.body_rear_x
 
 
+def planner_config_path(name: str | None = None) -> Path:
+    """configs/planner_<nama>.yaml; nama dari argumen, variabel lingkungan HAPSO_PLANNER, atau 'rev14'."""
+    import os
+    return CONFIG_DIR / f"planner_{name or os.environ.get('HAPSO_PLANNER', 'rev14')}.yaml"
+
+
 def load_params(vehicle_yaml: Path | None = None, planner_yaml: Path | None = None,
                 **overrides) -> Params:
-    """Muat parameter. overrides: mis. r_m=0.1 untuk uji sensitivitas resolusi."""
+    """Muat parameter. overrides: r_m=0.1 (sensitivitas resolusi), search={...}, pso={...}, replan={...}
+    (kunci sama dengan berkas YAML, mis. search={"dtheta_deg": 7.5}) untuk tuning."""
     v = yaml.safe_load(Path(vehicle_yaml or CONFIG_DIR / "vehicle_rev14.yaml").read_text())
-    p = yaml.safe_load(Path(planner_yaml or CONFIG_DIR / "planner_rev14.yaml").read_text())
+    p = yaml.safe_load(Path(planner_yaml or planner_config_path()).read_text())
 
     vehicle = VehicleParams(**{k: _effective(e) for k, e in v.items()},
                             status={k: e["status"] for k, e in v.items()})
@@ -197,16 +206,16 @@ def load_params(vehicle_yaml: Path | None = None, planner_yaml: Path | None = No
         env_cfg["r_m"] = overrides.pop("r_m")
     env = EnvParams(**{**env_cfg, "circle_x": tuple(env_cfg["circle_x"])})
 
-    s = dict(p["search"])
+    s = {**p["search"], **overrides.pop("search", {})}
     search = SearchParams(
         dtheta=math.radians(s.pop("dtheta_deg")), eps_theta=math.radians(s.pop("eps_theta_deg")),
         modes=tuple(s.pop("modes")), N_a=int(s.pop("N_a")), N_max=int(s.pop("N_max")), **s)
 
-    q = dict(p["pso"])
+    q = {**p["pso"], **overrides.pop("pso", {})}
     q["weights"] = dict(p["weight_sets"][q["weights"]])
     pso = PSOParams(**q)
 
-    r = dict(p["replan"])
+    r = {**p["replan"], **overrides.pop("replan", {})}
     replan = ReplanParams(eps_theta=math.radians(r.pop("eps_theta_deg")), **r)
 
     params = Params(vehicle=vehicle, env=env, search=search, pso=pso, replan=replan,

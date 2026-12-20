@@ -75,9 +75,10 @@ class LocalReplanner:
         K = np.array([-1, -0.5, 0, 0.5, 1]) * self.P.kappa_max
         return MODE_NAME[int(p.mu[k])], int(np.argmin(np.abs(K - p.kappa[k])))
 
-    def _segment(self, qa, qb, k_a, deadline, pts):
-        """R4 (+R5): Hybrid A* q_a -> q_b dalam batas waktu, lalu PSO segmen bila waktu cukup.
-        Mengembalikan daftar kandidat (nama, Path segmen, J) dan apakah PSO dipakai."""
+    def _segment(self, qa, qb, k_a, deadline, pts, check):
+        """R4 + R5 + R6 kandidat. Hybrid A* q_a -> q_b bertenggat; kandidat P0 segmen divalidasi lebih
+        dulu (check), lalu PSO segmen bila sisa waktu > t_PSO,min setelah menyisihkan 2 x waktu
+        validasi P0 untuk membentuk dan memvalidasi G. Mengembalikan (terbaik atau None, PSO dipakai, hasil R4)."""
         P = self.P
         sub = self._crop(pts)
         mode, ik = self._start_state(k_a)
@@ -86,19 +87,22 @@ class LocalReplanner:
         real = time.perf_counter() + max(deadline - self.clock(), 0.0)   # tenggat dalam jam nyata
         res = astar.search(qa, qb, start_mode=mode, start_ikappa=ik, heuristic=hh, deadline=real)
         if not res.success:
-            return [], False, res
+            return None, False, res
         seg0 = from_segments(res.segments, P, self.gm.version)
         norm = normalizer_from_p0(seg0, P, sub, self.weights)
-        cands = [("P0", seg0, float(norm.J(path_components(seg0, P, sub))))]
+        tv = time.perf_counter()
+        best = check("P0", seg0, float(norm.J(path_components(seg0, P, sub))), None)
+        reserve = 2.0 * (time.perf_counter() - tv)          # bentuk G + J + validasi, lihat ASSUMPTIONS
         used = False
         method = {"RP2": "P", "RP1": "P"}.get(self.strategy)
-        if method and deadline - self.clock() > P.replan.t_pso_min:      # R5
+        left = deadline - self.clock() - reserve
+        if method and left > P.replan.t_pso_min:                          # R5
             opt = RoutePSO(seg0, P, sub, method, self.seed, self.weights)
-            opt.run(time.perf_counter() + max(deadline - self.clock(), 0.0))
+            opt.run(time.perf_counter() + left)
             g = opt.path(map_version=self.gm.version)
-            cands.append(("G", g, float(norm.J(path_components(g, P, sub)))))
+            best = check("G", g, float(norm.J(path_components(g, P, sub))), best)
             used = True
-        return cands, used, res
+        return best, used, res
 
     # -------------------------------------------------------------- R1 - R7
     def on_obstacles(self, obstacles, pose_fn, before_send=None):
@@ -164,23 +168,25 @@ class LocalReplanner:
             out.k.update({"k_b": k_b})
             out.attempts += 1
             pts = np.column_stack([p.x[k_a:k_b + 1], p.y[k_a:k_b + 1]])
-            cands, used, res = self._segment(qa, qb, k_a, deadline, pts)
-            out.used_pso |= used
-            out.steps.append(("R4", res.reason, res.expansions))
-            best = None
-            for name, seg, J in cands:                      # R6 untuk tiap kandidat
+            def check(name, seg, J, best):                  # R6 untuk satu kandidat
                 tail = [] if full else [p.slice(k_b, len(p))]
-                new = rebuild([p.slice(k_c, k_a + 1), seg] + tail, P, self.gm.version)
                 if not full:
                     e = (seg.x[-1] - p.x[k_b], seg.y[-1] - p.y[k_b])
                     dth = abs(math.remainder(seg.theta[-1] - p.theta[k_b], 2 * math.pi))
                     if math.hypot(*e) > self.gm.resolution + 1e-9 or dth > P.replan.eps_theta + 1e-9:
                         out.steps.append(("R6", name, "sambungan"))
-                        continue
+                        return best
+                new = rebuild([p.slice(k_c, k_a + 1), seg] + tail, P, self.gm.version)
                 v = validate(new, P, self.gm)
                 out.steps.append(("R6", name, "lolos" if v.ok else ",".join(v.kinds())))
                 if v.ok and (best is None or J < best[2]):
-                    best = (name, new, J, seg)
+                    return (name, new, J, seg)
+                return best
+
+            n0 = len(out.steps)
+            best, used, res = self._segment(qa, qb, k_a, deadline, pts, check)
+            out.used_pso |= used
+            out.steps.insert(n0, ("R4", res.reason, res.expansions))
             if best is not None:
                 if before_send:
                     before_send()

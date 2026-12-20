@@ -1,0 +1,60 @@
+# HASIL TUNING (out/tuning/, docs/tuning.md). Sama dengan planner_rev14.yaml kecuali baris bertanda TUNING.
+# Pakai dengan --config tuned atau HAPSO_PLANNER=tuned. Belum disetujui pembimbing.
+# Tabel 3.5 (Hybrid A*), 3.6 (PSO), 3.2.2.2 (lingkungan), 3.2.2.6 (perencanaan ulang).
+# Sudut dalam derajat; loader mengubah ke radian.
+env:
+  r_m: 0.2                     # resolusi peta (m)
+  circle_x: [0.782, -0.075, -0.932]
+  rho: 0.89                    # jari-jari lingkaran footprint (m)
+  d_margin: 0.3
+  d_safe: 1.0
+  free_threshold: 0.5          # ambang probabilitas bebas saat rasterisasi ulang
+
+search:
+  dtheta_deg: 5.0
+  sp_factor: 1.5               # s_p = 1.5 * r_m
+  lambda_theta: 1.0            # m/rad
+  lambda_mu: 2.0               # m
+  lambda_b: 2.0                # m
+  h_factor: 1.0                # TUNING (naskah 0.92)
+  h_weight: 2.0                # TUNING: f = g + 2 h, weighted A* (naskah tanpa bobot)
+  N_a: 10
+  eps_theta_deg: 5.0           # toleransi tujuan; eps_xy = r_m
+  N_max: 200000
+  modes: [F, R]                # P: busur maju, busur mundur. Tambah C untuk crab-left eksploratif.
+
+path:
+  ds: 0.05
+
+pso:
+  N_p: 40
+  K_max: 60
+  c1: 1.5
+  c2: 1.5
+  d_max: 1.5
+  v_frac: 0.2                  # |V| <= 0.2 d_max
+  chi_max: 0.9
+  chi_min: 0.4
+  rb: 0.1                      # r_b ~ U(-0.1, 0.1)
+  m_max: 8
+  stall_tol: 1.0e-4
+  stall_iters: 10
+  eps_c: 0.02                  # toleransi kolinear (m), lihat ASSUMPTIONS
+  node_spacing_max: 5.0        # jarak maksimum antar key node sepanjang P0 (m), lihat ASSUMPTIONS
+  eps_S: 0.2169                # 1% median J_smooth P0 set tuning G5 (scripts/tune_objective.py)
+  eps_delta: 0.4136            # 1% median J_steering P0 set tuning G5
+  weights: W2                  # TUNING (naskah: dipilih di set tuning; W2 kappa maks terkecil)
+
+weight_sets:
+  W1: {L: 0.25, C: 0.25, S: 0.25, D: 0.25}
+  W2: {L: 0.2,  C: 0.4,  S: 0.2,  D: 0.2}
+  W3: {L: 0.4,  C: 0.2,  S: 0.2,  D: 0.2}
+
+replan:
+  sensor_range: 15.0           # d_det = sensor_range - camera_offset
+  t_lat: 0.3
+  t_bud: 1.0                   # target desain
+  t_pso_min: 0.2
+  t_pose: 0.05                 # 20 Hz
+  s_rejoin_min: 3.0
+  eps_theta_deg: 2.0           # kesinambungan sambungan; eps_pos = r_m
