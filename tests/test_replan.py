@@ -1,0 +1,110 @@
+"""Fase 6: R1-R8 pada jalan lurus 12 m (jam palsu: waktu hanya maju bila diminta)."""
+import math
+
+import numpy as np
+import pytest
+
+from hapso.env.grid_map import OCCUPIED, GridMap
+from hapso.params import load_params
+from hapso.path.validator import validate
+from hapso.planner import plan
+from hapso.replan.local import HOLD, OK, LocalReplanner
+from hapso.replan.sim import FakeClock, VehicleSim, place_for_dhit
+
+GOAL = (72.0, 7.0, 0.0)
+
+
+@pytest.fixture(scope="module")
+def P():
+    return load_params()
+
+
+@pytest.fixture(scope="module")
+def road(P):
+    g = np.ones((70, 400), np.int8)
+    g[5:65, 5:395] = 0
+    gm = GridMap(g, 0.2, (0.0, 0.0))
+    r = plan(P, gm, (5.0, 7.0, 0.0), GOAL, method="B0")
+    assert r.status == OK
+    return gm, r.path
+
+
+def setup(P, road, lateral, d_hit, strategy="RP2", radius=0.8, budget=None):
+    gm0, path = road
+    gm = gm0.copy()
+    gm.edt()
+    ob, s_c, s_hit = place_for_dhit(P, gm, path, 40.0, lateral, radius, d_hit)
+    clk = FakeClock()
+    sim = VehicleSim(P, path)
+    sim.s = 20.0 if s_c is None else s_c
+    lr = LocalReplanner(P, gm, path, GOAL, strategy, seed=0, clock=clk, budget=budget)
+    return lr, sim, clk, ob
+
+
+def test_r2_rintangan_tidak_memotong(P, road):
+    lr, sim, clk, ob = setup(P, road, lateral=4.5, d_hit=10, radius=0.3)
+    out = lr.on_obstacles([ob], sim.pose_fn(clk, 0.0))
+    assert out.status == OK and out.action in ("lanjut", "lanjut_dekat")
+    assert lr.gm.version == 1                       # R1 tetap menaikkan versi peta
+
+
+def test_r3_jarak_ka_khit_dhit5(P, road):
+    lr, sim, clk, ob = setup(P, road, lateral=0.0, d_hit=5)
+    out = lr.on_obstacles([ob], sim.pose_fn(clk, 0.0))
+    p = road[1]
+    gap = p.s[out.k["k_hit"]] - p.s[out.k["k_a"]]
+    assert 2.3 - 0.06 <= gap <= 2.4                # angka uji naskah (resolusi sampel 0.05 m)
+
+
+def test_r3_hold_bila_terlalu_dekat(P, road):
+    lr, sim, clk, ob = setup(P, road, lateral=0.0, d_hit=3)
+    out = lr.on_obstacles([ob], sim.pose_fn(clk, 0.0))
+    assert out.status == HOLD and out.action == "hold_jarak_kurang" and lr.status == HOLD
+    assert out.path is None                          # tidak pernah mengirim jalur
+
+
+def test_r6_buang_saat_versi_berubah_lalu_kirim(P, road):
+    lr, sim, clk, ob = setup(P, road, lateral=1.5, d_hit=15, strategy="RP0", budget=1e9)
+    calls = []
+
+    def bump():                                      # O_new lain datang sesaat sebelum kirim
+        if not calls:
+            lr.gm.add_obstacles([(60.0, 12.5, 0.2)], margin=2.0)
+        calls.append(1)
+
+    out = lr.on_obstacles([ob], sim.pose_fn(clk, 0.0), before_send=bump)
+    assert ("R6", "buang", "versi_peta") in out.steps
+    assert out.status == OK and out.path is not None
+    assert out.path.map_version == lr.gm.version
+    v = validate(out.path, P, lr.gm)
+    assert v.ok, v.violations[:3]
+    k = int(np.argmin(np.hypot(out.path.x - ob[0], out.path.y - ob[1])))
+    assert math.hypot(out.path.x[k] - ob[0], out.path.y[k] - ob[1]) > ob[2]
+
+
+def test_r6_buang_saat_lewat_ka(P, road):
+    lr, sim, clk, ob = setup(P, road, lateral=1.5, d_hit=15, strategy="RP0", budget=1e9)
+    out = lr.on_obstacles([ob], sim.pose_fn(clk, 0.0), before_send=lambda: clk.advance(5.0))
+    assert ("R6", "buang", "lewat_k_a") in out.steps
+    assert out.status == HOLD                         # setelah maju 10 m jaraknya tidak cukup lagi
+
+
+def test_r8_pulih_dan_tujuan_tertutup(P, road):
+    lr, sim, clk, ob = setup(P, road, lateral=0.0, d_hit=3)
+    lr.on_obstacles([ob], sim.pose_fn(clk, 0.0))
+    stop = sim.pose()
+    out = lr.recover(stop, method="B0")
+    assert out.status == OK and validate(out.path, P, lr.gm).ok
+    # L5: jalan tertutup penuh -> h_h tak berhingga -> HOLD dipertahankan
+    lr.gm.add_obstacles([__import__("shapely").box(55.0, 0.0, 56.0, 14.0)], margin=2.0)
+    out = lr.recover(stop, method="B0")
+    assert out.status == HOLD and out.action == "hold_tujuan_tak_tercapai"
+
+
+def test_jarak_henti_sim(P, road):
+    sim = VehicleSim(P, road[1])
+    sim.s = 10.0
+    sim.hold()
+    while not sim.stopped:
+        sim.advance(0.01)
+    assert sim.s - 10.0 == pytest.approx(2.0 * 0.3 + 2.0, abs=0.03)   # u t_lat + d_stop

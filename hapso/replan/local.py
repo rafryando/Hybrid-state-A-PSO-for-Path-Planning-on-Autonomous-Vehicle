@@ -1,0 +1,237 @@
+"""Perencanaan ulang lokal R1-R8 (Subbab 3.2.2.6), status OK/HOLD.
+
+Strategi: RP2 perbaikan segmen q_a -> q_b (usulan); RP0 ulang penuh Hybrid A* q_a -> q_g tanpa PSO;
+RP1 ulang penuh q_a -> q_g dengan PSO. t_rep diukur dari kejadian O_new sampai Gamma_baru atau HOLD
+siap (R1-R6). Waktu dibaca lewat clock() (default time.perf_counter) agar bisa diuji.
+"""
+from __future__ import annotations
+
+import math
+import time
+from dataclasses import dataclass, field
+
+import numpy as np
+
+from hapso.env.grid_map import GridMap
+from hapso.optim.objective import normalizer_from_p0, path_components
+from hapso.optim.pso import RoutePSO
+from hapso.path.builder import from_segments, rebuild
+from hapso.path.path import MODE_NAME
+from hapso.path.validator import validate
+from hapso.search.heuristic import HolonomicHeuristic
+from hapso.search.hybrid_astar import HybridAStar, clearance
+
+OK, HOLD = "OK", "HOLD"
+
+
+@dataclass
+class ReplanOutcome:
+    status: str
+    action: str                     # baris Tabel 3.7 (lihat ASSUMPTIONS)
+    path: object = None             # Gamma_baru bila dikirim
+    t_rep: float = math.nan
+    steps: list = field(default_factory=list)
+    k: dict = field(default_factory=dict)
+    segment: object = None          # segmen perbaikan terpilih (untuk tampilan)
+    used_pso: bool = False
+    attempts: int = 0
+
+
+def nearest_index(path, x, y, start=0):
+    d = np.hypot(path.x[start:] - x, path.y[start:] - y)
+    return int(start + np.argmin(d))
+
+
+class LocalReplanner:
+    def __init__(self, P, gm: GridMap, path, goal, strategy="RP2", seed=0, weights=None, clock=None,
+                 window_margin=8.0, kb_step=2.0, max_restarts=3, budget=None):
+        self.P, self.gm, self.path, self.goal = P, gm, path, goal
+        self.strategy, self.seed, self.weights = strategy, seed, weights
+        self.clock = clock or time.perf_counter
+        self.window_margin, self.kb_step, self.max_restarts = window_margin, kb_step, max_restarts
+        self.budget = P.replan.t_bud if budget is None else budget   # batas waktu R4/R5 (default t_bud)
+        self.status = OK
+        self.log = []
+
+    # ------------------------------------------------------------- utilitas
+    def _d(self, path, i0=0):
+        e = self.P.env
+        return clearance(self.gm, path.x[i0:], path.y[i0:], path.theta[i0:], e.circle_x, e.rho)
+
+    def _crop(self, pts):
+        """Jendela lokal (peta saat ini) di sekitar titik-titik, EDT diambil dari peta penuh."""
+        gm, m = self.gm, self.window_margin
+        pts = np.asarray(pts)
+        c0, r0 = gm.world_to_grid(pts[:, 0].min() - m, pts[:, 1].min() - m)
+        c1, r1 = gm.world_to_grid(pts[:, 0].max() + m, pts[:, 1].max() + m)
+        h, w = gm.shape
+        r0, r1, c0, c1 = max(int(r0), 0), min(int(r1) + 1, h), max(int(c0), 0), min(int(c1) + 1, w)
+        sub = gm.crop(r0, r1, c0, c1)
+        sub._edt = gm.edt()[r0:r1, c0:c1].copy()
+        return sub
+
+    def _start_state(self, k):
+        p = self.path
+        K = np.array([-1, -0.5, 0, 0.5, 1]) * self.P.kappa_max
+        return MODE_NAME[int(p.mu[k])], int(np.argmin(np.abs(K - p.kappa[k])))
+
+    def _segment(self, qa, qb, k_a, deadline, pts):
+        """R4 (+R5): Hybrid A* q_a -> q_b dalam batas waktu, lalu PSO segmen bila waktu cukup.
+        Mengembalikan daftar kandidat (nama, Path segmen, J) dan apakah PSO dipakai."""
+        P = self.P
+        sub = self._crop(pts)
+        mode, ik = self._start_state(k_a)
+        astar = HybridAStar(P, sub)
+        hh = HolonomicHeuristic(sub, qb[:2], P.inflation_radius, P.search.h_factor)
+        real = time.perf_counter() + max(deadline - self.clock(), 0.0)   # tenggat dalam jam nyata
+        res = astar.search(qa, qb, start_mode=mode, start_ikappa=ik, heuristic=hh, deadline=real)
+        if not res.success:
+            return [], False, res
+        seg0 = from_segments(res.segments, P, self.gm.version)
+        norm = normalizer_from_p0(seg0, P, sub, self.weights)
+        cands = [("P0", seg0, float(norm.J(path_components(seg0, P, sub))))]
+        used = False
+        method = {"RP2": "P", "RP1": "P"}.get(self.strategy)
+        if method and deadline - self.clock() > P.replan.t_pso_min:      # R5
+            opt = RoutePSO(seg0, P, sub, method, self.seed, self.weights)
+            opt.run(time.perf_counter() + max(deadline - self.clock(), 0.0))
+            g = opt.path(map_version=self.gm.version)
+            cands.append(("G", g, float(norm.J(path_components(g, P, sub)))))
+            used = True
+        return cands, used, res
+
+    # -------------------------------------------------------------- R1 - R7
+    def on_obstacles(self, obstacles, pose_fn, before_send=None):
+        """Kejadian O_new. pose_fn() -> (x, y, theta) pose terbaru (sudah termasuk t_pose).
+        before_send: kait uji yang dipanggil tepat sebelum pemeriksaan R6."""
+        P = self.P
+        t0 = self.clock()
+        self._pose_fn = pose_fn
+        out = ReplanOutcome(self.status, "")
+        # R1: M_{k+1} = M_k U O_new, EDT lokal, versi naik
+        if obstacles:
+            self.gm.add_obstacles(obstacles, margin=P.env.d_safe + P.env.rho)
+        out.steps.append(("R1", self.gm.version))
+        restarts = 0
+        while True:
+            # R2: validasi jalur sisa dari k_c
+            x, y, _ = pose_fn()
+            k_c = nearest_index(self.path, x, y)
+            d = self._d(self.path, k_c)
+            if (d >= P.env.d_margin).all():
+                out.action = "lanjut" if (d >= P.env.d_safe).all() else "lanjut_dekat"
+                out.status, out.t_rep = self.status, self.clock() - t0
+                out.steps.append(("R2", "bebas"))
+                out.k = {"k_c": k_c}
+                return self._record(out)
+            # R3
+            p = self.path
+            k_hit = k_c + int(np.argmax(d < P.env.d_margin))
+            ahead = P.vehicle.u_max * (P.replan.t_lat + P.replan.t_bud + P.replan.t_pose)
+            k_a = int(np.searchsorted(p.s, p.s[k_c] + ahead - 1e-9))
+            k_a = min(k_a, len(p) - 1)
+            out.k = {"k_c": k_c, "k_hit": k_hit, "k_a": k_a}
+            gap = p.s[k_hit] - p.s[k_a]
+            out.steps.append(("R3", round(float(gap), 3)))
+            if gap < P.d_stop + P.env.d_margin:
+                return self._hold(out, t0, "hold_jarak_kurang")
+            res = self._repair(out, t0, k_c, k_a, k_hit, before_send)
+            if res == "restart":
+                restarts += 1
+                if restarts > self.max_restarts:
+                    return self._hold(out, t0, "hold_ulang_berulang")
+                continue
+            return res
+
+    def _repair(self, out, t0, k_c, k_a, k_hit, before_send):
+        P, p = self.P, self.path
+        deadline = t0 + self.budget
+        qa = (float(p.x[k_a]), float(p.y[k_a]), float(p.theta[k_a]))
+        full = self.strategy in ("RP0", "RP1")
+        s_b = p.s[k_hit] + P.s_rejoin
+        while True:
+            # titik sambung k_b (RP2) atau tujuan (RP0/RP1)
+            if full:
+                k_b = len(p) - 1
+                qb = self.goal
+            else:
+                d = self._d(p)
+                cand = np.flatnonzero((p.s >= s_b) & (d >= P.env.d_margin))
+                if len(cand) == 0:                          # R7 sampai tujuan
+                    return self._hold(out, t0, "hold_r7_sampai_tujuan")
+                k_b = int(cand[0])
+                qb = (float(p.x[k_b]), float(p.y[k_b]), float(p.theta[k_b]))
+            out.k.update({"k_b": k_b})
+            out.attempts += 1
+            pts = np.column_stack([p.x[k_a:k_b + 1], p.y[k_a:k_b + 1]])
+            cands, used, res = self._segment(qa, qb, k_a, deadline, pts)
+            out.used_pso |= used
+            out.steps.append(("R4", res.reason, res.expansions))
+            best = None
+            for name, seg, J in cands:                      # R6 untuk tiap kandidat
+                tail = [] if full else [p.slice(k_b, len(p))]
+                new = rebuild([p.slice(k_c, k_a + 1), seg] + tail, P, self.gm.version)
+                if not full:
+                    e = (seg.x[-1] - p.x[k_b], seg.y[-1] - p.y[k_b])
+                    dth = abs(math.remainder(seg.theta[-1] - p.theta[k_b], 2 * math.pi))
+                    if math.hypot(*e) > self.gm.resolution + 1e-9 or dth > P.replan.eps_theta + 1e-9:
+                        out.steps.append(("R6", name, "sambungan"))
+                        continue
+                v = validate(new, P, self.gm)
+                out.steps.append(("R6", name, "lolos" if v.ok else ",".join(v.kinds())))
+                if v.ok and (best is None or J < best[2]):
+                    best = (name, new, J, seg)
+            if best is not None:
+                if before_send:
+                    before_send()
+                version_now = self.gm.version
+                x, y, _ = self._pose_fn_cache()
+                k_now = nearest_index(p, x, y)
+                if k_now >= k_a or version_now != best[1].map_version:
+                    out.steps.append(("R6", "buang", "lewat_k_a" if k_now >= k_a else "versi_peta"))
+                    return "restart"
+                if p.s[k_hit] - p.s[k_now] < P.d_stop + P.env.d_margin:
+                    return self._hold(out, t0, "hold_r6_terlalu_dekat")
+                self.path = best[1]
+                self.status = OK
+                out.status, out.path, out.segment = OK, best[1], best[3]
+                out.action = "kirim_" + ("ulang_penuh" if full else "perbaikan") + ("_r7" if out.attempts > 1 else "")
+                out.t_rep = self.clock() - t0
+                return self._record(out)
+            # R7: majukan k_b
+            if full or self.clock() > deadline:
+                return self._hold(out, t0, "hold_perbaikan_gagal")
+            s_b = p.s[k_b] + self.kb_step
+
+    def _hold(self, out, t0, action):
+        self.status = HOLD
+        out.status, out.action = HOLD, action
+        out.t_rep = self.clock() - t0
+        return self._record(out)
+
+    def _record(self, out):
+        self.log.append(out)
+        return out
+
+    # pose terbaru untuk pemeriksaan R6 (disetel on_obstacles lewat pose_fn)
+    def _pose_fn_cache(self):
+        return self._pose_fn()
+
+    # -------------------------------------------------------------------- R8
+    def recover(self, stop_pose, method="P", max_expansions=None):
+        """R8: setelah berhenti, Hybrid A*-PSO dari pose henti ke tujuan pada peta terbaru."""
+        from hapso.planner import plan
+        P = self.P
+        hh = HolonomicHeuristic(self.gm, self.goal[:2], P.inflation_radius, P.search.h_factor)
+        if not math.isfinite(float(hh([stop_pose[0]], [stop_pose[1]])[0])):
+            self.status = HOLD
+            return self._record(ReplanOutcome(HOLD, "hold_tujuan_tak_tercapai"))
+        k = nearest_index(self.path, stop_pose[0], stop_pose[1])
+        mode, ik = self._start_state(k)
+        res = plan(P, self.gm, stop_pose, self.goal, method=method, seed=self.seed, weights=self.weights,
+                   heuristic=hh, start_mode=mode, start_ikappa=ik, max_expansions=max_expansions)
+        if res.status == OK:
+            self.path, self.status = res.path, OK
+            return self._record(ReplanOutcome(OK, "r8_rute_baru", res.path))
+        self.status = HOLD
+        return self._record(ReplanOutcome(HOLD, "hold_r8_gagal:" + res.reason))

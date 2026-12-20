@@ -72,7 +72,9 @@ def validate(path, P, gm, check_collision=True) -> ValidationResult:
         stopped = path.stop[1:]
         seg = path.seg if path.seg is not None else np.full(len(path), -1)
         prim = (seg[1:] >= 0) & (seg[:-1] >= 0)
-        boundary = prim & (np.diff(seg) != 0)
+        joint = np.zeros(len(path) - 1, bool) if path.joint is None else path.joint[1:]
+        boundary = (prim & (np.diff(seg) != 0)) | joint     # sambungan: aturan per primitif
+        prim = prim | joint
         inner = prim & ~boundary
         bad_prim = (boundary & (dd > P.steer_step_max + TOL)) | (inner & (dd > TOL))
         ds = np.maximum(np.diff(path.s), 1e-9)

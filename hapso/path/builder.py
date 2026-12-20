@@ -26,7 +26,7 @@ def primitive_pairs(seg, n):
     return (seg[1:] >= 0) & (seg[:-1] >= 0)
 
 
-def finalize(s, x, y, theta, kappa, mu, sigma, P, source, map_version=0, seg=None, force_stop=None):
+def finalize(s, x, y, theta, kappa, mu, sigma, P, source, map_version=0, seg=None, force_stop=None, joint=None):
     """Langkah 3-5: sudut roda + pilihan cabang, mode/arah/tanda henti, kecepatan roda pada u_ref."""
     vp = P.vehicle
     n = len(s)
@@ -57,12 +57,14 @@ def finalize(s, x, y, theta, kappa, mu, sigma, P, source, map_version=0, seg=Non
         # bagian primitif (seg >= 0): perubahan sudut roda tersebar sepanjang satu primitif (s_p/u_ref);
         # bagian spline (seg = -1): per sampel
         prim = primitive_pairs(seg, n)
+        if joint is not None:
+            prim = prim | joint[1:]
         rate = np.where(prim, step / P.s_p, step / ds) * vp.u_ref
         ddot[1:] = np.where(stop[1:], 0.0, rate)
     omega = wheel_speeds(ub, vb, r, delta, ddot, vp.steer_axes, vp.e, vp.wheel_radius)
     return Path(np.asarray(s, float), np.asarray(x, float), np.asarray(y, float), np.asarray(theta, float),
                 np.asarray(kappa, float), np.asarray(mu, int), np.asarray(sigma, int), stop, delta, omega,
-                source, map_version, seg)
+                source, map_version, seg, joint)
 
 
 def from_segments(segments, P, map_version=0) -> Path:
@@ -93,7 +95,7 @@ def rebuild(parts, P, map_version=0, source="mixed"):
     """Gabung beberapa Path (mis. Gamma_lama + segmen + Gamma_lama) lalu ulangi langkah 3-5.
     Titik pertama bagian berikutnya dibuang bila berimpit. seg bagian primitif diberi offset
     agar tetap unik; bagian spline seg = -1. Tanda henti asli tiap bagian dipertahankan."""
-    xs, ys, ts, ks, ms, sg, sp, st = [], [], [], [], [], [], [], []
+    xs, ys, ts, ks, ms, sg, sp, st, jt = [], [], [], [], [], [], [], [], []
     off = 0
     for j, p in enumerate(parts):
         a = 0
@@ -105,10 +107,13 @@ def rebuild(parts, P, map_version=0, source="mixed"):
         stop = p.stop.copy()
         if j < len(parts) - 1:
             stop[-1] = False                       # ujung bagian bukan tujuan
+        joint = np.zeros(len(p), dtype=bool) if p.joint is None else p.joint.copy()
+        if j > 0 and len(p) > a:
+            joint[a] = True                         # pasangan (ujung bagian lalu, awal bagian ini)
         for lst, v in ((xs, p.x), (ys, p.y), (ts, p.theta), (ks, p.kappa), (ms, p.mu), (sg, seg),
-                       (sp, p.sigma), (st, stop)):
+                       (sp, p.sigma), (st, stop), (jt, joint)):
             lst.append(v[a:])
-    c = [np.concatenate(v) for v in (xs, ys, ts, ks, ms, sg, sp, st)]
-    x, y, th, k, mu, seg, sigma, stop = c
+    c = [np.concatenate(v) for v in (xs, ys, ts, ks, ms, sg, sp, st, jt)]
+    x, y, th, k, mu, seg, sigma, stop, joint = c
     s = np.r_[0.0, np.cumsum(np.hypot(np.diff(x), np.diff(y)))]
-    return finalize(s, x, y, th, k, mu, sigma, P, source, map_version, seg, force_stop=stop)
+    return finalize(s, x, y, th, k, mu, sigma, P, source, map_version, seg, force_stop=stop, joint=joint)

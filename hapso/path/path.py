@@ -25,7 +25,8 @@ class Path:
     omega: np.ndarray       # [N, 4] kecepatan sudut roda pada u_ref (rad/s)
     source: str             # 'primitive' atau 'spline'
     map_version: int = 0
-    seg: np.ndarray | None = None   # indeks primitif tiap sampel (jalur primitif)
+    seg: np.ndarray | None = None   # indeks primitif tiap sampel (jalur primitif); -1 = spline
+    joint: np.ndarray | None = None  # True di sampel pertama bagian sambungan (aturan per primitif)
     meta: dict = field(default_factory=dict)
 
     def __len__(self):
@@ -40,7 +41,8 @@ class Path:
         sl = slice(i0, i1)
         return Path(self.s[sl], self.x[sl], self.y[sl], self.theta[sl], self.kappa[sl], self.mu[sl],
                     self.sigma[sl], self.stop[sl], self.delta[sl], self.omega[sl], self.source,
-                    self.map_version, None if self.seg is None else self.seg[sl], dict(self.meta))
+                    self.map_version, None if self.seg is None else self.seg[sl],
+                    None if self.joint is None else self.joint[sl], dict(self.meta))
 
     def rows(self):
         for k in range(len(self)):
