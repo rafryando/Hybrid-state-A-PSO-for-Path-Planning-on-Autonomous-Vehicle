@@ -187,7 +187,8 @@ class RoutePSO:
                 best_hist.append((gf, val))
                 self.stats.history.append((g_iter, gJ if gf else math.nan, gf))
                 yield {"type": "pso", "window": w, "n_windows": len(self.windows), "iter": it,
-                       "J": gJ, "feasible": gf, "V": gV, "block": i, "nodes": self.nodes(i, full(G[None]))[0]}
+                       "J": gJ, "feasible": gf, "V": gV, "block": i, "X": full(G[None])[0],
+                       "nodes": self.nodes(i, full(G[None]))[0]}
                 if len(best_hist) > q.stall_iters:                       # perbaikan relatif < 1e-4 / 10 iterasi
                     of_, ov = best_hist[-1 - q.stall_iters]
                     nf_, nv = best_hist[-1]
