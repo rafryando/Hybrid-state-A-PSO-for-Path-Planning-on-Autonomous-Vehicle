@@ -123,3 +123,60 @@ def snap_to_free(gm: GridMap, x, y, clearance: float, max_dist: float = 15.0):
     rr, cc = np.nonzero(ok)
     i = np.argmin((rr + r0 - r) ** 2 + (cc + c0 - c) ** 2)
     return tuple(float(v) for v in gm.grid_to_world(cc[i] + c0, rr[i] + r0))
+
+
+def route_endpoints(gm, P, start_xy, goal_xy, max_dist=15.0):
+    """Pose awal dan tujuan yang layak (tiga lingkaran d_k >= d_margin) di dekat dua checkpoint.
+
+    Heading = arah rute Dijkstra h_h (berangkat di awal, datang di tujuan). Mengembalikan
+    (start, goal, heuristik) atau None bila tidak ada pose layak dalam max_dist."""
+    from hapso.search.heuristic import HolonomicHeuristic
+    from hapso.search.hybrid_astar import clearance
+
+    clr = P.env.rho + P.env.d_margin
+    edt = gm.edt()
+
+    def candidates(x, y):
+        c, r = gm.world_to_grid(x, y)
+        k = int(max_dist / gm.resolution)
+        h, w = gm.shape
+        r0, r1, c0, c1 = max(r - k, 0), min(r + k + 1, h), max(c - k, 0), min(c + k + 1, w)
+        rr, cc = np.nonzero(edt[r0:r1, c0:c1] >= clr)
+        order = np.argsort((rr + r0 - r) ** 2 + (cc + c0 - c) ** 2)
+        wx, wy = gm.grid_to_world(cc[order] + c0, rr[order] + r0)
+        return wx, wy
+
+    def heading_along(pts, i, n):
+        a, b = pts[max(i - n, 0)], pts[min(i + n, len(pts) - 1)]
+        return math.atan2(b[1] - a[1], b[0] - a[0])
+
+    gx, gy = candidates(*goal_xy)
+    if len(gx) == 0:
+        return None
+    hh = HolonomicHeuristic(gm, (gx[0], gy[0]), P.inflation_radius, P.search.h_factor)
+    n = max(1, int(3.0 / gm.resolution))
+    start = goal = None
+    sx, sy = candidates(*start_xy)
+    for x, y in zip(sx[:400], sy[:400]):
+        pts = hh.coarse_route(x, y)
+        if len(pts) < 2:
+            continue
+        th = heading_along(pts, 0, n)
+        if clearance(gm, [x], [y], [th], P.env.circle_x, P.env.rho)[0] >= P.env.d_margin:
+            start = (float(x), float(y), th)
+            goal = (float(gx[0]), float(gy[0]), heading_along(pts, len(pts) - 1, n))
+            break
+    if start is None:
+        return None
+    if clearance(gm, [goal[0]], [goal[1]], [goal[2]], P.env.circle_x, P.env.rho)[0] < P.env.d_margin:
+        # geser tujuan sepanjang rute ke titik pertama yang layak pada heading jalan
+        pts = hh.coarse_route(start[0], start[1])
+        for i in range(len(pts) - 1, n, -1):
+            th = heading_along(pts, i, n)
+            if clearance(gm, [pts[i][0]], [pts[i][1]], [th], P.env.circle_x, P.env.rho)[0] >= P.env.d_margin:
+                goal = (float(pts[i][0]), float(pts[i][1]), th)
+                hh = HolonomicHeuristic(gm, goal[:2], P.inflation_radius, P.search.h_factor)
+                break
+        else:
+            return None
+    return start, goal, hh
