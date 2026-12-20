@@ -1,0 +1,16 @@
+d_hit,i,lateral,radius,status,action,t_rep,pso,attempts
+5.0,0,0.41,0.49,OK,kirim_perbaikan,0.8184,True,1
+5.0,1,-1.38,0.31,OK,kirim_perbaikan,0.3761,True,1
+5.0,2,0.94,0.94,OK,kirim_perbaikan,0.4949,True,1
+5.0,3,0.32,0.81,OK,kirim_perbaikan,0.734,True,1
+5.0,4,0.13,0.95,OK,kirim_perbaikan,0.4164,False,1
+10.0,0,0.95,0.3,OK,kirim_perbaikan,0.8545,True,1
+10.0,1,1.07,0.32,OK,kirim_perbaikan,0.8319,True,1
+10.0,2,0.69,0.42,OK,kirim_perbaikan,0.5912,True,1
+10.0,3,1.09,0.68,OK,kirim_perbaikan,0.7742,True,1
+10.0,4,-0.6,0.6,OK,kirim_perbaikan,0.8042,True,1
+15.0,0,-1.42,0.39,OK,kirim_perbaikan,0.8084,True,1
+15.0,1,0.51,0.75,OK,kirim_perbaikan,0.8429,True,1
+15.0,2,0.35,0.57,OK,kirim_perbaikan,0.7846,True,1
+15.0,3,1.49,0.99,OK,kirim_perbaikan,0.8584,True,1
+15.0,4,0.56,0.76,OK,kirim_perbaikan,0.3594,False,1

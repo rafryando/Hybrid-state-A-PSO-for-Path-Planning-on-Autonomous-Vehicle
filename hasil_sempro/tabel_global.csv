@@ -1,0 +1,4 @@
+Metode,Run,Berhasil,J median,J IQR,Panjang median (m),t_search median (s),t_PSO median (s),t_global median (s),t_global p95 (s),Fail-safe,Ekspansi median
+B0,10,10/10,"0,625","0,616–0,632","103,0","0,23","0,0","1,7","3,0",0,270
+B3,30,30/30,"0,202","0,200–0,204","101,6","0,23","10,4","13,2","26,2",0,270
+P,30,30/30,"0,202","0,201–0,204","101,6","0,19","18,6","20,6","40,7",0,270

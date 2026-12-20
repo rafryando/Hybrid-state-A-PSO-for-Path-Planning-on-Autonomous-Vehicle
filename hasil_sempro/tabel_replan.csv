@@ -1,0 +1,5 @@
+Uji,Instans,OK,HOLD,t_rep median (s),t_rep p95 (s),t_rep maks (s),p95 ≤ t_bud 1 s
+jalan lurus RP0,15,15/15,0,"0,234","0,366","0,386",ya
+jalan lurus RP1,15,15/15,0,"0,882","1,106","1,284",tidak
+jalan lurus RP2,15,15/15,0,"0,785","0,856","0,858",ya
+kampus RP2,15,14/15,1,"0,714","1,689","3,008",tidak

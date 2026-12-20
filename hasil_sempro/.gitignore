@@ -1,0 +1,3 @@
+# jalur per run (40 MB) tidak di-commit; dibuat ulang dengan perintah di RINGKASAN.md
+global/*.json
+global/[0-9]*.csv

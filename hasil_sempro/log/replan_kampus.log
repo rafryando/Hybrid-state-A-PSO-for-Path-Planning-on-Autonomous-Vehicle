@@ -1,0 +1,16 @@
+{'rute': '0-45', 'n': 0, 'd_hit': 10.0, 'lateral': -0.46, 'radius': 0.32, 'status': 'OK', 'action': 'kirim_perbaikan', 't_rep': 0.7824, 'pso': True, 'valid': True, 'mundur': True, 'tanda_henti': 3}
+{'rute': '0-45', 'n': 1, 'd_hit': 15.0, 'lateral': 0.63, 'radius': 0.76, 'status': 'OK', 'action': 'kirim_perbaikan', 't_rep': 0.8008, 'pso': True, 'valid': True, 'mundur': True, 'tanda_henti': 3}
+{'rute': '0-45', 'n': 2, 'd_hit': 10.0, 'lateral': 0.46, 'radius': 0.57, 'status': 'OK', 'action': 'kirim_perbaikan', 't_rep': 0.4684, 'pso': False, 'valid': True, 'mundur': True, 'tanda_henti': 4}
+{'rute': '0-45', 'n': 3, 'd_hit': 15.0, 'lateral': 0.63, 'radius': 0.3, 'status': 'OK', 'action': 'kirim_perbaikan', 't_rep': 0.8669, 'pso': True, 'valid': True, 'mundur': True, 'tanda_henti': 3}
+{'rute': '0-45', 'n': 4, 'd_hit': 10.0, 'lateral': -0.93, 'radius': 0.66, 'status': 'OK', 'action': 'kirim_perbaikan', 't_rep': 0.3336, 'pso': False, 'valid': True, 'mundur': True, 'tanda_henti': 4}
+{'rute': '1-4', 'n': 0, 'd_hit': 10.0, 'lateral': 0.73, 'radius': 0.57, 'status': 'OK', 'action': 'kirim_perbaikan', 't_rep': 0.8103, 'pso': False, 'valid': True, 'mundur': True, 'tanda_henti': 4}
+{'rute': '1-4', 'n': 1, 'd_hit': 15.0, 'lateral': -0.15, 'radius': 0.31, 'status': 'OK', 'action': 'kirim_perbaikan', 't_rep': 0.4626, 'pso': False, 'valid': True, 'mundur': True, 'tanda_henti': 4}
+{'rute': '1-4', 'n': 2, 'd_hit': 10.0, 'lateral': 0.34, 'radius': 0.62, 'status': 'OK', 'action': 'kirim_perbaikan', 't_rep': 0.939, 'pso': False, 'valid': True, 'mundur': True, 'tanda_henti': 4}
+{'rute': '1-4', 'n': 3, 'd_hit': 15.0, 'lateral': -0.23, 'radius': 0.8, 'status': 'OK', 'action': 'kirim_perbaikan', 't_rep': 0.5239, 'pso': False, 'valid': True, 'mundur': True, 'tanda_henti': 5}
+{'rute': '1-4', 'n': 4, 'd_hit': 10.0, 'lateral': 0.37, 'radius': 0.63, 'status': 'OK', 'action': 'kirim_perbaikan', 't_rep': 0.7137, 'pso': False, 'valid': True, 'mundur': True, 'tanda_henti': 4}
+{'rute': '23-29', 'n': 0, 'd_hit': 10.0, 'lateral': -0.22, 'radius': 0.37, 'status': 'OK', 'action': 'kirim_perbaikan', 't_rep': 0.5851, 'pso': False, 'valid': True, 'mundur': True, 'tanda_henti': 4}
+{'rute': '23-29', 'n': 1, 'd_hit': 15.0, 'lateral': 0.05, 'radius': 0.46, 'status': 'OK', 'action': 'kirim_perbaikan', 't_rep': 3.008, 'pso': True, 'valid': True, 'mundur': True, 'tanda_henti': 6}
+{'rute': '23-29', 'n': 2, 'd_hit': 10.0, 'lateral': 0.78, 'radius': 0.77, 'status': 'OK', 'action': 'kirim_perbaikan', 't_rep': 0.3654, 'pso': False, 'valid': True, 'mundur': True, 'tanda_henti': 4}
+{'rute': '23-29', 'n': 3, 'd_hit': 15.0, 'lateral': 0.14, 'radius': 0.46, 'status': 'OK', 'action': 'kirim_perbaikan', 't_rep': 0.4964, 'pso': False, 'valid': True, 'mundur': True, 'tanda_henti': 4}
+{'rute': '23-29', 'n': 4, 'd_hit': 10.0, 'lateral': -0.32, 'radius': 0.5, 'status': 'HOLD', 'action': 'hold_perbaikan_gagal', 't_rep': 1.1241, 'pso': False, 'valid': '', 'mundur': False, 'tanda_henti': ''}
+kampus RP2: OK 14/15, t_rep median 0.714 s, p95 1.689 s, maks 3.008 s

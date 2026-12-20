@@ -1,0 +1,16 @@
+{'d_hit': 5.0, 'i': 0, 'lateral': 0.41, 'radius': 0.49, 'status': 'OK', 'action': 'kirim_ulang_penuh', 't_rep': 0.3571, 'pso': False, 'attempts': 1}
+{'d_hit': 5.0, 'i': 1, 'lateral': -1.38, 'radius': 0.31, 'status': 'OK', 'action': 'kirim_ulang_penuh', 't_rep': 0.234, 'pso': False, 'attempts': 1}
+{'d_hit': 5.0, 'i': 2, 'lateral': 0.94, 'radius': 0.94, 'status': 'OK', 'action': 'kirim_ulang_penuh', 't_rep': 0.3334, 'pso': False, 'attempts': 1}
+{'d_hit': 5.0, 'i': 3, 'lateral': 0.32, 'radius': 0.81, 'status': 'OK', 'action': 'kirim_ulang_penuh', 't_rep': 0.3857, 'pso': False, 'attempts': 1}
+{'d_hit': 5.0, 'i': 4, 'lateral': 0.13, 'radius': 0.95, 'status': 'OK', 'action': 'kirim_ulang_penuh', 't_rep': 0.2714, 'pso': False, 'attempts': 1}
+{'d_hit': 10.0, 'i': 0, 'lateral': 0.95, 'radius': 0.3, 'status': 'OK', 'action': 'kirim_ulang_penuh', 't_rep': 0.2017, 'pso': False, 'attempts': 1}
+{'d_hit': 10.0, 'i': 1, 'lateral': 1.07, 'radius': 0.32, 'status': 'OK', 'action': 'kirim_ulang_penuh', 't_rep': 0.1812, 'pso': False, 'attempts': 1}
+{'d_hit': 10.0, 'i': 2, 'lateral': 0.69, 'radius': 0.42, 'status': 'OK', 'action': 'kirim_ulang_penuh', 't_rep': 0.1959, 'pso': False, 'attempts': 1}
+{'d_hit': 10.0, 'i': 3, 'lateral': 1.09, 'radius': 0.68, 'status': 'OK', 'action': 'kirim_ulang_penuh', 't_rep': 0.2088, 'pso': False, 'attempts': 1}
+{'d_hit': 10.0, 'i': 4, 'lateral': -0.6, 'radius': 0.6, 'status': 'OK', 'action': 'kirim_ulang_penuh', 't_rep': 0.2566, 'pso': False, 'attempts': 1}
+{'d_hit': 15.0, 'i': 0, 'lateral': -1.42, 'radius': 0.39, 'status': 'OK', 'action': 'kirim_ulang_penuh', 't_rep': 0.1884, 'pso': False, 'attempts': 1}
+{'d_hit': 15.0, 'i': 1, 'lateral': 0.51, 'radius': 0.75, 'status': 'OK', 'action': 'kirim_ulang_penuh', 't_rep': 0.2348, 'pso': False, 'attempts': 1}
+{'d_hit': 15.0, 'i': 2, 'lateral': 0.35, 'radius': 0.57, 'status': 'OK', 'action': 'kirim_ulang_penuh', 't_rep': 0.2221, 'pso': False, 'attempts': 1}
+{'d_hit': 15.0, 'i': 3, 'lateral': 1.49, 'radius': 0.99, 'status': 'OK', 'action': 'kirim_ulang_penuh', 't_rep': 0.2202, 'pso': False, 'attempts': 1}
+{'d_hit': 15.0, 'i': 4, 'lateral': 0.56, 'radius': 0.76, 'status': 'OK', 'action': 'kirim_ulang_penuh', 't_rep': 0.241, 'pso': False, 'attempts': 1}
+t_rep median 0.234 s, p95 0.366 s, maks 0.386 s; OK 15/15

@@ -59,3 +59,9 @@ Pilihan yang bisa dibahas (belum diterapkan):
 - G terlihat bergelombang di ruas lurus (κ sampai ±0.3 1/m di s 200–600 m) walau J jauh di bawah P0:
   J_smooth(P0) sangat besar karena lompatan κ primitif (217 m⁻³), sehingga suku kehalusan G hampir tidak
   berbobot setelah normalisasi. Perlu dibahas: normalisasi kehalusan terhadap P_s, atau evaluasi J lokal.
+
+## Hasil awal sempro (2026-12-20, hasil_sempro/RINGKASAN.md)
+
+- G5 10 pasang: B0 10/10, B3 30/30, P 30/30 lolos validator; PSO menurunkan J ±67% dari P0; P ≈ B3 (J median 0,202).
+- Replan: RP0 p95 0,37 s, RP2 jalan lurus p95 0,86 s, RP2 kampus 14/15 OK dengan p95 1,69 s (> t_bud).
+- Semua 14 perbaikan kampus yang berhasil memuat manuver mundur di dekat k_b (q_b dipatok di jalur lama).
