@@ -1,0 +1,6 @@
+numpy
+scipy
+shapely>=2
+matplotlib
+pyyaml
+pytest

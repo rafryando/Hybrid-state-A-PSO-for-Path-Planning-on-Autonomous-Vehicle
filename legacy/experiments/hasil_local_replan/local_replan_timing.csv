@@ -1,0 +1,19 @@
+skenario,jarak_deteksi_m,varian,status,waktu_heuristik_s,waktu_search_s,waktu_total_s,masuk_anggaran_0p5s,sisa_anggaran_pso_s,iterasi,tolak_tabrakan,selisih_heading_jalan_deg,panjang_m,clearance_min_m,ganti_steering,estimasi_eksekusi_s,primitive
+S1,30.0,A_diagonal30,found,0.018,0.187,0.204,True,0.296,51,17,0.0,41.0,0.36,3,94.0,diagonal_left_30:5 diagonal_right_30:4 forward:32
+S1,30.0,B_no_diagonal,found,0.016,1.6,1.616,False,-1.116,738,207,0.0,42.0,0.35,6,116.0,forward:42 zero_turn_ccw:2 zero_turn_cw:2
+S1,30.0,A_diagonal30_tanpa_obstacle,found,0.016,0.138,0.154,True,0.346,41,0,0.0,40.0,-2.08,0,80.0,forward:40
+S1,20.0,A_diagonal30,found,0.015,0.161,0.176,True,0.324,50,20,0.9,31.0,0.35,3,74.0,diagonal_left_30:4 diagonal_right_30:4 forward:23
+S1,20.0,B_no_diagonal,found,0.018,1.504,1.523,False,-1.023,650,192,0.9,31.0,0.35,7,98.0,forward:31 zero_turn_ccw:2 zero_turn_cw:2
+S1,20.0,A_diagonal30_tanpa_obstacle,found,0.017,0.106,0.123,True,0.377,31,0,0.9,30.0,-1.65,0,60.0,forward:30
+S1,15.0,A_diagonal30,found,0.022,0.22,0.241,True,0.259,44,29,0.8,26.0,0.3,3,64.0,diagonal_left_30:4 diagonal_right_30:4 forward:18
+S1,15.0,B_no_diagonal,found,0.018,1.463,1.481,False,-0.981,676,204,0.8,26.0,0.3,7,88.0,forward:26 zero_turn_ccw:2 zero_turn_cw:2
+S1,15.0,A_diagonal30_tanpa_obstacle,found,0.015,0.085,0.1,True,0.4,26,0,0.8,25.0,-1.7,0,50.0,forward:25
+S2,30.0,A_diagonal30,found,0.016,0.204,0.22,True,0.28,67,37,0.2,41.0,0.48,3,94.0,diagonal_left_30:4 diagonal_right_30:4 forward:33
+S2,30.0,B_no_diagonal,found,0.017,2.207,2.224,False,-1.724,905,454,0.2,41.0,0.97,6,114.0,forward:41 zero_turn_ccw:2 zero_turn_cw:2
+S2,30.0,A_diagonal30_tanpa_obstacle,found,0.016,0.146,0.163,True,0.337,41,0,0.2,40.0,-0.81,0,80.0,forward:40
+S2,20.0,A_diagonal30,found,0.016,0.206,0.222,True,0.278,64,36,0.2,31.0,0.65,3,74.0,diagonal_left_30:3 diagonal_right_30:3 forward:25
+S2,20.0,B_no_diagonal,found,0.018,1.655,1.673,False,-1.173,730,422,0.2,31.0,0.34,6,94.0,forward:31 zero_turn_ccw:2 zero_turn_cw:2
+S2,20.0,A_diagonal30_tanpa_obstacle,found,0.017,0.108,0.125,True,0.375,31,0,0.2,30.0,-0.6,0,60.0,forward:30
+S2,15.0,A_diagonal30,found,0.017,0.229,0.246,True,0.254,74,45,0.2,26.0,0.54,3,64.0,diagonal_left_30:3 diagonal_right_30:3 forward:20
+S2,15.0,B_no_diagonal,found,0.017,2.667,2.685,False,-2.185,1202,639,0.2,26.0,0.76,7,88.0,forward:26 zero_turn_ccw:2 zero_turn_cw:2
+S2,15.0,A_diagonal30_tanpa_obstacle,found,0.017,0.092,0.109,True,0.391,26,0,0.2,25.0,-0.74,0,50.0,forward:25

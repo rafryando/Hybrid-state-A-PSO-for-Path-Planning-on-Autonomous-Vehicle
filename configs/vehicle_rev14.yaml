@@ -1,0 +1,24 @@
+# Tabel 3.2 naskah rev14. Titik referensi = tengah empat sumbu kemudi.
+# Setiap parameter: value, unit, status (CAD | Inspeksi | Terukur | Rancangan).
+# Margin 85% hanya untuk status Terukur (batas atas x0.85, R_min / 0.85).
+# Sudut ditulis dalam derajat; loader mengubah ke radian.
+L:              {value: 1.36,  unit: m,     status: CAD}        # antar sumbu kemudi depan-belakang
+W:              {value: 0.96,  unit: m,     status: CAD}        # antar sumbu kemudi kiri-kanan
+body_length:    {value: 2.57,  unit: m,     status: CAD}
+body_width:     {value: 1.455, unit: m,     status: CAD}
+e:              {value: 0.16,  unit: m,     status: CAD}        # pusat roda ke luar dari sumbu kemudi
+overhang_front: {value: 0.53,  unit: m,     status: CAD}
+overhang_rear:  {value: 0.68,  unit: m,     status: CAD}
+camera_offset:  {value: 0.714, unit: m,     status: CAD}        # kamera di belakang ujung bumper depan
+wheel_radius:   {value: 0.29,  unit: m,     status: Inspeksi}   # ban 175/65 R14
+wheel_width:    {value: 0.175, unit: m,     status: Inspeksi}
+wheel_diameter: {value: 0.583, unit: m,     status: Inspeksi}
+delta_max:      {value: 90.0,  unit: deg,   status: Rancangan, kind: upper}
+delta_dot_max:  {value: 45.0,  unit: deg/s, status: Rancangan, kind: upper}
+u_max:          {value: 2.0,   unit: m/s,   status: Rancangan, kind: upper}
+omega_max:      {value: 6.9,   unit: rad/s, status: Rancangan, kind: upper}
+r_max:          {value: 0.6,   unit: rad/s, status: Rancangan, kind: upper}
+R_min:          {value: 3.0,   unit: m,     status: Rancangan, kind: lower}
+a_dec:          {value: 1.0,   unit: m/s2,  status: Rancangan}
+u_ref:          {value: 1.5,   unit: m/s,   status: Rancangan}
+crab_beta:      {value: 30.0,  unit: deg,   status: Rancangan}  # crab-left, eksploratif saja

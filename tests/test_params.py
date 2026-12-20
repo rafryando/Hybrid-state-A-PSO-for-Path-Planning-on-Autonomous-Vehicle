@@ -1,0 +1,44 @@
+import math
+
+import pytest
+
+from hapso.params import load_params
+
+
+@pytest.fixture(scope="module")
+def P():
+    return load_params()
+
+
+def test_angka_turunan(P):
+    assert P.d_stop == pytest.approx(2.0)
+    assert P.d_det == pytest.approx(14.286)
+    assert P.t_bud_theoretical == pytest.approx(5.69, abs=0.005)
+    assert P.inflation_radius == pytest.approx(1.0275, abs=1e-4)  # ~1.03 m
+    assert P.s_rejoin == pytest.approx(5.14)
+    assert P.s_p == pytest.approx(0.3)
+    assert math.degrees(P.steer_step_max) == pytest.approx(9.0)
+    assert P.kappa_max == pytest.approx(1 / 3)
+    assert P.vehicle.u_ref * P.kappa_max == pytest.approx(0.5)
+    assert P.vehicle.u_ref * P.kappa_max <= P.vehicle.r_max
+
+
+def test_bodi_dan_siklus(P):
+    assert P.body_front_x == pytest.approx(1.21)
+    assert P.body_rear_x == pytest.approx(-1.36)
+    assert P.body_front_x - P.body_rear_x == pytest.approx(P.vehicle.body_length)
+    assert P.vehicle.u_ref / 20 == pytest.approx(0.075)
+    assert P.vehicle.u_ref / 20 > P.ds
+    assert P.search.h_factor <= 1 / 1.082
+
+
+def test_margin_hanya_untuk_terukur():
+    from hapso.params import _effective
+    assert _effective({"value": 2.0, "status": "Rancangan", "kind": "upper"}) == 2.0
+    assert _effective({"value": 2.0, "status": "Terukur", "kind": "upper"}) == pytest.approx(1.7)
+    assert _effective({"value": 3.0, "status": "Terukur", "kind": "lower"}) == pytest.approx(3 / 0.85)
+
+
+def test_override_resolusi():
+    P = load_params(r_m=0.1)
+    assert P.s_p == pytest.approx(0.15)

@@ -1,0 +1,466 @@
+{
+  "metadata": {
+    "ref_gps": {
+      "lat": -3.219229,
+      "lon": 104.646728
+    },
+    "map": {
+      "resolution": 0.5,
+      "width": 1697,
+      "height": 2343,
+      "origin_x": -363.4422,
+      "origin_y": -147.1297,
+      "road_width_m": 6.0
+    },
+    "conversion": {
+      "lat_factor": 111322.0,
+      "lon_factor": 111146.331
+    },
+    "node_count": 55,
+    "edge_count": 0,
+    "edge_validated": true
+  },
+  "nodes": [
+    {
+      "id": 0,
+      "x": -32.289,
+      "y": 205.546,
+      "lat": -3.21738259,
+      "lon": 104.64643749,
+      "keterangan": "Fakultas Teknik"
+    },
+    {
+      "id": 1,
+      "x": -18.061,
+      "y": 283.783,
+      "lat": -3.21667979,
+      "lon": 104.6465655,
+      "keterangan": "Simpang 3 utara Fakultas Teknik"
+    },
+    {
+      "id": 2,
+      "x": 113.069,
+      "y": 420.598,
+      "lat": -3.21545079,
+      "lon": 104.6477453,
+      "keterangan": "Simpang 4 Fakultas Kedokteran"
+    },
+    {
+      "id": 3,
+      "x": 313.766,
+      "y": 416.279,
+      "lat": -3.21548959,
+      "lon": 104.649551,
+      "keterangan": "Simpang 3 selatan rektorat"
+    },
+    {
+      "id": 4,
+      "x": 112.358,
+      "y": 284.261,
+      "lat": -3.2166755,
+      "lon": 104.6477389,
+      "keterangan": "Simpang timur perpus"
+    },
+    {
+      "id": 5,
+      "x": 313.244,
+      "y": 284.884,
+      "lat": -3.2166699,
+      "lon": 104.6495463,
+      "keterangan": "Simpang barat perpus"
+    },
+    {
+      "id": 6,
+      "x": 422.356,
+      "y": 284.841,
+      "lat": -3.21667029,
+      "lon": 104.650528,
+      "keterangan": "Simpang 4 FISIP"
+    },
+    {
+      "id": 7,
+      "x": 421.745,
+      "y": 206.092,
+      "lat": -3.21737769,
+      "lon": 104.6505225,
+      "keterangan": "Selatan simpang 4 FISIP"
+    },
+    {
+      "id": 8,
+      "x": 461.557,
+      "y": 283.47,
+      "lat": -3.2166826,
+      "lon": 104.6508807,
+      "keterangan": "Simpang 3 FISIP"
+    },
+    {
+      "id": 9,
+      "x": 463.113,
+      "y": 209.118,
+      "lat": -3.2173505,
+      "lon": 104.6508947,
+      "keterangan": "Selatan simpang 3 FISIP"
+    },
+    {
+      "id": 10,
+      "x": 460.101,
+      "y": 582.259,
+      "lat": -3.2139986,
+      "lon": 104.6508676,
+      "keterangan": "Simpang utara Fakultas Hukum"
+    },
+    {
+      "id": 11,
+      "x": 111.758,
+      "y": 597.7,
+      "lat": -3.21385989,
+      "lon": 104.6477335,
+      "keterangan": "Simpang auditorium"
+    },
+    {
+      "id": 12,
+      "x": 425.735,
+      "y": 114.14,
+      "lat": -3.21820369,
+      "lon": 104.6505584,
+      "keterangan": "Simpang Selatan Fakultas Ekonomi"
+    },
+    {
+      "id": 13,
+      "x": 421.256,
+      "y": 13.159,
+      "lat": -3.21911079,
+      "lon": 104.6505181,
+      "keterangan": "Simpang Fasilkom"
+    },
+    {
+      "id": 14,
+      "x": 222.582,
+      "y": -30.28,
+      "lat": -3.219501,
+      "lon": 104.6487306,
+      "keterangan": "Simpang barat Fakultas Pertanian"
+    },
+    {
+      "id": 15,
+      "x": 224.998,
+      "y": 131.544,
+      "lat": -3.21804735,
+      "lon": 104.64875234,
+      "keterangan": "Simpang belakang perpus"
+    },
+    {
+      "id": 16,
+      "x": 74.179,
+      "y": 399.18,
+      "lat": -3.21564319,
+      "lon": 104.6473954,
+      "keterangan": "Fakultas Kedokteran"
+    },
+    {
+      "id": 17,
+      "x": 222.185,
+      "y": 280.933,
+      "lat": -3.21670539,
+      "lon": 104.64872703,
+      "keterangan": "Perpustakaan"
+    },
+    {
+      "id": 18,
+      "x": 223.16,
+      "y": 591.422,
+      "lat": -3.21391629,
+      "lon": 104.6487358,
+      "keterangan": "Landmark UNSRI"
+    },
+    {
+      "id": 19,
+      "x": 464.258,
+      "y": 310.21,
+      "lat": -3.2164424,
+      "lon": 104.650905,
+      "keterangan": "FISIP"
+    },
+    {
+      "id": 20,
+      "x": 461.813,
+      "y": 429.725,
+      "lat": -3.2153688,
+      "lon": 104.650883,
+      "keterangan": "Fakultas Hukum"
+    },
+    {
+      "id": 21,
+      "x": 424.346,
+      "y": 141.346,
+      "lat": -3.2179593,
+      "lon": 104.6505459,
+      "keterangan": "Fakultas Ekonomi"
+    },
+    {
+      "id": 22,
+      "x": 288.214,
+      "y": -29.489,
+      "lat": -3.2194939,
+      "lon": 104.6493211,
+      "keterangan": "FKIP"
+    },
+    {
+      "id": 23,
+      "x": -36.689,
+      "y": 75.355,
+      "lat": -3.21855209,
+      "lon": 104.6463979,
+      "keterangan": "FMIPA"
+    },
+    {
+      "id": 24,
+      "x": 148.525,
+      "y": -30.88,
+      "lat": -3.21950639,
+      "lon": 104.6480643,
+      "keterangan": "Fakultas Pertanian"
+    },
+    {
+      "id": 25,
+      "x": 463.313,
+      "y": 12.721,
+      "lat": -3.21911473,
+      "lon": 104.6508965,
+      "keterangan": "Fasilkom"
+    },
+    {
+      "id": 26,
+      "x": -147.486,
+      "y": 585.033,
+      "lat": -3.21397368,
+      "lon": 104.64540105,
+      "keterangan": "FKM"
+    },
+    {
+      "id": 27,
+      "x": 315.087,
+      "y": 208.423,
+      "lat": -3.21735675,
+      "lon": 104.64956288,
+      "keterangan": "Selatan node 5"
+    },
+    {
+      "id": 28,
+      "x": 314.836,
+      "y": 130.179,
+      "lat": -3.21805961,
+      "lon": 104.64956063,
+      "keterangan": "Selatan node 27"
+    },
+    {
+      "id": 29,
+      "x": -20.785,
+      "y": 21.709,
+      "lat": -3.21903399,
+      "lon": 104.64654099,
+      "keterangan": "Selatan FMIPA"
+    },
+    {
+      "id": 30,
+      "x": 29.745,
+      "y": -25.133,
+      "lat": -3.21945477,
+      "lon": 104.64699562,
+      "keterangan": "Selatan node 29"
+    },
+    {
+      "id": 31,
+      "x": 11.629,
+      "y": 88.686,
+      "lat": -3.21843234,
+      "lon": 104.64683263,
+      "keterangan": "Selatan simpang kantin"
+    },
+    {
+      "id": 32,
+      "x": 15.203,
+      "y": 132.813,
+      "lat": -3.21803595,
+      "lon": 104.64686478,
+      "keterangan": "Simpang kantin"
+    },
+    {
+      "id": 33,
+      "x": 386.582,
+      "y": -20.054,
+      "lat": -3.21940914,
+      "lon": 104.65020614,
+      "keterangan": "Barat FKIP"
+    },
+    {
+      "id": 34,
+      "x": 403.313,
+      "y": 382.166,
+      "lat": -3.21579602,
+      "lon": 104.65035667,
+      "keterangan": "Utara node 6"
+    },
+    {
+      "id": 35,
+      "x": 311.574,
+      "y": 588.514,
+      "lat": -3.21394241,
+      "lon": 104.64953128,
+      "keterangan": "Rektorat"
+    },
+    {
+      "id": 36,
+      "x": -149.139,
+      "y": 207.177,
+      "lat": -3.21736794,
+      "lon": 104.64538617,
+      "keterangan": "Teknik elektro"
+    },
+    {
+      "id": 37,
+      "x": -219.719,
+      "y": 213.75,
+      "lat": -3.21730889,
+      "lon": 104.64475116,
+      "keterangan": "Simpang timur teknik elektro"
+    },
+    {
+      "id": 38,
+      "x": -336.344,
+      "y": 208.704,
+      "lat": -3.21735422,
+      "lon": 104.64370186,
+      "keterangan": "Simpang 3 belokan teknik"
+    },
+    {
+      "id": 39,
+      "x": -326.204,
+      "y": 31.625,
+      "lat": -3.21894491,
+      "lon": 104.64379309,
+      "keterangan": "Simpang 3 selatan node 38"
+    },
+    {
+      "id": 40,
+      "x": -272.848,
+      "y": 42.214,
+      "lat": -3.21884979,
+      "lon": 104.64427315,
+      "keterangan": "Barat node 39"
+    },
+    {
+      "id": 41,
+      "x": -199.713,
+      "y": 94.167,
+      "lat": -3.2183831,
+      "lon": 104.64493115,
+      "keterangan": "Barat node 40"
+    },
+    {
+      "id": 42,
+      "x": -190.009,
+      "y": 98.235,
+      "lat": -3.21834656,
+      "lon": 104.64501846,
+      "keterangan": "Belakang teknik mesin"
+    },
+    {
+      "id": 43,
+      "x": -153.635,
+      "y": 143.545,
+      "lat": -3.21793954,
+      "lon": 104.64534572,
+      "keterangan": "Belakang teknik elektro"
+    },
+    {
+      "id": 44,
+      "x": -120.845,
+      "y": 146.234,
+      "lat": -3.21791539,
+      "lon": 104.64564074,
+      "keterangan": "Timur node 45"
+    },
+    {
+      "id": 45,
+      "x": -28.136,
+      "y": 112.836,
+      "lat": -3.2182154,
+      "lon": 104.64647486,
+      "keterangan": "Simpang 3 MIPA"
+    },
+    {
+      "id": 46,
+      "x": -291.109,
+      "y": 585.76,
+      "lat": -3.21396715,
+      "lon": 104.64410885,
+      "keterangan": "Simpang 3 FKM"
+    },
+    {
+      "id": 47,
+      "x": -91.325,
+      "y": 978.955,
+      "lat": -3.210435099154681,
+      "lon": 104.64590633928687,
+      "keterangan": "Klinik Unsri"
+    },
+    {
+      "id": 48,
+      "x": -207.975,
+      "y": 957.079,
+      "lat": -3.210631608054536,
+      "lon": 104.64485681478924,
+      "keterangan": "Tikungan barat klinik"
+    },
+    {
+      "id": 49,
+      "x": 110.925,
+      "y": 888.372,
+      "lat": -3.2112487940725667,
+      "lon": 104.64772601183333,
+      "keterangan": "Simpang 3 DPR"
+    },
+    {
+      "id": 50,
+      "x": 213.27,
+      "y": 847.38,
+      "lat": -3.2116170231001626,
+      "lon": 104.64864682092075,
+      "keterangan": "Simpang 4 pintu keluar"
+    },
+    {
+      "id": 51,
+      "x": 230.699,
+      "y": 846.459,
+      "lat": -3.211625304291618,
+      "lon": 104.64880362991957,
+      "keterangan": "Simpang 3 pintu masuk"
+    },
+    {
+      "id": 52,
+      "x": 215.984,
+      "y": 715.117,
+      "lat": -3.2128051408301754,
+      "lon": 104.6486712391933,
+      "keterangan": "Jalan satu arah keluar"
+    },
+    {
+      "id": 53,
+      "x": 223.28,
+      "y": 715.907,
+      "lat": -3.212798043303913,
+      "lon": 104.64873688253184,
+      "keterangan": "U Turn DPR"
+    },
+    {
+      "id": 54,
+      "x": 231.553,
+      "y": 716.429,
+      "lat": -3.2127933567907108,
+      "lon": 104.6488113138577,
+      "keterangan": "Jalan satu arah masuk"
+    }
+  ],
+  "edges": []
+}

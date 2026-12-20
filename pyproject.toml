@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hapso"
+version = "0.1.0"
+description = "Perencana jalur Hybrid A*-PSO untuk prototipe 4WID-4WIS (naskah rev14)"
+requires-python = ">=3.10"
+dependencies = ["numpy", "scipy", "shapely>=2", "matplotlib", "pyyaml"]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[tool.setuptools.packages.find]
+include = ["hapso*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
