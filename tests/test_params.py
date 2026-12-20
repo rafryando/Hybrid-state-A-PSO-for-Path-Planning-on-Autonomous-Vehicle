@@ -42,3 +42,12 @@ def test_margin_hanya_untuk_terukur():
 def test_override_resolusi():
     P = load_params(r_m=0.1)
     assert P.s_p == pytest.approx(0.15)
+
+
+def test_config_tuned_hanya_beda_di_baris_tuning():
+    from hapso.params import load_params, planner_config_path
+    base = load_params()
+    tuned = load_params(planner_yaml=planner_config_path("tuned"))
+    assert (base.search.h_weight, base.search.h_factor) == (1.0, 0.92)       # naskah rev14
+    assert (tuned.search.h_weight, tuned.search.h_factor) == (2.0, 1.0)
+    assert tuned.pso.eps_S == base.pso.eps_S and tuned.env == base.env and tuned.replan == base.replan
