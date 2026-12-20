@@ -37,6 +37,7 @@ pso:
   stall_tol: 1.0e-4
   stall_iters: 10
   eps_c: 0.02                  # toleransi kolinear (m), lihat ASSUMPTIONS
+  node_spacing_max: 5.0        # jarak maksimum antar key node sepanjang P0 (m), lihat ASSUMPTIONS
   eps_S: 1.0e-3                # sementara sampai dihitung dari set tuning
   eps_delta: 1.0e-3
   weights: W1

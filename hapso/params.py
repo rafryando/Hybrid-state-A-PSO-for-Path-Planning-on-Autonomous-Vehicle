@@ -114,6 +114,7 @@ class PSOParams:
     stall_tol: float
     stall_iters: int
     eps_c: float
+    node_spacing_max: float
     eps_S: float
     eps_delta: float
     weights: dict

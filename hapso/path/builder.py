@@ -18,6 +18,14 @@ def wheel_angles(kappa, mu, P):
     return d
 
 
+def primitive_pairs(seg, n):
+    """True untuk pasangan sampel (k-1, k) yang keduanya bagian primitif."""
+    if seg is None:
+        return np.zeros(max(n - 1, 0), dtype=bool)
+    seg = np.asarray(seg)
+    return (seg[1:] >= 0) & (seg[:-1] >= 0)
+
+
 def finalize(s, x, y, theta, kappa, mu, sigma, P, source, map_version=0, seg=None, force_stop=None):
     """Langkah 3-5: sudut roda + pilihan cabang, mode/arah/tanda henti, kecepatan roda pada u_ref."""
     vp = P.vehicle
@@ -46,11 +54,10 @@ def finalize(s, x, y, theta, kappa, mu, sigma, P, source, map_version=0, seg=Non
     if n > 1:
         ds = np.maximum(np.diff(s), 1e-9)
         step = np.abs(np.diff(delta, axis=0)).max(axis=1)
-        if seg is not None:
-            # jalur primitif: perubahan sudut roda tersebar sepanjang satu primitif (s_p / u_ref)
-            rate = step / P.s_p * vp.u_ref
-        else:
-            rate = step / ds * vp.u_ref
+        # bagian primitif (seg >= 0): perubahan sudut roda tersebar sepanjang satu primitif (s_p/u_ref);
+        # bagian spline (seg = -1): per sampel
+        prim = primitive_pairs(seg, n)
+        rate = np.where(prim, step / P.s_p, step / ds) * vp.u_ref
         ddot[1:] = np.where(stop[1:], 0.0, rate)
     omega = wheel_speeds(ub, vb, r, delta, ddot, vp.steer_axes, vp.e, vp.wheel_radius)
     return Path(np.asarray(s, float), np.asarray(x, float), np.asarray(y, float), np.asarray(theta, float),
@@ -80,3 +87,28 @@ def from_segments(segments, P, map_version=0) -> Path:
     c = {k: np.concatenate(v) for k, v in cols.items()}
     return finalize(c["s"], c["x"], c["y"], c["theta"], c["kappa"], c["mu"], c["sigma"], P,
                     "primitive", map_version, c["seg"].astype(int))
+
+
+def rebuild(parts, P, map_version=0, source="mixed"):
+    """Gabung beberapa Path (mis. Gamma_lama + segmen + Gamma_lama) lalu ulangi langkah 3-5.
+    Titik pertama bagian berikutnya dibuang bila berimpit. seg bagian primitif diberi offset
+    agar tetap unik; bagian spline seg = -1. Tanda henti asli tiap bagian dipertahankan."""
+    xs, ys, ts, ks, ms, sg, sp, st = [], [], [], [], [], [], [], []
+    off = 0
+    for j, p in enumerate(parts):
+        a = 0
+        if xs and len(p) and np.hypot(p.x[0] - xs[-1][-1], p.y[0] - ys[-1][-1]) < 1e-9:
+            a = 1
+        seg = np.full(len(p), -1) if p.seg is None else np.where(p.seg >= 0, p.seg + off, -1)
+        if p.seg is not None and (p.seg >= 0).any():
+            off += int(p.seg.max()) + 1
+        stop = p.stop.copy()
+        if j < len(parts) - 1:
+            stop[-1] = False                       # ujung bagian bukan tujuan
+        for lst, v in ((xs, p.x), (ys, p.y), (ts, p.theta), (ks, p.kappa), (ms, p.mu), (sg, seg),
+                       (sp, p.sigma), (st, stop)):
+            lst.append(v[a:])
+    c = [np.concatenate(v) for v in (xs, ys, ts, ks, ms, sg, sp, st)]
+    x, y, th, k, mu, seg, sigma, stop = c
+    s = np.r_[0.0, np.cumsum(np.hypot(np.diff(x), np.diff(y)))]
+    return finalize(s, x, y, th, k, mu, sigma, P, source, map_version, seg, force_stop=stop)

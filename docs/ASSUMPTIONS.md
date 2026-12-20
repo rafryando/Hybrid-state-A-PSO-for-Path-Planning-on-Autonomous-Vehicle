@@ -17,3 +17,10 @@ Detail yang tidak disebut naskah rev14. Satu baris per asumsi.
 | Prafilter validator: poligon diperiksa bila \|δ\| > 15.1° atau d_k lingkaran < d_margin + r_m/√2 + 0.05 m. | Batas galat baca EDT dan penutupan lingkaran. | 3.2.2.5 |
 | Biaya bagian Reeds-Shepp hasil ekspansi analitik = panjangnya (m), tanpa suku λ_θ, λ_μ, λ_b. | Pers. 3.1 hanya didefinisikan per primitif. | 3.2.2.3 |
 | h_RS dievaluasi tertunda: simpul masuk antrian dengan f = g + h_h, h_RS dihitung saat simpul pertama kali keluar; bila f naik, simpul dimasukkan ulang. Nilai h tetap max(h_h, h_RS). | Menghemat ~10x evaluasi RS (90–120 µs per evaluasi di Python) tanpa mengubah heuristik. | 3.2.2.3 |
+| Toleransi kolinear key node ε_c = 0.02 m (jarak titik ke garis tetangga). | Naskah tidak memberi nilai ε_c; 0.02 m = r_m/10. | 3.2.2.4 |
+| Setelah penghapusan kolinear dan lompat-garis, titik P0 disisipkan kembali sehingga jarak antar key node sepanjang P0 ≤ 5 m. | Tanpa ini jalan lurus menyisakan nol titik interior: spline menjadi kurva Hermite ujung-ke-ujung yang menabrak tepi jalan dan tidak ada yang bisa dioptimasi PSO. 5 m sama dengan jarak titik kontrol PSO kode lama. | 3.2.2.4 |
+| Parameter spline = panjang tali busur key node dasar (sebelum digeser), sama untuk semua partikel; turunan ujung = vektor satuan arah gerak P0. | Memungkinkan satu panggilan CubicSpline untuk semua partikel. | 3.2.2.4 |
+| Kecepatan awal partikel ~ U(−0.2 d_max, 0.2 d_max); X partikel pertama = 0 (P_s), lainnya ~ U(−d_max, d_max). | Naskah hanya menyebut posisi awal. | 3.2.2.4 |
+| SOBL: satu bilangan r ~ N(0, 1) per kandidat (bukan per dimensi); hasil −rX dipotong ke [−d_max, d_max]. | "r Gauss" tanpa indeks j; r bisa > 1. | 3.2.2.4 |
+| Blok crab (eksploratif) tidak dioptimasi PSO; diambil dari P0. | Kurva crab punya θ tetap, tidak cocok dengan representasi spline busur. | 3.2.2.4 |
+| Henti konvergensi: perbaikan relatif nilai kunci gbest (J bila layak, V bila tidak) < 10⁻⁴ dibanding 10 iterasi sebelumnya, dengan status kelayakan sama. | Bentuk tepat uji berhenti tidak dirinci. | 3.2.2.4 |

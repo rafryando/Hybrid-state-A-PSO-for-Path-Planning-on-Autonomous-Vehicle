@@ -66,24 +66,22 @@ def validate(path, P, gm, check_collision=True) -> ValidationResult:
     for i in np.flatnonzero(~np.isfinite(dl) | (dl > vp.delta_max + TOL)):
         V.append((int(i), "steer_angle", float(dl[i])))
 
-    # laju kemudi
+    # laju kemudi: bagian primitif (seg >= 0) per primitif, bagian spline per sampel
     if len(path) > 1:
         dd = np.abs(np.diff(path.delta, axis=0)).max(axis=1)
         stopped = path.stop[1:]
-        if path.source == "primitive" and path.seg is not None:
-            # per primitif: lompatan sudut roda di batas primitif <= delta_dot_max * s_p / u_ref
-            boundary = np.diff(path.seg) != 0
-            bad = boundary & ~stopped & (dd > P.steer_step_max + TOL)
-            inner = ~boundary & (dd > TOL)               # sudut roda tetap di dalam satu primitif
-            for i in np.flatnonzero(bad):
-                V.append((int(i + 1), "steer_rate", math.degrees(float(dd[i]))))
-            for i in np.flatnonzero(inner & ~stopped):
-                V.append((int(i + 1), "steer_rate", math.degrees(float(dd[i]))))
-        else:
-            ds = np.maximum(np.diff(path.s), 1e-9)
-            rate = vp.u_ref * dd / ds
-            for i in np.flatnonzero(~stopped & (rate > vp.delta_dot_max + TOL)):
-                V.append((int(i + 1), "steer_rate", math.degrees(float(rate[i]))))
+        seg = path.seg if path.seg is not None else np.full(len(path), -1)
+        prim = (seg[1:] >= 0) & (seg[:-1] >= 0)
+        boundary = prim & (np.diff(seg) != 0)
+        inner = prim & ~boundary
+        bad_prim = (boundary & (dd > P.steer_step_max + TOL)) | (inner & (dd > TOL))
+        ds = np.maximum(np.diff(path.s), 1e-9)
+        rate = vp.u_ref * dd / ds
+        bad_spline = ~prim & (rate > vp.delta_dot_max + TOL)
+        for i in np.flatnonzero(~stopped & bad_prim):
+            V.append((int(i + 1), "steer_rate", math.degrees(float(dd[i]))))
+        for i in np.flatnonzero(~stopped & bad_spline):
+            V.append((int(i + 1), "steer_rate", math.degrees(float(rate[i]))))
 
     res = ValidationResult(ok=False)
     if check_collision:
