@@ -97,3 +97,11 @@ def test_pemilihan_kandidat(P, scene):
     assert r.J[r.chosen] == min(r.J[k] for k in ("P0", "G") if r.validation[k].ok)
     b0 = plan(P, gm, (5.0, 4.0, 0.0), (38.0, 4.0, 0.0), method="B0", max_expansions=40000)
     assert b0.chosen == "P0" and b0.g is None
+
+
+def test_pemilihan_kandidat_config_tuned(scene):
+    from hapso.params import planner_config_path
+    Pt = load_params(planner_yaml=planner_config_path("tuned"))
+    gm, _ = scene
+    r = plan(Pt, gm, (5.0, 4.0, 0.0), (38.0, 4.0, 0.0), method="P", seed=1, max_expansions=40000)
+    assert r.status == "OK" and validate(r.path, Pt, gm).ok

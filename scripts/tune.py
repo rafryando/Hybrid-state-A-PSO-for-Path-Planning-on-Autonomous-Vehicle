@@ -15,7 +15,9 @@ from pathlib import Path
 import numpy as np
 
 from hapso.env.grid_map import OCCUPIED, GridMap
-from hapso.params import load_params
+from hapso.params import load_params, planner_config_path
+
+REV14 = planner_config_path("rev14")   # semua konfigurasi tuning relatif terhadap angka naskah
 from hapso.path.builder import from_segments
 from hapso.path.validator import validate
 from hapso.search.heuristic import HolonomicHeuristic
@@ -55,7 +57,7 @@ def build_instances():
     from hapso.env.campus import crop_corridor, load_campus, route_endpoints
     from scripts.run_global import G5_PAIRS
 
-    P = load_params()
+    P = load_params(planner_yaml=REV14)
     full, cps, _ = load_campus()
     G = []
     for i, j in G5_PAIRS:
@@ -103,7 +105,7 @@ def run_L(P, n=5, seed=0):
     g[5:65, 5:395] = 0
     gm0 = GridMap(g, 0.2, (0.0, 0.0))
     goal = (72.0, 7.0, 0.0)
-    path = plan(load_params(), gm0, (5.0, 7.0, 0.0), goal, method="B0").path   # jalur awal sama untuk semua
+    path = plan(load_params(planner_yaml=REV14), gm0, (5.0, 7.0, 0.0), goal, method="B0").path   # jalur awal sama untuk semua
     rng = np.random.default_rng(seed)
     rows = []
     for d_hit in (10.0, 15.0):
@@ -142,7 +144,7 @@ def main():
     with open(out, "a", newline="", encoding="utf-8") as f:
         w = None
         for name in a.configs:
-            P = load_params(search=parse_config(name))
+            P = load_params(planner_yaml=REV14, search=parse_config(name))
             rows = ([] if a.skip_g else run_G(P, inst, a.g_timeout)) + ([] if a.skip_l else run_L(P))
             for r in rows:
                 r = {"config": name, **r}

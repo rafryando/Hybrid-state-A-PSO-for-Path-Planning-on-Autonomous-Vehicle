@@ -32,3 +32,4 @@ Detail yang tidak disebut naskah rev14. Satu baris per asumsi.
 | R5: tenggat PSO segmen disisihkan 2 × waktu pembentukan + validasi kandidat P0 segmen agar validasi G (R6) selesai sebelum t_bud. | Tanpa ini t_rep melewati t_bud 0.05–0.7 s. | 3.2.2.6 R5 |
 | Set tuning G = 10 pasang G5 di `run_global.G5_PAIRS` + koridor L; set tuning L = 10 instans L1 jalan lurus. Pasangan evaluasi G5 harus lain. | Skenario lengkap (Fase 8) belum dibangun. | 3.3 |
 | Kriteria pemilihan set bobot: κ maks terkecil bila panjang dan clearance setara (beda < 1%). | Naskah tidak menyebut kriteria. | 3.2.2.4, 3.3 |
+| Default aplikasi = `configs/planner_tuned.yaml` (h_factor 1.0, h_weight 2.0, W2), bukan angka Tabel 3.5. Tes angka naskah memakai rev14 (`tests/conftest.py`). | Keputusan user 2026-12-20 setelah tuning (docs/tuning.md); menunggu konfirmasi pembimbing sebelum naskah diubah. | 3.2.2.3, 3.2.2.4 |

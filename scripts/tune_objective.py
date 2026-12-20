@@ -19,7 +19,7 @@ from hapso.path.builder import from_segments
 from hapso.planner import plan
 from hapso.search.heuristic import HolonomicHeuristic
 from hapso.search.hybrid_astar import HybridAStar, clearance
-from scripts.tune import CACHE, build_instances
+from scripts.tune import CACHE, REV14, build_instances
 
 
 def raw_metrics(path, P, gm):
@@ -37,7 +37,7 @@ def main():
     ap.add_argument("--out", default="out/tuning")
     a = ap.parse_args()
     search = json.loads(a.search)
-    P = load_params(search=search)
+    P = load_params(planner_yaml=REV14, search=search)
     inst = pickle.loads(CACHE.read_bytes()) if CACHE.exists() else build_instances()
     inst = [i for i in inst if i[0].startswith("G5")]
 
@@ -62,7 +62,7 @@ def main():
 
     # 2. set bobot
     pso = {"eps_S": eps_S, "eps_delta": eps_d}
-    P = load_params(search=search, pso=pso)
+    P = load_params(planner_yaml=REV14, search=search, pso=pso)
     rows = []
     for wname in ("W1", "W2", "W3"):
         for name, gm, s, g, hh in p0s:

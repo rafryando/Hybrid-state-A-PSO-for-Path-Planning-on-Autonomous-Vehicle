@@ -25,7 +25,7 @@ from matplotlib.figure import Figure  # noqa: E402
 from matplotlib.patches import Circle, Polygon  # noqa: E402
 
 from hapso.env.campus import crop_corridor, load_campus, route_endpoints  # noqa: E402
-from hapso.params import load_params, weight_set  # noqa: E402
+from hapso.params import load_params, planner_name, weight_set  # noqa: E402
 from hapso.planner import plan_iter  # noqa: E402
 from hapso.replan.local import OK, LocalReplanner  # noqa: E402
 from hapso.replan.sim import VehicleSim  # noqa: E402
@@ -265,7 +265,7 @@ class LiveApp:
 
     def _update_sub(self, extra=""):
         m = self.v_method.get()
-        txt = (f"Kampus Indralaya • peta {self.P.env.r_m:.1f} m • metode {METHOD_TEXT.get(m, m)} • "
+        txt = (f"Kampus Indralaya • config {planner_name()} • peta {self.P.env.r_m:.1f} m • metode {METHOD_TEXT.get(m, m)} • "
                f"bobot {self.v_w.get()} • seed {self.v_seed.get()}")
         self.sub.config(text=(txt + ("  •  " + extra if extra else "")).replace(".", ",", 0))
 
@@ -664,7 +664,7 @@ def main(argv=None):
     ap.add_argument("--auto", action="store_true", help="langsung rencanakan saat dibuka")
     ap.add_argument("--snapshot", default=None,
                     help="(uji) rencanakan, tambah satu rintangan, simpan tangkapan jendela lalu tutup")
-    ap.add_argument("--config", default=None, help="rev14 (naskah) atau tuned (configs/planner_tuned.yaml)")
+    ap.add_argument("--config", default=None, help="tuned (default, hasil tuning) atau rev14 (angka naskah)")
     a = ap.parse_args(argv)
     if a.config:
         import os

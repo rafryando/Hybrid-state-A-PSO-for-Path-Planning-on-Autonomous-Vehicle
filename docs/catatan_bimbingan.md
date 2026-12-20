@@ -43,6 +43,7 @@ Pilihan yang bisa dibahas (belum diterapkan):
 - Penyebab utama lambatnya Hybrid A* adalah heuristik tanpa bobot. Dengan h_weight 2 dan h_factor 1.0
   (`configs/planner_tuned.yaml`): G5 10/10 (rev14 6/10), replan RP2 15/15 dengan p95 t_rep 0.86 s ≤ t_bud.
   Harga: P0 bukan lagi optimal (paling buruk +6.1% panjang di set tuning).
-- Perlu keputusan pembimbing: memakai konfigurasi tuned (mengubah Tabel 3.5 dan menambah h_weight)
-  atau tetap rev14. Kode default masih rev14; tuned dipilih dengan `--config tuned`.
+- 2026-12-20: atas keputusan user, konfigurasi tuned dijadikan default kode (`hapso.params.DEFAULT_PLANNER`).
+  Angka naskah tetap bisa dipakai dengan `--config rev14`; tes angka uji naskah tetap memakai rev14.
+  Perlu dikonfirmasi pembimbing sebelum naskah (Tabel 3.5) diubah.
 - ε_S = 0.2169, ε_δ = 0.4136 sudah dihitung dengan prosedur naskah. Set bobot terpilih W2.

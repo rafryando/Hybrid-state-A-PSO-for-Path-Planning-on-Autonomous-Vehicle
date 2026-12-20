@@ -43,7 +43,7 @@ Panjang/base dihitung pada instans yang berhasil di kedua konfigurasi (n = 7). S
 Faktor yang menentukan adalah bobot heuristik; Δθ, N_a, λ_θ, dan kunci tanpa κ hampir tidak berpengaruh.
 Rute 31→0 hanya selesai bila h_factor 1.0 juga dipakai.
 
-**Dipilih: h_weight 2.0, h_factor 1.0** (`configs/planner_tuned.yaml`). Ini menyimpang dari naskah
+**Dipilih: h_weight 2.0, h_factor 1.0** (`configs/planner_tuned.yaml`, **default aplikasi sejak 2026-12-20** atas keputusan user; angka naskah tetap tersedia lewat `--config rev14`). Ini menyimpang dari naskah
 (Tabel 3.5: h_h × 0.92, tanpa bobot heuristik). Konsekuensi: P0 tidak lagi dijamin optimal; biaya P0
 paling buruk 2× optimal (batas weighted A*), terukur paling buruk +6.1% panjang pada set tuning,
 dan P0 kemudian dihaluskan PSO.

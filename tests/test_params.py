@@ -44,10 +44,12 @@ def test_override_resolusi():
     assert P.s_p == pytest.approx(0.15)
 
 
-def test_config_tuned_hanya_beda_di_baris_tuning():
+def test_config_tuned_hanya_beda_di_baris_tuning(monkeypatch):
     from hapso.params import load_params, planner_config_path
-    base = load_params()
+    base = load_params(planner_yaml=planner_config_path("rev14"))
     tuned = load_params(planner_yaml=planner_config_path("tuned"))
+    monkeypatch.delenv("HAPSO_PLANNER")
+    assert load_params().search == tuned.search                               # default aplikasi = tuned
     assert (base.search.h_weight, base.search.h_factor) == (1.0, 0.92)       # naskah rev14
     assert (tuned.search.h_weight, tuned.search.h_factor) == (2.0, 1.0)
     assert tuned.pso.eps_S == base.pso.eps_S and tuned.env == base.env and tuned.replan == base.replan

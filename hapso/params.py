@@ -186,10 +186,17 @@ class Params:
         return self.vehicle.body_rear_x
 
 
-def planner_config_path(name: str | None = None) -> Path:
-    """configs/planner_<nama>.yaml; nama dari argumen, variabel lingkungan HAPSO_PLANNER, atau 'rev14'."""
+DEFAULT_PLANNER = "tuned"   # hasil tuning (docs/tuning.md), diputuskan user 2026-12-20; naskah = "rev14"
+
+
+def planner_name() -> str:
     import os
-    return CONFIG_DIR / f"planner_{name or os.environ.get('HAPSO_PLANNER', 'rev14')}.yaml"
+    return os.environ.get("HAPSO_PLANNER", DEFAULT_PLANNER)
+
+
+def planner_config_path(name: str | None = None) -> Path:
+    """configs/planner_<nama>.yaml; nama dari argumen, variabel lingkungan HAPSO_PLANNER, atau DEFAULT_PLANNER."""
+    return CONFIG_DIR / f"planner_{name or planner_name()}.yaml"
 
 
 def load_params(vehicle_yaml: Path | None = None, planner_yaml: Path | None = None,
