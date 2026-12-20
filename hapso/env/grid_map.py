@@ -37,10 +37,15 @@ class GridMap:
         return (col >= 0) & (col < w) & (row >= 0) & (row < h)
 
     # ------------------------------------------------------------------ EDT
+    def _edt_of(self, free):
+        """Jarak (m) pusat sel bebas ke TEPI sel tidak-bebas terdekat (pusat-ke-pusat - r_m/2)."""
+        d = distance_transform_edt(free) * self.resolution - self.resolution / 2
+        return np.maximum(d, 0.0).astype(np.float32)
+
     def edt(self) -> np.ndarray:
-        """Jarak (m) pusat sel ke pusat sel tidak-bebas terdekat; tak diketahui = terisi."""
+        """EDT (m) ke tepi sel tidak-bebas terdekat; tak diketahui = terisi; sel terisi = 0."""
         if self._edt is None:
-            self._edt = (distance_transform_edt(self.grid == FREE) * self.resolution).astype(np.float32)
+            self._edt = self._edt_of(self.grid == FREE)
         return self._edt
 
     def distance_at(self, x, y):
@@ -104,7 +109,7 @@ class GridMap:
         r0, r1, c0, c1 = bbox
         R0, R1, C0, C1 = max(r0 - m, 0), min(r1 + m, h), max(c0 - m, 0), min(c1 + m, w)
         win = self.grid[R0:R1, C0:C1] == FREE
-        local = (distance_transform_edt(win) * self.resolution).astype(np.float32)
+        local = self._edt_of(win)
         self._edt[R0:R1, C0:C1] = np.minimum(self._edt[R0:R1, C0:C1], local)
 
     def crop(self, r0, r1, c0, c1) -> "GridMap":

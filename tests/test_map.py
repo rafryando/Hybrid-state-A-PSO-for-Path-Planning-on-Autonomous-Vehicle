@@ -23,11 +23,12 @@ def test_edt_sintetis():
     g = np.zeros((51, 51), dtype=np.int8)
     g[25, 25] = OCCUPIED
     gm = GridMap(g, 0.2, (0.0, 0.0))
-    assert gm.edt()[25, 30] == pytest.approx(1.0)
-    assert gm.edt()[28, 29] == pytest.approx(1.0)      # 3-4-5 sel
+    # EDT = jarak pusat sel ke tepi sel terisi = pusat-ke-pusat - r_m/2
+    assert gm.edt()[25, 30] == pytest.approx(0.9)
+    assert gm.edt()[28, 29] == pytest.approx(0.9)      # 3-4-5 sel
     assert gm.edt()[25, 25] == 0
     g2 = g.copy(); g2[0, 0] = -1                        # tak diketahui = terisi
-    assert GridMap(g2, 0.2, (0, 0)).edt()[0, 1] == pytest.approx(0.2)
+    assert GridMap(g2, 0.2, (0, 0)).edt()[0, 1] == pytest.approx(0.1)
 
 
 def test_update_lokal_sama_dengan_penuh():
