@@ -12,7 +12,7 @@ from pathlib import Path
 
 import numpy as np
 
-from hapso.env.campus import crop_corridor, load_campus, route_endpoints
+from hapso.env.campus import load_campus, plan_region
 from hapso.params import load_params
 from hapso.planner import plan
 
@@ -80,12 +80,12 @@ def main():
     rows = []
     for i, j in pairs:
         A, B = cps[i], cps[j]
-        gm = crop_corridor(full, [(A.x, A.y), (B.x, B.y)], a.margin)
-        gm.edt()
-        ep = route_endpoints(gm, P, (A.x, A.y), (B.x, B.y))
+        gm, ep, region = plan_region(full, P, (A.x, A.y), (B.x, B.y), a.margin)
         if ep is None:
-            print(f"{i}->{j}: tidak ada pose layak dekat checkpoint")
+            print(f"{i}->{j}: tidak ada pose layak / checkpoint tidak terhubung ({region})")
             continue
+        if region == "rute":
+            print(f"{i}->{j}: koridor lurus tidak terhubung, peta dipotong di sepanjang rute jalan {gm.shape}")
         s, g, hh = ep
         res = plan(P, gm, s, g, method=a.method, seed=a.seed, weights=weights, heuristic=hh,
                    max_expansions=a.max_expansions)

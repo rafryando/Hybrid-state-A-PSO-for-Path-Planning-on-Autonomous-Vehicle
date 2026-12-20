@@ -24,7 +24,7 @@ from matplotlib.colors import ListedColormap  # noqa: E402
 from matplotlib.figure import Figure  # noqa: E402
 from matplotlib.patches import Circle, Polygon  # noqa: E402
 
-from hapso.env.campus import crop_corridor, load_campus, route_endpoints  # noqa: E402
+from hapso.env.campus import load_campus, plan_region  # noqa: E402
 from hapso.params import load_params, planner_name, weight_set  # noqa: E402
 from hapso.planner import plan_iter  # noqa: E402
 from hapso.replan.local import OK, LocalReplanner  # noqa: E402
@@ -323,11 +323,9 @@ class LiveApp:
         self.t0 = time.perf_counter()
 
         def job(emit):
-            gm = crop_corridor(full, [(A.x, A.y), (B.x, B.y)], 30.0)
-            gm.edt()
-            ep = route_endpoints(gm, P, (A.x, A.y), (B.x, B.y))
+            gm, ep, region = plan_region(full, P, (A.x, A.y), (B.x, B.y), 30.0)
             if ep is None:
-                emit({"type": "error", "text": "Tidak ada pose layak dekat checkpoint."})
+                emit({"type": "error", "text": f"Tidak ada pose layak / checkpoint tidak terhubung ({region})."})
                 return
             s, g, hh = ep
             emit({"type": "map", "gm": gm, "start": s, "goal": g})

@@ -47,3 +47,15 @@ Pilihan yang bisa dibahas (belum diterapkan):
   Angka naskah tetap bisa dipakai dengan `--config rev14`; tes angka uji naskah tetap memakai rev14.
   Perlu dikonfirmasi pembimbing sebelum naskah (Tabel 3.5) diubah.
 - ε_S = 0.2169, ε_δ = 0.4136 sudah dihitung dengan prosedur naskah. Set bobot terpilih W2.
+
+## Uji rute 36 → 0 (2026-12-20, config tuned, seed 1)
+
+- 36 (Teknik elektro) berada di ujung jalan buntu; rute jalan 801 m (garis lurus 117 m). Koridor 30 m lama
+  tidak memuat jalan itu → ditambah `plan_region` (koridor sepanjang rute jalan).
+- B0: 802.9 m, 3080 ekspansi, t_search 1.6 s, t_global 8.6 s, 3 tanda henti, 384 lompatan κ.
+  B3: 804.2 m, J 0.222, t_PSO 355 s. P: 805.4 m, J 0.226, t_PSO 575 s (B3 dan P dijalankan paralel).
+- PSO: 1 blok, 169 titik interior, 22 jendela; satu evaluasi 40 partikel menghitung ulang spline seluruh
+  800 m (0.78 s). Biaya PSO naik sebanding panjang rute × jumlah jendela.
+- G terlihat bergelombang di ruas lurus (κ sampai ±0.3 1/m di s 200–600 m) walau J jauh di bawah P0:
+  J_smooth(P0) sangat besar karena lompatan κ primitif (217 m⁻³), sehingga suku kehalusan G hampir tidak
+  berbobot setelah normalisasi. Perlu dibahas: normalisasi kehalusan terhadap P_s, atau evaluasi J lokal.

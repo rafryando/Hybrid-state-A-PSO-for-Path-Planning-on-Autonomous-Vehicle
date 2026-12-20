@@ -180,3 +180,28 @@ def route_endpoints(gm, P, start_xy, goal_xy, max_dist=15.0):
         else:
             return None
     return start, goal, hh
+
+
+def plan_region(full: GridMap, P, start_xy, goal_xy, margin: float = 30.0, search_margins=(200.0, 400.0)):
+    """Peta kerja + pose ujung untuk satu rute. Coba koridor garis lurus dulu; bila kedua checkpoint
+    tidak terhubung di dalamnya (mis. jalan buntu, rute memutar), cari rute jalan kasar (Dijkstra h_h)
+    pada koridor yang lebih lebar lalu potong peta di sekitar rute itu.
+    Mengembalikan (gm, (start, goal, hh), 'lurus'|'rute') atau (None, None, alasan)."""
+    gm = crop_corridor(full, [start_xy, goal_xy], margin)
+    gm.edt()
+    ep = route_endpoints(gm, P, start_xy, goal_xy)
+    if ep is not None:
+        return gm, ep, "lurus"
+    for big in search_margins:
+        gb = crop_corridor(full, [start_xy, goal_xy], big)
+        gb.edt()
+        ep = route_endpoints(gb, P, start_xy, goal_xy)
+        if ep is None:
+            continue
+        route = ep[2].coarse_route(ep[0][0], ep[0][1])
+        gm = crop_corridor(full, [tuple(p) for p in route[::25]] + [start_xy, goal_xy], margin)
+        gm.edt()
+        ep = route_endpoints(gm, P, start_xy, goal_xy)
+        if ep is not None:
+            return gm, ep, "rute"
+    return None, None, "tidak_terhubung"
