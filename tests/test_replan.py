@@ -1,4 +1,5 @@
 """Fase 6: R1-R8 pada jalan lurus 12 m (jam palsu: waktu hanya maju bila diminta)."""
+import dataclasses
 import math
 
 import numpy as np
@@ -108,3 +109,33 @@ def test_jarak_henti_sim(P, road):
     while not sim.stopped:
         sim.advance(0.01)
     assert sim.s - 10.0 == pytest.approx(2.0 * 0.3 + 2.0, abs=0.03)   # u t_lat + d_stop
+
+
+def with_ref(P, ref, s_min):
+    return dataclasses.replace(P, replan=dataclasses.replace(P.replan, s_rejoin_ref=ref, s_rejoin_min=s_min))
+
+
+@pytest.mark.parametrize("ref", ["awal", "akhir"])
+def test_acuan_s_rejoin(P, road, ref):
+    """"awal": dari sampel tabrakan pertama (naskah). "akhir": dari sampel tabrakan terakhir ruas tertutup."""
+    Q = with_ref(P, ref, 6.0)
+    lr, sim, clk, ob = setup(Q, road, lateral=1.5, d_hit=15, budget=1e9)
+    out = lr.on_obstacles([ob], sim.pose_fn(clk, 0.0))
+    p = road[1]
+    bad = np.flatnonzero(lr._d(p) < P.env.d_margin)
+    assert out.status == OK and out.k["k_hit"] == bad[0] and p.s[bad[-1]] - p.s[bad[0]] > 2.0
+    acuan = bad[0] if ref == "awal" else bad[-1]
+    assert out.attempts > 1 or 6.0 - 1e-9 <= p.s[out.k["k_b"]] - p.s[acuan] <= 6.0 + 0.06
+
+
+def test_akhir_ruas_tertutup_digabung_bila_berdekatan(P, road):
+    """Ruas tabrakan yang jaraknya < s_rejoin dianggap satu; yang lebih jauh tidak ikut."""
+    gm0, path = road
+    Q = with_ref(P, "akhir", 6.0)
+    for jarak, gabung in ((9.0, True), (25.0, False)):
+        gm = gm0.copy()
+        gm.add_obstacles([(30.0, 7.0, 0.5), (30.0 + jarak, 7.0, 0.5)], margin=2.0)
+        lr = LocalReplanner(Q, gm, path, GOAL, "RP2")
+        bad = np.flatnonzero(lr._d(path) < P.env.d_margin)
+        k = lr._blocked_end(bad[0])
+        assert (k == bad[-1]) == gabung and (gabung or path.s[k] < path.s[bad[0]] + 6.0)

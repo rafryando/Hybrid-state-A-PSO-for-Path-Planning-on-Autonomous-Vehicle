@@ -153,7 +153,8 @@ class LocalReplanner:
         deadline = t0 + self.budget
         qa = (float(p.x[k_a]), float(p.y[k_a]), float(p.theta[k_a]))
         full = self.strategy in ("RP0", "RP1")
-        s_b = p.s[k_hit] + P.s_rejoin
+        k_ref = self._blocked_end(k_hit) if P.replan.s_rejoin_ref == "akhir" and not full else k_hit
+        s_b = p.s[k_ref] + P.s_rejoin
         while True:
             # titik sambung k_b (RP2) atau tujuan (RP0/RP1)
             if full:
@@ -209,6 +210,16 @@ class LocalReplanner:
             if full or self.clock() > deadline:
                 return self._hold(out, t0, "hold_perbaikan_gagal")
             s_b = p.s[k_b] + self.kb_step
+
+    def _blocked_end(self, k_hit):
+        """Sampel tabrakan terakhir pada ruas tertutup mulai k_hit; ruas yang berjarak < s_rejoin digabung."""
+        p, k = self.path, k_hit
+        for b in np.flatnonzero(self._d(p) < self.P.env.d_margin):
+            if b > k:
+                if p.s[b] - p.s[k] >= self.P.s_rejoin:
+                    break
+                k = int(b)
+        return k
 
     def _hold(self, out, t0, action):
         self.status = HOLD
