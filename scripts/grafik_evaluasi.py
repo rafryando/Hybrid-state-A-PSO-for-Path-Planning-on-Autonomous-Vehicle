@@ -20,7 +20,8 @@ plt.rcParams.update({"font.size": 9, "axes.edgecolor": GRID, "axes.labelcolor": 
                      "ytick.major.size": 0, "font.family": "DejaVu Sans"})
 COMMA = FuncFormatter(lambda v, _: f"{v:g}".replace(".", ","))
 NAMES = {"B0": "B0 Hybrid A*", "B1": "B1 penghalusan CG", "B2": "B2 APSO", "B3": "B3 PSO standar", "P": "P usulan",
-         "RP0": "RP0 ulang penuh, tanpa PSO", "RP1": "RP1 ulang penuh + PSO", "RP2": "RP2 segmen (usulan)"}
+         "RP0": "RP0 ulang penuh, tanpa PSO", "RP1": "RP1 ulang penuh + PSO", "RP2": "RP2 segmen (usulan)",
+         "B4": "B4 A*-PSO dasar", "B5": "B5 Field D* + DWA", "RP3": "RP3 Field D* + DWA"}
 
 
 def pct_bars(S, order, methods, prop, title, xlabel, f):
