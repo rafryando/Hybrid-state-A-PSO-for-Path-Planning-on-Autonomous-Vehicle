@@ -65,3 +65,10 @@ Pilihan yang bisa dibahas (belum diterapkan):
 - G5 10 pasang: B0 10/10, B3 30/30, P 30/30 lolos validator; PSO menurunkan J ±67% dari P0; P ≈ B3 (J median 0,202).
 - Replan: RP0 p95 0,37 s, RP2 jalan lurus p95 0,86 s, RP2 kampus 14/15 OK dengan p95 1,69 s (> t_bud).
 - Semua 14 perbaikan kampus yang berhasil memuat manuver mundur di dekat k_b (q_b dipatok di jalur lama).
+
+## Perlu persetujuan: radius sambungan Reeds–Shepp 4 m (2026-12-25, docs/tuning.md bagian 4)
+
+- Config tuned kini memakai radius sambungan 4 m (naskah: R_min = 3 m) dan jarak key node 3 m (sebelumnya 5 m).
+- Peta sempit: fail-safe turun 46 → 11 dari 81 instans. Rute kampus: tidak membaik, waktu PSO sekitar 2×.
+- Bila disetujui: tulis di Subbab 3.2.2.3/Tabel 3.5, terapkan pada B0, B1, B3, dan P, hitung ulang ε dan bobot,
+  lalu ulang hasil sempro.

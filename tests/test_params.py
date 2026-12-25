@@ -52,4 +52,6 @@ def test_config_tuned_hanya_beda_di_baris_tuning(monkeypatch):
     assert load_params().search == tuned.search                               # default aplikasi = tuned
     assert (base.search.h_weight, base.search.h_factor) == (1.0, 0.92)       # naskah rev14
     assert (tuned.search.h_weight, tuned.search.h_factor) == (2.0, 1.0)
+    assert (base.search.rs_radius, base.pso.node_spacing_max) == (None, 5.0)
+    assert (tuned.search.rs_radius, tuned.pso.node_spacing_max) == (4.0, 3.0)
     assert tuned.pso.eps_S == base.pso.eps_S and tuned.env == base.env and tuned.replan == base.replan

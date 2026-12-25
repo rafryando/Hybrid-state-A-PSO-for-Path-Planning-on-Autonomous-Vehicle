@@ -1,0 +1,16 @@
+rute,n,d_hit,lateral,radius,status,action,t_rep,pso,valid,mundur,tanda_henti
+0-45,0,10.0,-0.46,0.32,OK,kirim_perbaikan,0.7664,True,True,True,3
+0-45,1,15.0,0.63,0.76,OK,kirim_perbaikan,0.4174,True,True,True,4
+0-45,2,10.0,0.46,0.57,OK,kirim_perbaikan,0.5584,True,True,True,5
+0-45,3,15.0,0.63,0.3,OK,kirim_perbaikan,0.2317,True,True,True,3
+0-45,4,10.0,-0.93,0.66,OK,kirim_perbaikan,0.6273,True,True,True,5
+1-4,0,10.0,0.73,0.57,OK,kirim_perbaikan,0.7887,True,True,True,4
+1-4,1,15.0,-0.15,0.31,OK,kirim_perbaikan,0.8641,True,True,True,4
+1-4,2,10.0,0.34,0.62,OK,kirim_perbaikan,0.8051,True,True,True,5
+1-4,3,15.0,-0.23,0.8,OK,kirim_perbaikan,0.5881,True,True,True,6
+1-4,4,10.0,0.37,0.63,OK,kirim_perbaikan,0.8523,True,True,True,4
+23-29,0,10.0,-0.22,0.37,OK,kirim_perbaikan,0.939,True,True,True,3
+23-29,1,15.0,0.05,0.46,OK,kirim_perbaikan,0.2879,True,True,True,6
+23-29,2,10.0,0.78,0.77,OK,kirim_perbaikan,0.5648,True,True,True,3
+23-29,3,15.0,0.14,0.46,OK,kirim_perbaikan,0.7481,True,True,True,3
+23-29,4,10.0,-0.32,0.5,OK,kirim_perbaikan,0.316,True,True,True,6

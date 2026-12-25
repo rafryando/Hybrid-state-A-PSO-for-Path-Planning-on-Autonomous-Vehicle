@@ -76,3 +76,26 @@ yang dibekukan.
 ## Perubahan implementasi yang ikut (bukan angka naskah)
 
 - R5: tenggat PSO segmen = tenggat R4 − 2 × waktu validasi kandidat P0, agar validasi G selesai dalam t_bud.
+
+## 4. Radius sambungan Reeds–Shepp dan jarak key node (2026-12-25)
+
+Masalah: di peta sempit jalur PSO sering melanggar κ_max, sehingga yang dikirim P0 (fail-safe). Pada rute yang
+gagal, median blok terburuk P0 seluruhnya busur κ_max. Pencarian perbaikan memakai instans sintetis 0–19,
+pengujian memakai instans 20–49 (`python -m scripts.eksp_radius_rs`, data di `hasil_eksperimen/radius_rs/`).
+Satu seed, batas 40 000 ekspansi, J dinormalisasi P0 konfigurasi lama.
+
+| Peta sempit (n = 81) | R_min, node 5 m | 4 m, node 5 m | 4 m, node 3 m |
+|---|---|---|---|
+| Jalur PSO terpakai | 35 | 51 | 70 |
+| Fail-safe | 46 | 30 | 11 |
+| J rata-rata | 0.458 | 0.360 | 0.278 |
+| Ganti mode rata-rata | 0.79 | 1.05 | 1.05 |
+
+G5 (10 rute): PSO terpakai 10/10 di semua konfigurasi; J rata-rata 0.203 → 0.207, t rata-rata 5.9 → 11.7 s.
+Replan RP2 (30 kasus kampus + 15 jalan lurus, container cloud): 45/45 OK sebelum dan sesudah; p95 t_rep per
+kelompok 0.88–0.94 s sebelum, 0.83–0.94 s sesudah. Waktu belum diukur di laptop pengendali.
+
+**Dipilih: rs_radius 4.0, node_spacing_max 3.0** di `configs/planner_tuned.yaml` (keputusan user 2026-12-25, belum
+disetujui pembimbing). Berlaku untuk semua metode berbasis Hybrid A*. Hasil di `hasil_sempro/`, ε, dan set bobot di atas,
+serta `hasil_eksperimen/{tanpa_validator,kendala_kemudi,tiga_opsi}` dibuat dengan konfigurasi sebelum perubahan ini
+(commit e9705de); jalankan ulang di commit itu untuk mereproduksi.
