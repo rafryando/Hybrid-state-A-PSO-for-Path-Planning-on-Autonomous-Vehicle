@@ -24,7 +24,7 @@ class Primitive:
 
 
 class PrimitiveSet:
-    def __init__(self, P, modes=None):
+    def __init__(self, P, modes=None, steer_step_max=None):
         vp = P.vehicle
         self.modes = tuple(modes or P.search.modes)
         km = P.kappa_max
@@ -35,7 +35,9 @@ class PrimitiveSet:
         self.deltas = steering_from_kappa(self.K, vp.steer_axes)          # [5, 4]
         jump = np.abs(self.deltas[:, None, :] - self.deltas[None, :, :]).max(axis=2)
         in_limit = np.abs(self.deltas).max(axis=1) <= vp.delta_max
-        self.allowed = (jump <= P.steer_step_max + 1e-9) & in_limit[None, :]
+        # steer_step_max (rad): pengganti batas naskah, hanya untuk eksperimen ablasi
+        lim = P.steer_step_max if steer_step_max is None else steer_step_max
+        self.allowed = (jump <= lim + 1e-9) & in_limit[None, :]
         n = max(1, math.ceil(self.s_p / (P.env.r_m / 2) - 1e-9))         # interval <= r_m/2
         s = np.linspace(self.s_p / n, self.s_p, n)
         self.prims = []

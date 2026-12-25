@@ -42,10 +42,11 @@ def path_J(path, norm, P, gm):
 
 def plan_iter(P, gm, start, goal, method="P", seed=0, weights=None, heuristic=None, deadline=None,
               start_mode="F", start_ikappa=2, max_expansions=None, pso_deadline=None, progress_every=400,
-              validate_p0=True):
-    """validate_p0=False hanya untuk eksperimen ablasi: P0 menjadi kandidat tanpa diperiksa validator."""
+              validate_p0=True, steer_step_search=None):
+    """validate_p0=False hanya untuk eksperimen ablasi: P0 menjadi kandidat tanpa diperiksa validator.
+    steer_step_search (rad): batas lompatan sudut roda di pencarian saja (ablasi); None = nilai naskah 9 deg."""
     t0 = time.perf_counter()
-    astar = HybridAStar(P, gm)
+    astar = HybridAStar(P, gm, steer_step_max=steer_step_search)
     res = None
     for ev in astar.search_iter(start, goal, start_mode, start_ikappa, heuristic, deadline,
                                 max_expansions, progress_every):

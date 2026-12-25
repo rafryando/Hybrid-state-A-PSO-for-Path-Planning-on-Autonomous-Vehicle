@@ -67,9 +67,9 @@ def clearance(gm, x, y, theta, circle_x, rho):
 
 
 class HybridAStar:
-    def __init__(self, P, gm, modes=None):
+    def __init__(self, P, gm, modes=None, steer_step_max=None):
         self.P, self.gm = P, gm
-        self.prims = PrimitiveSet(P, modes)
+        self.prims = PrimitiveSet(P, modes, steer_step_max)
         self.R = P.vehicle.R_min
         self.cx, self.rho, self.dm = P.env.circle_x, P.env.rho, P.env.d_margin
         self.dtheta = P.search.dtheta
