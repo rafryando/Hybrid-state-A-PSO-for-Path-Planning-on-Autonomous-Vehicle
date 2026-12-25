@@ -70,7 +70,11 @@ class HybridAStar:
     def __init__(self, P, gm, modes=None, steer_step_max=None):
         self.P, self.gm = P, gm
         self.prims = PrimitiveSet(P, modes, steer_step_max)
-        self.R = P.vehicle.R_min
+        self.R = P.vehicle.R_min                                 # h_RS selalu memakai R_min
+        # radius ekspansi analitik: > R_min menyisakan ruang kelengkungan untuk spline PSO
+        self.R_conn = self.R if P.search.rs_radius is None else float(P.search.rs_radius)
+        if self.R_conn < self.R - 1e-9:
+            raise ValueError(f"rs_radius {self.R_conn} < R_min {self.R}")
         self.cx, self.rho, self.dm = P.env.circle_x, P.env.rho, P.env.d_margin
         self.dtheta = P.search.dtheta
         self.w = P.search.h_weight
@@ -115,15 +119,15 @@ class HybridAStar:
         modes = self.prims.modes
         if "F" not in modes:
             return None
-        res = reeds_shepp.shortest((x, y, th), goal, self.R, allow_reverse="R" in modes)
+        res = reeds_shepp.shortest((x, y, th), goal, self.R_conn, allow_reverse="R" in modes)
         if res is None:
             return None
-        raw, _ = reeds_shepp.segments((x, y, th), res[1], self.R)
+        raw, _ = reeds_shepp.segments((x, y, th), res[1], self.R_conn)
         segs = [Segment(a, b, c, k, sg, "F" if sg > 0 else "R", L, 0.0, "rs") for a, b, c, k, sg, L in raw]
         sx, sy, st = self.sample_segments(segs, self.gm.resolution / 2)
         if len(sx) and clearance(self.gm, sx, sy, st, self.cx, self.rho).min() < self.dm:
             return None
-        return segs  # sudut roda busur kappa_max = 15.1 deg <= delta_max: selalu dalam batas
+        return segs  # sudut roda busur <= 15.1 deg (kappa_max) <= delta_max: selalu dalam batas
 
     # -------------------------------------------------------------------- cari
     def search_iter(self, start, goal, start_mode="F", start_ikappa=2, heuristic=None,

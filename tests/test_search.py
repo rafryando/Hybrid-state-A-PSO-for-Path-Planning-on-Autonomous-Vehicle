@@ -121,3 +121,27 @@ def test_tujuan_tertutup_dan_waktu(P):
     gm2.grid[:30, 100] = 0
     r = HybridAStar(P, gm2).search((5, 15, math.pi), (30, 15, math.pi), deadline=time.perf_counter() + 0.05)
     assert r.success or r.reason == "timeout"
+
+
+def test_rs_radius_sambungan_analitik():
+    """rs_radius > R_min membatasi kelengkungan sambungan Reeds-Shepp; default = R_min; < R_min ditolak."""
+    import dataclasses as dc
+
+    import numpy as np
+    import pytest
+
+    from hapso.env.grid_map import GridMap
+    from hapso.params import load_params
+    from hapso.search.hybrid_astar import HybridAStar
+
+    P = load_params()
+    g = np.ones((200, 200), np.int8)
+    g[5:195, 5:195] = 0
+    gm = GridMap(g, 0.2, (0.0, 0.0))
+    for R, want in ((None, P.vehicle.R_min), (4.0, 4.0)):
+        Q = dc.replace(P, search=dc.replace(P.search, rs_radius=R))
+        res = HybridAStar(Q, gm).search((10.0, 10.0, 0.0), (25.0, 28.0, 1.5))
+        ks = [abs(s.kappa) for s in res.segments if s.src == "rs"]
+        assert res.success and max(ks) == pytest.approx(1 / want)
+    with pytest.raises(ValueError):
+        HybridAStar(dc.replace(P, search=dc.replace(P.search, rs_radius=2.0)), gm)

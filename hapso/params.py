@@ -99,6 +99,7 @@ class SearchParams:
     modes: tuple
     h_weight: float = 1.0       # bobot heuristik f = g + w h (naskah: 1.0, tanpa bobot)
     key_kappa: bool = True      # kunci sel memuat i_kappa (naskah: ya)
+    rs_radius: float | None = None  # radius sambungan analitik Reeds-Shepp (m); None = R_min (naskah)
 
 
 @dataclass(frozen=True)

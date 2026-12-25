@@ -1,0 +1,8 @@
+== G5: 10 instans, 10 berhasil di semua lengan
+asli: ditemukan 10 | PSO terpakai 10 failsafe 0 layak 10 | J 0.202 (rata 0.203) turun/naik 0/0 p=1 | panjang 101.303 (rata 106.662) | henti 0.000 (rata 0.100) | ganti mode 0.000 (rata 0.100) | t 5.815 (rata 5.915)
+R4: ditemukan 10 | PSO terpakai 10 failsafe 0 layak 10 | J 0.202 (rata 0.203) turun/naik 0/1 p=1 | panjang 101.308 (rata 106.799) | henti 0.000 (rata 0.100) | ganti mode 0.000 (rata 0.100) | t 5.377 (rata 6.198)
+R4+node3: ditemukan 10 | PSO terpakai 10 failsafe 0 layak 10 | J 0.204 (rata 0.207) turun/naik 0/6 p=0.031 | panjang 103.150 (rata 107.305) | henti 0.000 (rata 0.100) | ganti mode 0.000 (rata 0.100) | t 8.356 (rata 11.731)
+== sintetis: 90 instans, 81 berhasil di semua lengan
+asli: ditemukan 83 | PSO terpakai 35 failsafe 46 layak 81 | J 0.626 (rata 0.458) turun/naik 0/0 p=1 | panjang 26.268 (rata 26.393) | henti 2.000 (rata 1.951) | ganti mode 0.000 (rata 0.790) | t 1.328 (rata 1.724)
+R4: ditemukan 82 | PSO terpakai 51 failsafe 30 layak 81 | J 0.228 (rata 0.360) turun/naik 49/17 p=2.7e-05 | panjang 26.336 (rata 26.684) | henti 1.000 (rata 1.765) | ganti mode 1.000 (rata 1.049) | t 1.188 (rata 1.615)
+R4+node3: ditemukan 82 | PSO terpakai 70 failsafe 11 layak 81 | J 0.228 (rata 0.278) turun/naik 57/16 p=1.9e-08 | panjang 26.271 (rata 26.644) | henti 1.000 (rata 1.358) | ganti mode 1.000 (rata 1.049) | t 1.356 (rata 1.913)
