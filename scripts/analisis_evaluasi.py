@@ -16,7 +16,7 @@ from hapso.experiments.runner import params
 GM = ["B0", "B1", "B2", "B3", "P"]
 LM = ["RP0", "RP1", "RP2"]
 # metrik: (label, arah baik)
-QUAL = {"J": ("J", -1), "panjang": ("Panjang (m)", -1), "d_min": ("Clearance min (m)", 1),
+QUAL = {"J": ("J", -1), "panjang": ("Panjang (m)", -1), "d_min": ("Clearance min d_k (m)", 1), "d_min_poly": ("Clearance min poligon (m)", 1),
         "d_rata": ("Clearance rata-rata (m)", 1), "J_smooth": ("J_smooth (1/m³)", -1),
         "J_steer": ("J_steering (rad²/m)", -1), "kappa_maks": ("κ maks (1/m)", -1), "ganti_mode": ("Ganti mode", -1),
         "henti": ("Tanda henti", -1), "t_global": ("t_global (s)", -1)}
@@ -112,7 +112,8 @@ def global_tables(d, out):
     sr = pd.DataFrame(rows)
     sr.to_csv(out / "1_sr_global.csv", index=False)
     parts.append(md(sr, "Tabel 1. Tingkat keberhasilan (SR) perencanaan global",
-                    "SR = run dengan jalur lolos validator / semua run. Cadangan P₀ = persen run berhasil yang mengirim P₀ "
+                    "SR = run dengan jalur lolos validator / semua run. B0, B1, B3, dan P selalu punya SR sama karena memakai P₀ yang "
+                    "sama dan P₀ menjadi cadangan. Cadangan P₀ = persen run berhasil yang mengirim P₀ "
                     "karena jalur optimasinya ditolak."))
     # 2. kualitas
     M = per_instance(d[d.ok], QUAL)
@@ -142,8 +143,9 @@ def global_tables(d, out):
     q2 = pd.DataFrame(rows)
     q2.to_csv(out / "2b_kualitas_instans_sama.csv", index=False)
     parts.append(md(q2, "Tabel 2. Kualitas jalur global (median antar instans yang berhasil di B0, B1, B3, dan P)",
-                    "Median 30 seed per instans, lalu median antar instans. IQR ada di `2_kualitas_global.csv`. B2 tidak dimuat "
-                    "karena hampir tidak ada jalurnya yang lolos (Tabel 1)."))
+                    "Median 30 seed per instans, lalu median antar instans. IQR ada di `2_kualitas_global.csv`. B2 tidak dimuat karena "
+                    "SR-nya jauh lebih rendah (Tabel 1). d_k memakai tiga lingkaran dan lebih ketat daripada poligon; validator "
+                    "memakai poligon."))
     # 3. uji
     C = compare(d[d.ok], QUAL, "P", ["B0", "B1", "B2", "B3"])
     C.to_csv(out / "3_uji_global.csv", index=False)
@@ -183,6 +185,20 @@ def global_tables(d, out):
     v.to_csv(out / "5b_penolakan.csv", index=False)
     parts.append(md(v, "Tabel 6. Hasil validator pada kandidat optimasi (sebelum cadangan P₀)",
                     "Satu kandidat bisa melanggar lebih dari satu kendala."))
+    # tambahan (ditulis setelah hasil global terlihat): beda P dan B3 di luar J jalur terkirim
+    q = d[d.method.isin(["P", "B3"]) & d.ok].copy()
+    q["lolos"] = q.viol_cand.fillna("").eq("").astype(float) * 100
+    rows = []
+    for c, lab, agg in (("lolos", "Kandidat PSO lolos validator (%)", "mean"), ("J_cand", "J kandidat PSO, lolos atau tidak", "median"),
+                        ("t_post", "Waktu PSO + validasi (s)", "median"), ("iter_pso", "Iterasi PSO", "median")):
+        W = q.groupby(["id", "method"])[c].agg(agg).unstack().dropna()
+        f = (lambda v: f"{v.mean():.1f}".replace(".", ",")) if agg == "mean" else (lambda v: num(float(v.median())))
+        rows.append({"Ukuran": lab, "n": len(W), "P": f(W.P), "B3": f(W.B3), "median rasio P/B3": num(float((W.P / W.B3).median()), 2),
+                     "p (tanpa koreksi)": pval(T.wilcoxon(W.P, W.B3))})
+    x = pd.DataFrame(rows)
+    x.to_csv(out / "6_tambahan_P_vs_B3.csv", index=False)
+    parts.append(md(x, "Tabel 6b. Tambahan (eksploratif): P vs B3 per instans",
+                    "Analisis ini tidak direncanakan; dibuat setelah hasil global terlihat, jadi p hanya indikatif."))
     return parts, C
 
 
