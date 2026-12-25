@@ -1,0 +1,11 @@
+pair,method,seed,status,chosen,reason,expansions,t_search,t_pso,t_global,length,J_P0,J_G,J_Ps,dev_Ps_P0,failsafe
+0-1,B0,0,OK,P0,ok,753,0.099,0.0,0.278,81.9,0.7752,nan,nan,nan,False
+0-45,B0,0,OK,P0,ok,1,0.001,0.0,0.092,93.09,0.7611,nan,nan,nan,False
+45-23,B0,0,OK,P0,ok,1,0.0,0.0,0.016,38.5,0.7504,nan,nan,nan,False
+1-4,B0,0,OK,P0,ok,20,0.003,0.0,0.092,132.21,0.7562,nan,nan,nan,False
+23-29,B0,0,OK,P0,ok,430,0.056,0.0,0.137,59.47,0.7671,nan,nan,nan,False
+29-31,B0,0,OK,P0,ok,691,0.098,0.0,0.276,100.2,0.7659,nan,nan,nan,False
+45-44,B0,0,OK,P0,ok,380,0.053,0.0,0.304,106.08,0.7755,nan,nan,nan,False
+0-23,B0,0,OK,P0,ok,190,0.03,0.0,0.265,130.38,0.7703,nan,nan,nan,False
+1-16,B0,0,OK,P0,ok,300,0.046,0.0,0.178,149.15,0.7587,nan,nan,nan,False
+31-0,B0,0,OK,P0,ok,160,0.036,0.0,0.336,182.71,0.7636,nan,nan,nan,False

@@ -1,0 +1,5 @@
+# jalur per run tidak di-commit; dibuat ulang dengan perintah di RINGKASAN.md
+global/*.json
+global/[0-9]*.csv
+rute_36_0/*.json
+rute_36_0/[0-9]*.csv

@@ -1,0 +1,2 @@
+pair,method,seed,status,chosen,reason,expansions,t_search,t_pso,t_global,length,J_P0,J_G,J_Ps,dev_Ps_P0,failsafe
+36-0,B3,1,OK,G,ok,3060,0.485,158.84,162.083,803.65,0.7739,0.2714,0.2759,0.111,False

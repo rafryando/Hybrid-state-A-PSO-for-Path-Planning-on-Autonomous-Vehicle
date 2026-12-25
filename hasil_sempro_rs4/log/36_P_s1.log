@@ -1,0 +1,3 @@
+36->0: koridor lurus tidak terhubung, peta dipotong di sepanjang rute jalan (1178, 1806)
+{'pair': '36-0', 'method': 'P', 'seed': 1, 'status': 'OK', 'chosen': 'G', 'reason': 'ok', 'expansions': 3060, 't_search': 0.726, 't_pso': 331.441, 't_global': 335.916, 'length': 803.51, 'J_P0': 0.7739, 'J_G': 0.27, 'J_Ps': 0.2759, 'dev_Ps_P0': 0.111, 'failsafe': False}
+t_global: median 335.92 s, p95 335.92 s, berhasil 1/1
