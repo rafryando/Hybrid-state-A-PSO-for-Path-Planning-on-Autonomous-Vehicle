@@ -15,6 +15,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from hapso.baselines import b2_apso
 from hapso.experiments import runner as R
 from hapso.experiments import scenarios as S
 from hapso.optim.objective import epsilon_from_tuning, path_components
@@ -52,9 +53,17 @@ def main():
     for k, v in B1.items():
         R.execute(scs, ["B1"], [0], out / f"{k}.csv", over={"pso": eps, "baselines": {"b1_weights": v}}, cache=cache, **kw)
     for k, v in B2.items():
-        # simpul B2 bergantung jaraknya: cache terpisah
+        # simpul B2 bergantung jaraknya: cache terpisah, pencarian Hybrid A* dipakai ulang
+        c2 = Path(f"out/eval_cache/tuning_{k}")
+        c2.mkdir(parents=True, exist_ok=True)
+        for sc in scs:
+            f = f"{sc['id'].replace('%', 'pc')}.pkl"
+            if not (c2 / f).exists():
+                d = pickle.loads((cache / f).read_bytes())
+                gm, s, g, _ = S.instance(sc, P)
+                (c2 / f).write_bytes(pickle.dumps({"search": d["search"], "astar": b2_apso.prepare(P, gm, s, g, v)}))
         R.execute(scs, ["B2"], a.seeds, out / f"{k}.csv", over={"pso": eps, "baselines": {"b2_spacing": v}},
-                  cache=Path(f"out/eval_cache/tuning_{k}"), **kw)
+                  cache=c2, **kw)
 
     rows = []
     for k in ("P_W1", "P_W2", "P_W3", *B1, *B2):
