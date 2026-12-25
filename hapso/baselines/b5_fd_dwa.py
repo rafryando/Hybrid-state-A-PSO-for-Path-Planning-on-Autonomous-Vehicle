@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import math
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, fields
 
 import numpy as np
 
@@ -31,6 +31,13 @@ class B5Params:
     back: float = 2.0                          # panjang pemulihan mundur (m)
     max_back: int = 10
     max_miss: int = 5                          # berapa kali tujuan boleh terlewat
+
+
+def config(d=None):
+    """B5Params dari kamus datar (kunci DWAParams atau B5Params), mis. bagian `b5` di berkas konfigurasi."""
+    d = dict(d or {})
+    own = {f.name for f in fields(B5Params)} - {"dwa"}
+    return B5Params(DWAParams(**{k: v for k, v in d.items() if k not in own}), **{k: v for k, v in d.items() if k in own})
 
 
 def approach_point(P, gm, goal, d_max):

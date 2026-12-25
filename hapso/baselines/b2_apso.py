@@ -127,11 +127,8 @@ def _fitness(nodes, P, gm, th0, th1, n_seg):
     return T, V
 
 
-def run(P, gm, start, goal, A, seed=0):
-    """PSO SIW + SOBL pada simpul kunci, lalu pembentuk jalur dan validator. -> PlanResult."""
-    t0 = time.perf_counter()
-    q, rng = P.pso, np.random.default_rng(seed)
-    base = A.nodes
+def evaluator(P, gm, start, goal, base):
+    """ev(X [B, 2m]) -> (layak, T, V) untuk pergeseran (dx, dy) simpul interior."""
     m = len(base) - 2
     n_seg = [max(2, math.ceil(np.hypot(*(b - a)) / (gm.resolution / 2)) + 1) for a, b in zip(base[:-1], base[1:])]
 
@@ -140,7 +137,31 @@ def run(P, gm, start, goal, A, seed=0):
         N[:, 1:-1] += X.reshape(len(X), m, 2)
         T, V = _fitness(N, P, gm, start[2], goal[2], n_seg)
         return V <= 1e-9, T, V
+    return ev
 
+
+def finish(P, gm, start, goal, A, X, info, t0):
+    """Simpul terbaik -> spline terjepit -> pembentuk jalur dan validator -> PlanResult (tanpa cadangan P0)."""
+    nodes = A.nodes.copy()
+    nodes[1:-1] += np.asarray(X).reshape(-1, 2)
+    g = rebuild([spline_part(nodes, start[2], goal[2], 0, 1, P, gm.version)], P, gm.version, "spline")
+    v = validate(g, P, gm)
+    res = PlanResult("OK" if v.ok else "HOLD", path=g if v.ok else None, chosen="G" if v.ok else None, g=g)
+    res.validation["G"] = v
+    res.pso = info
+    res.reason = "ok" if v.ok else "validator_rejected_all"
+    res.t_search, res.t_pso = A.time, time.perf_counter() - t0
+    res.t_total = res.t_search + res.t_pso
+    return res
+
+
+def run(P, gm, start, goal, A, seed=0):
+    """PSO SIW + SOBL pada simpul kunci, lalu pembentuk jalur dan validator. -> PlanResult."""
+    t0 = time.perf_counter()
+    q, rng = P.pso, np.random.default_rng(seed)
+    base = A.nodes
+    m = len(base) - 2
+    ev = evaluator(P, gm, start, goal, base)
     better = RoutePSO._better
     f0, T0, V0 = ev(np.zeros((1, 2 * m)))
     G, gf, gJ, gV, it = np.zeros(2 * m), bool(f0[0]), float(T0[0]), float(V0[0]), 0
@@ -178,14 +199,4 @@ def run(P, gm, start, goal, A, seed=0):
                 (of, ov), (nf, nv) = hist[-1 - q.stall_iters], hist[-1]
                 if of == nf and abs(ov) > 0 and (ov - nv) / abs(ov) < q.stall_tol:
                     break
-    nodes = base.copy()
-    nodes[1:-1] += G.reshape(m, 2)
-    g = rebuild([spline_part(nodes, start[2], goal[2], 0, 1, P, gm.version)], P, gm.version, "spline")
-    v = validate(g, P, gm)
-    res = PlanResult("OK" if v.ok else "HOLD", path=g if v.ok else None, chosen="G" if v.ok else None, g=g)
-    res.validation["G"] = v
-    res.pso = {"T": gJ, "T0": float(T0[0]), "feasible": gf, "iterations": it}
-    res.reason = "ok" if v.ok else "validator_rejected_all"
-    res.t_search, res.t_pso = A.time, time.perf_counter() - t0
-    res.t_total = res.t_search + res.t_pso
-    return res
+    return finish(P, gm, start, goal, A, G, {"T": gJ, "T0": float(T0[0]), "feasible": gf, "iterations": it}, t0)

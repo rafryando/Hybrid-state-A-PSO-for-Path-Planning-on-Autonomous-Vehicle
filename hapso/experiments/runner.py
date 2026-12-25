@@ -20,19 +20,20 @@ for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS"):
 import numpy as np
 import yaml
 
-from hapso.baselines import b2_apso
+from hapso.baselines import astar_pso, b2_apso, b5_fd_dwa
 from hapso.experiments import scenarios as S
 from hapso.experiments.metrics import audit_clearance, lateral_deviation, path_metrics, violations
 from hapso.optim.objective import normalizer_from_p0, path_components
 from hapso.params import load_params, planner_config_path
+from hapso.path.builder import from_segments
 from hapso.planner import plan
 from hapso.replan.local import HOLD, LocalReplanner, nearest_index
 from hapso.replan.sim import VehicleSim, place_for_dhit
 from hapso.search.hybrid_astar import HybridAStar, clearance
 
-GLOBAL_METHODS = ("B0", "B1", "B2", "B3", "P")
+GLOBAL_METHODS = ("B0", "B1", "B2", "B3", "B4", "B5", "P")
 LOCAL_METHODS = ("RP0", "RP1", "RP2")
-DETERMINISTIC = ("B0", "B1", "RP0")
+DETERMINISTIC = ("B0", "B1", "B5", "RP0")
 G_COLS = ["id", "group", "variation", "split", "method", "seed", "status", "chosen", "failsafe", "reason", "search_ok",
           "search_reason", "expansions", "t_search", "t_post", "t_global", "J", "J_P0", "J_Ps", "J_cand", "panjang",
           "d_min", "d_rata", "J_smooth", "J_steer", "J_clear", "kappa_maks", "ganti_mode", "henti", "n_viol_kin",
@@ -49,7 +50,7 @@ def params(cfg="evaluasi", over=None):
 
 def baseline_config(cfg="evaluasi"):
     d = yaml.safe_load(planner_config_path(cfg).read_text(encoding="utf-8")).get("baselines", {})
-    return {"b1_weights": tuple(d.get("b1_weights", (1.0, 100.0, 1.0, 0.7))), "b2_spacing": d.get("b2_spacing")}
+    return {"b1_weights": tuple(d.get("b1_weights", (1.0, 100.0, 1.0, 0.7))), "b2_spacing": d.get("b2_spacing"), "b5": d.get("b5", {})}
 
 
 def _r(v, n=5):
@@ -68,17 +69,22 @@ def run_global(sc, prep, method, seed, P, base, audit=False, inst=None):
     gm, s, g, _ = inst or S.instance(sc, P)
     res = prep["search"]
     row = {k: sc[k] for k in ("id", "group", "variation", "split")}
-    if method == "B2":
+    norm = None
+    if method in ("B2", "B4", "B5") and res.success:                       # J dinormalkan P0 Hybrid A* instans yang sama
+        norm = normalizer_from_p0(from_segments(res.segments, P, gm.version), P, gm)
+    if method in ("B2", "B4"):
         A = prep["astar"]
         if not A.success:
             return {**row, "method": method, "seed": seed, "status": HOLD, "failsafe": False, "reason": "astar_gagal",
                     "search_ok": False, "expansions": A.expansions, "t_search": _r(A.time), "t_global": _r(A.time)}
-        r = b2_apso.run(P, gm, s, g, A, seed)
+        r = (b2_apso if method == "B2" else astar_pso).run(P, gm, s, g, A, seed)
         ok, why, n_exp, it = True, "goal", A.expansions, r.pso["iterations"]
-        norm = None
-        if res.success:
-            from hapso.path.builder import from_segments
-            norm = normalizer_from_p0(from_segments(res.segments, P, gm.version), P, gm)
+        if norm is not None:
+            r.J["G"] = float(norm.J(path_components(r.g, P, gm)))
+    elif method == "B5":
+        r = b5_fd_dwa.run(P, gm, s, g, b5_fd_dwa.config(base.get("b5")))
+        ok, why, n_exp, it = len(r.fd["points"]) > 0, "goal", r.fd["expansions"], 0
+        if norm is not None and r.chosen:
             r.J["G"] = float(norm.J(path_components(r.g, P, gm)))
     else:
         r = plan(P, gm, s, g, method=method, seed=seed, search=res, b1_weights=base["b1_weights"])
