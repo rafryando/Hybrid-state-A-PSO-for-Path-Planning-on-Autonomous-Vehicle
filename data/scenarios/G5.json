@@ -1,0 +1,222 @@
+[
+ {
+  "id": "G5-kampus-00",
+  "group": "G5",
+  "variation": "kampus",
+  "split": "evaluasi",
+  "campus": [
+   23,
+   1
+  ],
+  "route_len": 215.9
+ },
+ {
+  "id": "G5-kampus-01",
+  "group": "G5",
+  "variation": "kampus",
+  "split": "evaluasi",
+  "campus": [
+   44,
+   29
+  ],
+  "route_len": 195.8
+ },
+ {
+  "id": "G5-kampus-02",
+  "group": "G5",
+  "variation": "kampus",
+  "split": "evaluasi",
+  "campus": [
+   43,
+   44
+  ],
+  "route_len": 36.4
+ },
+ {
+  "id": "G5-kampus-03",
+  "group": "G5",
+  "variation": "kampus",
+  "split": "evaluasi",
+  "campus": [
+   29,
+   45
+  ],
+  "route_len": 94.9
+ },
+ {
+  "id": "G5-kampus-04",
+  "group": "G5",
+  "variation": "kampus",
+  "split": "tuning",
+  "campus": [
+   44,
+   42
+  ],
+  "route_len": 99.6
+ },
+ {
+  "id": "G5-kampus-05",
+  "group": "G5",
+  "variation": "kampus",
+  "split": "tuning",
+  "campus": [
+   43,
+   45
+  ],
+  "route_len": 143.0
+ },
+ {
+  "id": "G5-kampus-06",
+  "group": "G5",
+  "variation": "kampus",
+  "split": "evaluasi",
+  "campus": [
+   41,
+   45
+  ],
+  "route_len": 215.2
+ },
+ {
+  "id": "G5-kampus-07",
+  "group": "G5",
+  "variation": "kampus",
+  "split": "evaluasi",
+  "campus": [
+   44,
+   32
+  ],
+  "route_len": 231.8
+ },
+ {
+  "id": "G5-kampus-08",
+  "group": "G5",
+  "variation": "kampus",
+  "split": "evaluasi",
+  "campus": [
+   29,
+   32
+  ],
+  "route_len": 135.2
+ },
+ {
+  "id": "G5-kampus-09",
+  "group": "G5",
+  "variation": "kampus",
+  "split": "evaluasi",
+  "campus": [
+   32,
+   31
+  ],
+  "route_len": 44.1
+ },
+ {
+  "id": "G5-kampus-10",
+  "group": "G5",
+  "variation": "kampus",
+  "split": "tuning",
+  "campus": [
+   43,
+   0
+  ],
+  "route_len": 222.0
+ },
+ {
+  "id": "G5-kampus-11",
+  "group": "G5",
+  "variation": "kampus",
+  "split": "evaluasi",
+  "campus": [
+   30,
+   32
+  ],
+  "route_len": 203.1
+ },
+ {
+  "id": "G5-kampus-12",
+  "group": "G5",
+  "variation": "kampus",
+  "split": "evaluasi",
+  "campus": [
+   23,
+   44
+  ],
+  "route_len": 136.7
+ },
+ {
+  "id": "G5-kampus-13",
+  "group": "G5",
+  "variation": "kampus",
+  "split": "evaluasi",
+  "campus": [
+   29,
+   30
+  ],
+  "route_len": 69.1
+ },
+ {
+  "id": "G5-kampus-14",
+  "group": "G5",
+  "variation": "kampus",
+  "split": "tuning",
+  "campus": [
+   45,
+   42
+  ],
+  "route_len": 206.3
+ },
+ {
+  "id": "G5-kampus-15",
+  "group": "G5",
+  "variation": "kampus",
+  "split": "evaluasi",
+  "campus": [
+   43,
+   31
+  ],
+  "route_len": 226.5
+ },
+ {
+  "id": "G5-kampus-16",
+  "group": "G5",
+  "variation": "kampus",
+  "split": "evaluasi",
+  "campus": [
+   41,
+   23
+  ],
+  "route_len": 245.2
+ },
+ {
+  "id": "G5-kampus-17",
+  "group": "G5",
+  "variation": "kampus",
+  "split": "tuning",
+  "campus": [
+   2,
+   4
+  ],
+  "route_len": 133.8
+ },
+ {
+  "id": "G5-kampus-18",
+  "group": "G5",
+  "variation": "kampus",
+  "split": "tuning",
+  "campus": [
+   44,
+   31
+  ],
+  "route_len": 190.1
+ },
+ {
+  "id": "G5-kampus-19",
+  "group": "G5",
+  "variation": "kampus",
+  "split": "evaluasi",
+  "campus": [
+   2,
+   16
+  ],
+  "route_len": 48.4
+ }
+]
