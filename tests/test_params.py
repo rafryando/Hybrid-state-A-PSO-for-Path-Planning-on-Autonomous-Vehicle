@@ -54,4 +54,5 @@ def test_config_tuned_hanya_beda_di_baris_tuning(monkeypatch):
     assert (tuned.search.h_weight, tuned.search.h_factor) == (2.0, 1.0)
     assert (base.search.rs_radius, base.pso.node_spacing_max) == (None, 5.0)
     assert (tuned.search.rs_radius, tuned.pso.node_spacing_max) == (4.0, 3.0)
-    assert tuned.pso.eps_S == base.pso.eps_S and tuned.env == base.env and tuned.replan == base.replan
+    assert (tuned.pso.eps_S, tuned.pso.eps_delta) == (0.1987, 0.3771)           # dihitung ulang, rs_radius 4.0
+    assert tuned.env == base.env and tuned.replan == base.replan

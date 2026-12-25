@@ -77,7 +77,7 @@ yang dibekukan.
 
 - R5: tenggat PSO segmen = tenggat R4 − 2 × waktu validasi kandidat P0, agar validasi G selesai dalam t_bud.
 
-## 4. Radius sambungan Reeds–Shepp dan jarak key node (2026-12-25)
+## 5. Radius sambungan Reeds–Shepp dan jarak key node (2026-12-25)
 
 Masalah: di peta sempit jalur PSO sering melanggar κ_max, sehingga yang dikirim P0 (fail-safe). Pada rute yang
 gagal, median blok terburuk P0 seluruhnya busur κ_max. Pencarian perbaikan memakai instans sintetis 0–19,
@@ -96,6 +96,7 @@ Replan RP2 (30 kasus kampus + 15 jalan lurus, container cloud): 45/45 OK sebelum
 kelompok 0.88–0.94 s sebelum, 0.83–0.94 s sesudah. Waktu belum diukur di laptop pengendali.
 
 **Dipilih: rs_radius 4.0, node_spacing_max 3.0** di `configs/planner_tuned.yaml` (keputusan user 2026-12-25, belum
-disetujui pembimbing). Berlaku untuk semua metode berbasis Hybrid A*. Hasil di `hasil_sempro/`, ε, dan set bobot di atas,
-serta `hasil_eksperimen/{tanpa_validator,kendala_kemudi,tiga_opsi}` dibuat dengan konfigurasi sebelum perubahan ini
+disetujui pembimbing). Berlaku untuk semua metode berbasis Hybrid A*. ε dan bobot dihitung ulang: **ε_S = 0.1987,
+ε_δ = 0.3771, W1** (menggantikan bagian 2 dan 3 untuk config tuned; selisih W1–W2 tidak signifikan, p = 0.57).
+Hasil awal dengan konfigurasi ini: `hasil_sempro_rs4/RINGKASAN.md`. Hasil di `hasil_sempro/` serta `hasil_eksperimen/{tanpa_validator,kendala_kemudi,tiga_opsi}` dibuat dengan konfigurasi sebelum perubahan ini
 (commit e9705de); jalankan ulang di commit itu untuk mereproduksi.

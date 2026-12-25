@@ -46,7 +46,7 @@ Pilihan yang bisa dibahas (belum diterapkan):
 - 2026-12-20: atas keputusan user, konfigurasi tuned dijadikan default kode (`hapso.params.DEFAULT_PLANNER`).
   Angka naskah tetap bisa dipakai dengan `--config rev14`; tes angka uji naskah tetap memakai rev14.
   Perlu dikonfirmasi pembimbing sebelum naskah (Tabel 3.5) diubah.
-- ε_S = 0.2169, ε_δ = 0.4136 sudah dihitung dengan prosedur naskah. Set bobot terpilih W2.
+- ε_S = 0.2169, ε_δ = 0.4136 sudah dihitung dengan prosedur naskah. Set bobot terpilih W2. (Config tuned sejak 2026-12-25: 0.1987, 0.3771, W1.)
 
 ## Uji rute 36 → 0 (2026-12-20, config tuned, seed 1)
 
@@ -66,9 +66,10 @@ Pilihan yang bisa dibahas (belum diterapkan):
 - Replan: RP0 p95 0,37 s, RP2 jalan lurus p95 0,86 s, RP2 kampus 14/15 OK dengan p95 1,69 s (> t_bud).
 - Semua 14 perbaikan kampus yang berhasil memuat manuver mundur di dekat k_b (q_b dipatok di jalur lama).
 
-## Perlu persetujuan: radius sambungan Reeds–Shepp 4 m (2026-12-25, docs/tuning.md bagian 4)
+## Perlu persetujuan: radius sambungan Reeds–Shepp 4 m (2026-12-25, docs/tuning.md bagian 5)
 
 - Config tuned kini memakai radius sambungan 4 m (naskah: R_min = 3 m) dan jarak key node 3 m (sebelumnya 5 m).
 - Peta sempit: fail-safe turun 46 → 11 dari 81 instans. Rute kampus: tidak membaik, waktu PSO sekitar 2×.
-- Bila disetujui: tulis di Subbab 3.2.2.3/Tabel 3.5, terapkan pada B0, B1, B3, dan P, hitung ulang ε dan bobot,
-  lalu ulang hasil sempro.
+- ε, bobot (W2 → W1), dan hasil sempro sudah dihitung ulang di `hasil_sempro_rs4/`. Di 10 rute kampus konfigurasi baru sedikit
+  lebih buruk (J bersama +1,5%, J_smooth sekitar 2×, waktu P 5,9 → 8,5 s); keuntungannya di peta sempit.
+- Bila disetujui: tulis di Subbab 3.2.2.3/Tabel 3.5 dan terapkan pada B0, B1, B3, dan P.

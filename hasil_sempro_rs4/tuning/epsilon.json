@@ -1,0 +1,13 @@
+{
+  "eps_S": 0.19872437139446228,
+  "eps_delta": 0.37710139270901394,
+  "n_p0": 10,
+  "search": {
+    "h_weight": 2.0,
+    "h_factor": 1.0,
+    "rs_radius": 4.0
+  },
+  "pso": {
+    "node_spacing_max": 3.0
+  }
+}
