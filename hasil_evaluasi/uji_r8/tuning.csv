@@ -1,0 +1,64 @@
+id,group,variation,rejoin,varian,seed,status,action,dipakai,t_r8,ekspansi,t_cari,panjang,d_min,d_rata,J_smooth,J_steer,kappa_maks,ganti_mode,henti,J,J_clear,n_viol_kin,d_min_poly,valid
+L1-5m-01,L1,5 m,10 m,B5,0.0,OK,r8_rute_baru,B5,0.4487,,,36.0806,0.62245,3.09889,1.01318,1.9366,0.33333,0.0,0.0,0.24702,0.00407,0.0,1.41203,True
+L1-5m-01,L1,5 m,10 m,P,0.0,OK,r8_rute_baru,P,0.6734,50.0,0.0068,36.18933,0.79885,3.19795,0.08943,0.16996,0.32919,0.0,0.0,0.20434,0.00089,0.0,inf,True
+L1-5m-12,L1,5 m,10 m,B5,0.0,OK,r8_rute_baru,B5,0.6042,,,33.15793,0.65924,2.59291,1.05013,2.00767,0.33333,0.0,0.0,0.2533,0.00539,0.0,1.0284,True
+L1-5m-12,L1,5 m,10 m,P,0.0,OK,r8_rute_baru,P,2.1357,40.0,0.0084,33.55617,0.79885,2.76247,0.06694,0.12744,0.33114,0.0,0.0,0.20269,0.00154,0.0,inf,True
+L1-5m-13,L1,5 m,10 m,B5,0.0,OK,r8_rute_baru,B5,0.4091,,,34.14606,0.62245,1.97528,0.98039,1.88296,0.33333,0.0,0.0,0.22446,0.00505,0.0,inf,True
+L1-5m-13,L1,5 m,10 m,P,0.0,OK,r8_rute_baru,P,1.8191,150.0,0.0184,34.00853,0.70706,1.62131,0.10555,0.19984,0.3332,0.0,0.0,0.20274,0.00396,0.0,inf,True
+L1-5m-14,L1,5 m,10 m,B5,0.0,OK,r8_rute_baru,B5,0.4051,,,34.47373,0.65924,3.86217,0.82517,1.58328,0.33333,0.0,0.0,0.23418,0.00388,0.0,inf,True
+L1-5m-14,L1,5 m,10 m,P,0.0,OK,r8_rute_baru,P,1.5225,50.0,0.0064,34.55841,0.79885,3.6509,0.05283,0.10017,0.3003,0.0,0.0,0.20221,0.00126,0.0,inf,True
+L1-5m-19,L1,5 m,10 m,B5,0.0,OK,r8_rute_baru,B5,0.6992,,,51.82507,0.35164,2.66254,22.94036,43.29358,0.33333,4.0,5.0,1.13947,0.02676,0.0,0.4238,True
+L1-5m-19,L1,5 m,10 m,P,0.0,OK,r8_rute_baru,P,2.0805,3950.0,0.4694,40.46108,0.35164,2.86006,0.16196,0.3123,0.33333,1.0,1.0,0.21542,0.02029,0.0,0.51776,True
+L1-5m-20,L1,5 m,10 m,B5,0.0,OK,r8_rute_baru,B5,0.6142,,,35.0848,0.42421,2.74451,1.53098,2.93163,0.33333,0.0,0.0,0.26619,0.02207,0.0,0.60449,True
+L1-5m-20,L1,5 m,10 m,P,0.0,OK,r8_rute_baru,P,2.1889,310.0,0.0376,35.01778,0.35164,1.53353,0.4117,0.78976,0.3329,0.0,0.0,0.24691,0.07193,0.0,0.52133,True
+L1-5m-22,L1,5 m,10 m,B5,0.0,OK,r8_rute_baru,B5,0.4218,,,37.01249,0.7188,2.97358,0.93685,1.80063,0.33333,0.0,0.0,0.24659,0.00296,0.0,inf,True
+L1-5m-22,L1,5 m,10 m,P,0.0,OK,r8_rute_baru,P,0.9714,30.0,0.004,37.10309,0.79885,2.86014,0.03565,0.06721,0.25672,0.0,0.0,0.20198,0.00079,0.0,inf,True
+L1-5m-25,L1,5 m,10 m,B5,0.0,OK,r8_rute_baru,B5,0.4129,,,35.82123,0.73047,3.3168,0.91943,1.76165,0.33333,0.0,0.0,0.25279,0.00175,0.0,2.55996,True
+L1-5m-25,L1,5 m,10 m,P,0.0,OK,r8_rute_baru,P,1.4474,40.0,0.0055,35.84139,0.70706,3.08068,0.04698,0.08879,0.28208,0.0,0.0,0.20425,0.00278,0.0,inf,True
+L1-5m-29,L1,5 m,10 m,B5,0.0,OK,r8_rute_baru,B5,0.3962,,,35.59873,0.61,2.76343,0.92387,1.78251,0.33333,0.0,0.0,0.23686,0.00967,0.0,0.77329,True
+L1-5m-29,L1,5 m,10 m,P,0.0,OK,r8_rute_baru,P,1.3121,50.0,0.0064,35.74852,0.61,3.28509,0.05699,0.1079,0.27876,0.0,0.0,0.20416,0.00547,0.0,inf,True
+L3-dua-03,L3,dua,,-,,tanpa_henti,,,,,,,,,,,,,,,,,,
+L3-dua-06,L3,dua,,-,,tanpa_henti,,,,,,,,,,,,,,,,,,
+L3-dua-09,L3,dua,,-,,tanpa_henti,,,,,,,,,,,,,,,,,,
+L3-dua-13,L3,dua,,-,,tanpa_henti,,,,,,,,,,,,,,,,,,
+L3-dua-17,L3,dua,,-,,tanpa_henti,,,,,,,,,,,,,,,,,,
+L3-dua-18,L3,dua,,-,,tanpa_henti,,,,,,,,,,,,,,,,,,
+L3-dua-26,L3,dua,,-,,tanpa_henti,,,,,,,,,,,,,,,,,,
+L3-dua-27,L3,dua,,-,,tanpa_henti,,,,,,,,,,,,,,,,,,
+L3-dua-29,L3,dua,,-,,tanpa_henti,,,,,,,,,,,,,,,,,,
+L4-alternatif-04,L4,alternatif,10 m,B5,0.0,OK,r8_rute_baru,B5,2.0572,,,128.3057,0.41,1.43097,5.26221,10.10171,0.33333,6.0,6.0,,0.02007,0.0,0.57164,True
+L4-alternatif-04,L4,alternatif,10 m,P,0.0,HOLD,hold_r8_gagal:hybrid_astar:max_expansions,,35.132,200000.0,34.9896,,,,,,,,,,,,,
+L4-alternatif-06,L4,alternatif,10 m,B5,0.0,OK,r8_rute_baru,B5,1.8948,,,137.30437,0.41,1.26822,4.57817,8.82319,0.33333,6.0,6.0,,0.02474,0.0,0.50501,True
+L4-alternatif-06,L4,alternatif,10 m,P,0.0,HOLD,hold_r8_gagal:hybrid_astar:max_expansions,,29.0497,200000.0,28.9412,,,,,,,,,,,,,
+L4-alternatif-13,L4,alternatif,10 m,B5,0.0,OK,r8_rute_baru,B5,2.2712,,,127.06856,0.41,1.42152,4.31526,8.34591,0.33333,6.0,6.0,,0.01394,0.0,0.56226,True
+L4-alternatif-13,L4,alternatif,10 m,P,0.0,HOLD,hold_r8_gagal:hybrid_astar:max_expansions,,35.5716,200000.0,35.3983,,,,,,,,,,,,,
+L4-alternatif-16,L4,alternatif,10 m,B5,0.0,OK,r8_rute_baru,B5,1.5694,,,135.27613,0.41,1.34735,4.632,8.91,0.33333,6.0,6.0,,0.01773,0.0,0.53062,True
+L4-alternatif-16,L4,alternatif,10 m,P,0.0,HOLD,hold_r8_gagal:hybrid_astar:max_expansions,,30.7782,200000.0,30.674,,,,,,,,,,,,,
+L4-alternatif-17,L4,alternatif,10 m,B5,0.0,OK,r8_rute_baru,B5,1.5825,,,134.2738,0.41,1.23894,5.29961,10.25458,0.33333,6.0,6.0,,0.02257,0.0,0.50679,True
+L4-alternatif-17,L4,alternatif,10 m,P,0.0,HOLD,hold_r8_gagal:hybrid_astar:max_expansions,,33.8577,200000.0,33.759,,,,,,,,,,,,,
+L4-alternatif-19,L4,alternatif,10 m,B5,0.0,OK,r8_rute_baru,B5,1.4959,,,127.7319,0.41,1.3374,4.54806,8.77637,0.33333,6.0,6.0,,0.01662,0.0,0.53246,True
+L4-alternatif-19,L4,alternatif,10 m,P,0.0,HOLD,hold_r8_gagal:hybrid_astar:max_expansions,,33.5552,200000.0,33.4543,,,,,,,,,,,,,
+L4-alternatif-24,L4,alternatif,10 m,B5,0.0,OK,r8_rute_baru,B5,2.0733,,,119.18481,0.41,1.25991,5.07028,9.79447,0.33333,6.0,6.0,,0.02423,0.0,0.48652,True
+L4-alternatif-24,L4,alternatif,10 m,P,0.0,HOLD,hold_r8_gagal:hybrid_astar:max_expansions,,37.6817,200000.0,37.5305,,,,,,,,,,,,,
+L4-alternatif-26,L4,alternatif,10 m,B5,0.0,OK,r8_rute_baru,B5,2.2423,,,124.1701,0.41,1.4154,4.28095,8.26277,0.33333,6.0,6.0,0.27646,0.01642,0.0,0.56321,True
+L4-alternatif-26,L4,alternatif,10 m,P,0.0,OK,r8_rute_baru,P,33.3374,148050.0,25.5175,104.71901,0.41,1.51608,52.5041,100.54363,0.33333,3.0,5.0,0.62523,0.06309,0.0,0.3829,True
+L4-alternatif-27,L4,alternatif,10 m,B5,0.0,OK,r8_rute_baru,B5,2.4548,,,130.10069,0.41,1.27832,4.90334,9.49408,0.33333,6.0,6.0,,0.02059,0.0,0.50588,True
+L4-alternatif-27,L4,alternatif,10 m,P,0.0,HOLD,hold_r8_gagal:hybrid_astar:max_expansions,,40.7588,200000.0,40.6113,,,,,,,,,,,,,
+L5-tertutup-03,L5,tertutup,10 m,B5,0.0,HOLD,hold_r8_gagal:field_dstar:tidak_terhubung,,0.1993,,,,,,,,,,,,,,,
+L5-tertutup-03,L5,tertutup,10 m,P,0.0,HOLD,hold_tujuan_tak_tercapai,,0.0047,,,,,,,,,,,,,,,
+L5-tertutup-12,L5,tertutup,10 m,B5,0.0,HOLD,hold_r8_gagal:field_dstar:tidak_terhubung,,0.2055,,,,,,,,,,,,,,,
+L5-tertutup-12,L5,tertutup,10 m,P,0.0,HOLD,hold_tujuan_tak_tercapai,,0.0056,,,,,,,,,,,,,,,
+L5-tertutup-13,L5,tertutup,10 m,B5,0.0,HOLD,hold_r8_gagal:field_dstar:tidak_terhubung,,0.1736,,,,,,,,,,,,,,,
+L5-tertutup-13,L5,tertutup,10 m,P,0.0,HOLD,hold_tujuan_tak_tercapai,,0.0041,,,,,,,,,,,,,,,
+L5-tertutup-14,L5,tertutup,10 m,B5,0.0,HOLD,hold_r8_gagal:field_dstar:tidak_terhubung,,0.1831,,,,,,,,,,,,,,,
+L5-tertutup-14,L5,tertutup,10 m,P,0.0,HOLD,hold_tujuan_tak_tercapai,,0.0047,,,,,,,,,,,,,,,
+L5-tertutup-15,L5,tertutup,10 m,B5,0.0,HOLD,hold_r8_gagal:field_dstar:tidak_terhubung,,0.1336,,,,,,,,,,,,,,,
+L5-tertutup-15,L5,tertutup,10 m,P,0.0,HOLD,hold_tujuan_tak_tercapai,,0.0041,,,,,,,,,,,,,,,
+L5-tertutup-19,L5,tertutup,10 m,B5,0.0,HOLD,hold_r8_gagal:field_dstar:tidak_terhubung,,0.1722,,,,,,,,,,,,,,,
+L5-tertutup-19,L5,tertutup,10 m,P,0.0,HOLD,hold_tujuan_tak_tercapai,,0.0043,,,,,,,,,,,,,,,
+L5-tertutup-23,L5,tertutup,10 m,B5,0.0,HOLD,hold_r8_gagal:field_dstar:tidak_terhubung,,0.1228,,,,,,,,,,,,,,,
+L5-tertutup-23,L5,tertutup,10 m,P,0.0,HOLD,hold_tujuan_tak_tercapai,,0.003,,,,,,,,,,,,,,,
+L5-tertutup-26,L5,tertutup,10 m,B5,0.0,HOLD,hold_r8_gagal:field_dstar:tidak_terhubung,,0.1677,,,,,,,,,,,,,,,
+L5-tertutup-26,L5,tertutup,10 m,P,0.0,HOLD,hold_tujuan_tak_tercapai,,0.0045,,,,,,,,,,,,,,,
+L5-tertutup-28,L5,tertutup,10 m,B5,0.0,HOLD,hold_r8_gagal:field_dstar:tidak_terhubung,,0.213,,,,,,,,,,,,,,,
+L5-tertutup-28,L5,tertutup,10 m,P,0.0,HOLD,hold_tujuan_tak_tercapai,,0.0048,,,,,,,,,,,,,,,
