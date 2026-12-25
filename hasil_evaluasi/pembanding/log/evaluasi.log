@@ -1,0 +1,49 @@
+== inflasi 22:32:50
+            ok        terhubung       
+inflasi   1.03   1.19      1.03   1.19
+method                                
+B2       0.120  0.171       1.0  0.833
+B4       0.111  0.162       1.0  0.833
+== global 22:33:26
+out/pembanding/global.csv: 0 baris sudah ada, 5642 eksekusi tersisa
+persiapan 20/182 (0 s)
+persiapan 40/182 (0 s)
+persiapan 60/182 (0 s)
+persiapan 80/182 (0 s)
+persiapan 100/182 (0 s)
+persiapan 120/182 (0 s)
+persiapan 140/182 (0 s)
+persiapan 160/182 (0 s)
+persiapan 180/182 (0 s)
+selesai out/pembanding/global.csv: 5642 eksekusi, 277 s
+== replan 22:38:03
+out/pembanding/replan.csv: 0 baris sudah ada, 588 eksekusi tersisa
+persiapan 20/147 (0 s)
+persiapan 40/147 (0 s)
+persiapan 60/147 (0 s)
+persiapan 80/147 (0 s)
+persiapan 100/147 (0 s)
+persiapan 120/147 (0 s)
+persiapan 140/147 (0 s)
+selesai out/pembanding/replan.csv: 588 eksekusi, 176 s
+out/pembanding/replan.csv: 588 baris sudah ada, 504 eksekusi tersisa
+persiapan 20/126 (0 s)
+persiapan 40/126 (0 s)
+persiapan 60/126 (0 s)
+persiapan 80/126 (0 s)
+persiapan 100/126 (0 s)
+persiapan 120/126 (0 s)
+selesai out/pembanding/replan.csv: 504 eksekusi, 150 s
+== waktu 22:43:31
+out/pembanding/waktu_global.csv: 0 baris sudah ada, 1274 eksekusi tersisa
+persiapan 20/182 (0 s)
+persiapan 40/182 (1 s)
+persiapan 60/182 (50 s)
+persiapan 80/182 (143 s)
+persiapan 100/182 (248 s)
+persiapan 120/182 (258 s)
+persiapan 140/182 (261 s)
+persiapan 160/182 (297 s)
+persiapan 180/182 (313 s)
+selesai out/pembanding/waktu_global.csv: 1274 eksekusi, 277 s
+== SELESAI 22:53:22

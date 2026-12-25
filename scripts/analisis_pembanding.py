@@ -78,7 +78,9 @@ def global_tables(d, w, out):
                     "Hanya instans yang berhasil di kedua metode; untuk B4 itu bagian kecil dan mudah, jadi hasilnya bersyarat."))
     # 5. faktorial 2x2: depan (A* / Hybrid A*) x PSO (standar / SIW+SOBL), dilihat dari kandidat PSO sendiri
     c = d[d.method.isin(["B4", "B2", "B3", "P"])].copy()
-    c["lolos"] = c.viol_cand.fillna("").eq("") & truthy(c.search_ok) & c.J_cand.notna()
+    # B2/B4 tanpa cadangan: status OK; B3/P: kandidat G lolos (J_cand hanya ada bila P0 ada)
+    c["lolos"] = np.where(c.method.isin(["B2", "B4"]), c.ok, c.viol_cand.fillna("").eq("") & truthy(c.search_ok) & c.J_cand.notna())
+    c["lolos"] = c.lolos.astype(float)
     F = c.groupby(["group", "id", "method"]).lolos.mean().unstack().reset_index()
     rows = []
     for g, q in groups(F):
@@ -117,6 +119,15 @@ def global_tables(d, w, out):
     t.to_csv(out / "7_waktu.csv", index=False)
     parts.append(md(t, "Tabel 7. Waktu perencanaan global (seed 0, semua metode berselang-seling pada beban yang sama, run berhasil)",
                     "B5: pencarian = Field D*, sisanya simulasi DWA seluruh rute."))
+    f = R0 / "eksp_heading.csv"
+    if f.exists():
+        h = pd.read_csv(f)
+        t = h.assign(ok=h.status == "OK").groupby(["group", "heading"]).ok.mean().unstack()
+        t.loc["Semua"] = h.assign(ok=h.status == "OK").groupby("heading").ok.mean()
+        t = (100 * t).round(0).astype(int).astype(str).add("%").reset_index().rename(columns={"group": "Kelompok"})
+        t.to_csv(out / "6c_heading_b4.csv", index=False)
+        parts.append(md(t, "Tabel 6c. Eksploratif: B4 dengan dan tanpa syarat heading awal/tujuan (seed 0)",
+                        "bebas = heading ujung mengikuti arah ruas A* pertama/terakhir, jadi jalur tidak lagi memenuhi pose awal dan tujuan yang diminta."))
     return parts
 
 
@@ -185,8 +196,8 @@ def main():
     d, r, wg, wr = load_global(), load_replan(), pd.read_csv(R0 / "waktu_global.csv"), pd.read_csv(R0 / "replan.csv")
     old = pd.read_csv(H / "global/runs.csv")
     k = wg[wg.method.isin(["B0", "B1", "B2", "B3", "P"])].merge(old[old.seed == 0], on=["id", "method"], suffixes=("", "_lama"))
-    same = int(((k.J - k.J_lama).abs().fillna(0) < 1e-9).sum())
-    note = f"Pengulangan seed 0 untuk B0–B3 dan P: {same} dari {len(k)} run memberi J yang sama persis dengan data lama."
+    same = int(((k.status == k.status_lama) & ((k.J == k.J_lama) | (k.J.isna() & k.J_lama.isna()))).sum())
+    note = f"Pengulangan seed 0 untuk B0–B3 dan P: {same} dari {len(k)} run memberi status dan J yang sama persis dengan data lama."
     parts = criteria(d, r, out) + [note, ""] + global_tables(d, wg, out) + local_tables(r, wr, out)
     txt = "# Pembanding tambahan: A*-PSO dasar dan Field D* + DWA\n\n" + "\n".join(parts)
     (out / "tabel.md").write_text(txt, encoding="utf-8")

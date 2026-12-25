@@ -2,7 +2,7 @@
 
 > Bagian "Kriteria" sampai "Temuan" memakai s_rejoin naskah (5,14 m). Hasil L1–L5 dengan s_rejoin 10 m ada di bagian
 > **Evaluasi ulang L** di bawah dan di [`replan_sr10/tabel/tabel.md`](replan_sr10/tabel/tabel.md). Hasil terkuat untuk RP2 ada di bagian
-> **Uji konfirmasi pada 126 instans L baru**.
+> **Uji konfirmasi pada 126 instans L baru**. Perbandingan dengan A*-PSO dasar dan Field D* + DWA ada di bagian **Pembanding tambahan**.
 
 Dijalankan 2026-12-25 di container cloud (4 core, Xeon 2,3 GHz, Python murni). Semua tabel: [`tabel/tabel.md`](tabel/tabel.md).
 
@@ -137,6 +137,48 @@ default dan belum disetujui pembimbing.
 - **Tambahan (eksploratif), L4:** SR akhir semua varian RP2 19%, RP0 38%. Pada gabungan set lama dan baru (42 instans), 8 instans hanya berhasil dengan RP0 dan 1 hanya
   dengan RP2 10 m (McNemar p = 0,039, tidak direncanakan). Semua kegagalan karena R8 mencapai N_max. s_rejoin tidak berperan: ketiga varian RP2 identik.
 
+## Pembanding tambahan: A*-PSO dasar (B4), Field D* + DWA (B5, RP3)
+
+Kedua algoritma ditulis dari nol (`hapso/baselines/astar_pso.py`, `field_dstar.py`, `dwa.py`, `b5_fd_dwa.py`), memakai pembentuk jalur dan
+validator yang sama, disetel hanya di set tuning, dan konfigurasinya dikunci (commit `85f9863`) sebelum evaluasi. Keduanya **belum ada di
+Tabel 3.8 naskah**. Semua tabel: [`pembanding/tabel/tabel.md`](pembanding/tabel/tabel.md).
+
+| Perencanaan global (182 instans) | P usulan | B4 A*-PSO dasar | B5 Field D* + DWA |
+|---|---|---|---|
+| SR | 83% | 11% (p < 0,001) | 78% (p = 0,012) |
+| J median, instans yang berhasil di keduanya | – | 0,244 vs P 0,214 (n = 29, p < 0,001) | 0,321 vs P 0,222 (n = 141, p < 0,001) |
+| Panjang median, instans yang sama (m) | 25,7 | – | 35,2 |
+| t_global median / p95 (s) | 1,51 / 20,96 | 0,08 / 0,15 | 0,65 / 2,37 |
+
+| Perencanaan ulang (231 instans L1–L4) | RP0 | RP1 | RP2 (s_rejoin 10 m) | RP3 Field D* + DWA |
+|---|---|---|---|---|
+| Tanpa HOLD | 73% | 73% | 71% | 72% |
+| SR akhir | 89% | 89% | 86% | **100%** |
+| SR akhir L4 | 40% | 40% | 24% | **100%** |
+| Jalur perbaikan memakai mundur | 8% | 8% | 57% | **1%** |
+| % jalur diganti (median) | 94 | 94 | **43** | 94 |
+| t_rep median / p95, L1 10/15 m, L2, L3 (s) | 0,106 / 0,362 | 0,961 / 1,014 | 0,735 / 0,942 | 0,531 / 0,960 |
+
+1. **Hybrid A* adalah penentu kelayakan, bukan SIW/SOBL.** Dalam faktorial 2×2, mengganti A* dengan Hybrid A* menaikkan kandidat yang lolos
+   52 poin; mengganti PSO standar dengan SIW/SOBL hanya 1,8 poin. Faktor depan tidak murni karena partikel dan fungsi biayanya ikut berbeda.
+2. **A*-PSO gagal terutama karena syarat heading.** Tanpa syarat heading awal/tujuan, SR B4 naik dari 11% ke 42% (eksploratif), masih separuh
+   P. Inflasi 1,19 m hanya menaikkannya ke 16% di set tuning.
+3. **Keunggulan P atas Field D* + DWA pada J tidak merata.** Nyata di G1 dan G3; tidak signifikan di G2, G4, dan **G5 peta kampus**
+   (0,229 vs 0,216, p = 0,63), padahal di G5 B5 selesai dalam 2,96 s dan P 18,77 s (median).
+4. **RP3 lebih baik daripada RP2 pada hampir semua ukuran perencanaan ulang.** RP2 hanya unggul pada % jalur yang diganti. RP2-B memperkecil
+   jaraknya (mundur 16%), tetapi masih kalah pada tambahan panjang, J_smooth, dan tanda henti (n = 83, p < 0,001).
+5. **Kegagalan L4 adalah batas N_max, bukan geometri.** Semua kegagalan R8 di L4 (25/42 RP0, 32/42 RP2) berhenti di 200.000 ekspansi
+   setelah sekitar 35 s, sedangkan RP3 menemukan rute yang lolos validator di 42/42 instans dalam 1,6 s. Di global, 28 dari 31 kegagalan Hybrid A* juga
+   karena N_max; sebagian mungkin memang tidak punya rute.
+
+Batas perbandingan ini: usaha pengembangan B5 lebih besar daripada B1/B2 (beberapa kali perbaikan rancangan di set tuning), jadi B5 diuntungkan.
+DWA asli tidak mengenal heading tujuan; garis pendekatan, tahap merapat, dan pemulihan mundur adalah tambahan (lihat `docs/ASSUMPTIONS.md`).
+126 instans L baru sudah pernah dipakai untuk uji RP2-B, tetapi belum pernah dipakai untuk memilih apa pun pada B5/RP3.
+t_rep maksimum RP3 1,43 s, melewati target 1,0 s; tanpa simulasi DWA penuh, Field D* sendiri selesai dalam 0,056 s (median) dan 0,31 s (maksimum).
+
+![SR global](pembanding/grafik/1_sr_global.png)
+![Contoh jalur](pembanding/grafik/4_contoh_jalur.png)
+
 ## Batasan
 
 - Waktu diukur dengan 3–4 proses paralel, sekitar 20% lebih lambat daripada satu proses (`tuning/kontensi.csv`). Kriteria 4 wajib diukur ulang di laptop
@@ -160,4 +202,8 @@ python -m scripts.run_experiments --fase replan --config evaluasi_sr10 --sub rep
 python -m scripts.banding_s_rejoin
 # uji konfirmasi pada instans baru
 python -m scripts.uji_baru --jalan --jobs 3 && python -m scripts.uji_baru
+# pembanding tambahan: A*-PSO dasar dan Field D* + DWA
+python -m scripts.setel_pembanding --jobs 4
+for f in inflasi global replan waktu heading; do python -m scripts.eval_pembanding --fase $f; done
+python -m scripts.analisis_pembanding && python -m scripts.grafik_pembanding
 ```

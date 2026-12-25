@@ -3,6 +3,7 @@
     python -m scripts.eval_pembanding --fase global    # 182 instans G: B4 30 seed, B5 1 kali
     python -m scripts.eval_pembanding --fase waktu     # semua metode global, seed 0, berselang-seling pada mesin dan beban yang sama
     python -m scripts.eval_pembanding --fase replan    # 147 L evaluasi + 126 L baru: RP0, RP1, RP2, RP3, seed 0
+    python -m scripts.eval_pembanding --fase heading   # eksploratif (ditulis setelah hasil dilihat): B4 tanpa syarat heading ujung
     python -m scripts.eval_pembanding --fase inflasi   # sensitivitas di set TUNING: B2 dan B4 pada inflasi 1.03 m dan 1.19 m
 Konfigurasi terkunci configs/planner_pembanding.yaml. B0-B3 dan P memakai hasil 30 seed yang sudah ada di hasil_evaluasi/global/runs.csv.
 """
@@ -10,6 +11,7 @@ import argparse
 import multiprocessing as mp
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 from hapso.baselines import astar_pso, b2_apso
@@ -40,9 +42,24 @@ def _inflasi(sc):
     return rows
 
 
+def _heading(sc):
+    P, rows = R.params(CFG), []
+    gm, s, g, _ = S.instance(sc, P)
+    gm.edt()
+    A = b2_apso.prepare(P, gm, s, g)
+    if not A.success:
+        return [{"id": sc["id"], "group": sc["group"], "heading": h, "status": "HOLD", "viol": "astar"} for h in ("diminta", "bebas")]
+    a, b = A.nodes[1] - A.nodes[0], A.nodes[-1] - A.nodes[-2]
+    ends = {"diminta": (s, g), "bebas": ((*s[:2], float(np.arctan2(a[1], a[0]))), (*g[:2], float(np.arctan2(b[1], b[0]))))}
+    for h, (p, q) in ends.items():
+        r = astar_pso.run(P, gm, p, q, A, 0)
+        rows.append({"id": sc["id"], "group": sc["group"], "heading": h, "status": r.status, "viol": "+".join(r.validation["G"].kinds())})
+    return rows
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--fase", required=True, choices=["global", "waktu", "replan", "inflasi"])
+    ap.add_argument("--fase", required=True, choices=["global", "waktu", "replan", "inflasi", "heading"])
     ap.add_argument("--jobs", type=int, default=4)
     ap.add_argument("--out", default="hasil_evaluasi/pembanding")
     a = ap.parse_args()
@@ -58,6 +75,9 @@ def main():
         L = [s for s in S.load(split="evaluasi") if s["group"][0] == "L"]
         for scs, cache in ((L, "runs"), (S.load("data/scenarios_baru"), "uji_baru")):
             R.execute(scs, R.LOCAL_METHODS, [0], out / "replan.csv", cache=f"out/eval_cache/{cache}", **kw)
+    elif a.fase == "heading":
+        with mp.Pool(a.jobs) as pool:
+            pd.DataFrame([r for x in pool.imap(_heading, G) for r in x]).to_csv(out / "eksp_heading.csv", index=False)
     else:
         with mp.Pool(a.jobs) as pool:
             rows = [r for x in pool.imap(_inflasi, [s for s in S.load(split="tuning") if s["group"][0] == "G"]) for r in x]

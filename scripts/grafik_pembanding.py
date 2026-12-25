@@ -13,9 +13,11 @@ from scripts.grafik_evaluasi import AQUA, BLUE, INK, NAMES, ORANGE, pct_bars
 
 
 def contoh(f):
-    """Instans evaluasi pertama (urut id) G2 20%, G3 2.0x, G4, G5: jalur P, B4, B5. Garis putus-putus = ditolak validator atau tidak sampai."""
+    """Instans evaluasi pertama (urut id) yang berhasil di P pada G2 20%, G3 2.0x, G4, G5: jalur P, B4, B5. Garis putus-putus = ditolak validator atau tidak sampai."""
     P, base = R.params("pembanding"), R.baseline_config("pembanding")
-    ev = sorted((s for s in S.load(split="evaluasi")), key=lambda s: s["id"])
+    d = load_global()
+    ada = set(d[(d.method == "P") & (d.seed == 0) & d.ok].id)
+    ev = sorted((s for s in S.load(split="evaluasi") if s["id"] in ada), key=lambda s: s["id"])
     pick = [next(s for s in ev if s["group"] == g and (v is None or s["variation"] == v)) for g, v in (("G2", "20%"), ("G3", "2.0x"), ("G4", None), ("G5", None))]
     fig, ax = plt.subplots(1, 4, figsize=(15, 4.6))
     for a, sc in zip(ax, pick):
@@ -37,7 +39,7 @@ def contoh(f):
         a.set(xlim=(c[0] - half, c[0] + half), ylim=(c[1] - half, c[1] + half), title=sc["id"], aspect="equal")
         a.grid(False)
     ax[0].legend(loc="upper center", bbox_to_anchor=(2.3, -0.08), ncol=3, frameon=False, fontsize=9)
-    fig.suptitle("Contoh jalur (instans evaluasi pertama tiap kelompok); garis putus-putus = ditolak validator", x=0.01, ha="left", fontsize=11, fontweight="bold")
+    fig.suptitle("Contoh jalur (instans evaluasi pertama yang berhasil di P); garis putus-putus = ditolak validator", x=0.125, y=0.97, ha="left", fontsize=11, fontweight="bold")
     fig.savefig(f, dpi=200, bbox_inches="tight")
     plt.close(fig)
 
@@ -52,9 +54,9 @@ def main():
     k = r[r.group != "L5"]
     order = sorted(k["var"].unique(), key=lambda v: (v[:2], float(v.split()[1]) if v.startswith("L1") else 0))
     ms = ["RP0", "RP1", "RP3", "RP2"]
-    pct_bars(k.groupby(["var", "method"]).ok_rep.mean().to_dict(), order, ms, "RP2", "Perencanaan ulang tanpa HOLD (%)", "% run", out / "2_replan_tanpa_hold.png")
+    pct_bars(k.groupby(["var", "method"]).ok_akhir.mean().to_dict(), order, ms, "RP2", "SR akhir perencanaan ulang, termasuk rute baru setelah berhenti (%)", "% run", out / "2_replan_sr_akhir.png")
     q = k[k.ok_rep & k.dev_lateral.notna()]
-    pct_bars(q.assign(m=q.mundur.astype(float)).groupby(["var", "method"]).m.mean().to_dict(), order, ms, "RP2",
+    pct_bars(q.assign(m=q.mundur.astype(float)).groupby(["var", "method"]).m.mean().to_dict(), [v for v in order if v in set(q["var"])], ms, "RP2",
              "Jalur hasil perbaikan yang memakai gerak mundur (%), lebih kecil lebih baik", "% run", out / "3_replan_mundur.png")
     contoh(out / "4_contoh_jalur.png")
 

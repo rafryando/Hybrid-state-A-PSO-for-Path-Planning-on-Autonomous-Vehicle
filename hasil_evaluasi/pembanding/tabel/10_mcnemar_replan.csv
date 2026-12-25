@@ -1,0 +1,11 @@
+kelompok,lawan,n,berhasil_usulan,berhasil_lawan,hanya_usulan,hanya_lawan,p,p_holm,ukuran
+L1,RP3,105,84,84,0,0,1.0,1.0,tanpa HOLD
+L2,RP3,42,42,41,1,0,1.0,1.0,tanpa HOLD
+L3,RP3,42,37,42,0,5,0.0625,0.0625,tanpa HOLD
+L4,RP3,42,0,0,0,0,1.0,1.0,tanpa HOLD
+Semua,RP3,231,163,167,1,5,0.21875,0.21875,tanpa HOLD
+L1,RP3,105,105,105,0,0,1.0,1.0,akhir
+L2,RP3,42,42,42,0,0,1.0,1.0,akhir
+L3,RP3,42,42,42,0,0,1.0,1.0,akhir
+L4,RP3,42,10,42,0,32,4.656612873077393e-10,4.656612873077393e-10,akhir
+Semua,RP3,231,199,231,0,32,4.656612873077393e-10,4.656612873077393e-10,akhir
