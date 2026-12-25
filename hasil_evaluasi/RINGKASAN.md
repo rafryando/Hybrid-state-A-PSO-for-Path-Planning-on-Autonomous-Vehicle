@@ -1,7 +1,8 @@
 # Evaluasi lengkap Subbab 3.3: 470 skenario, 25.711 eksekusi
 
 > Bagian "Kriteria" sampai "Temuan" memakai s_rejoin naskah (5,14 m). Hasil L1–L5 dengan s_rejoin 10 m ada di bagian
-> **Evaluasi ulang L** di bawah dan di [`replan_sr10/tabel/tabel.md`](replan_sr10/tabel/tabel.md).
+> **Evaluasi ulang L** di bawah dan di [`replan_sr10/tabel/tabel.md`](replan_sr10/tabel/tabel.md). Hasil terkuat untuk RP2 ada di bagian
+> **Uji konfirmasi pada 126 instans L baru**.
 
 Dijalankan 2026-12-25 di container cloud (4 core, Xeon 2,3 GHz, Python murni). Semua tabel: [`tabel/tabel.md`](tabel/tabel.md).
 
@@ -108,6 +109,34 @@ kurang dari s_rejoin digabung. Semua jalur terkirim lolos validator. Belum aktif
   menyatakan setara. **Terhadap RP1**: lebih cepat dan mengganti lebih sedikit jalur, tetapi lebih panjang, kurang mulus, dan lebih banyak tanda henti.
 - L4 dan L5 tidak diuji di sini.
 
+## Uji konfirmasi pada 126 instans L baru
+
+Rancangan dan aturan keputusan dikunci di commit `2235867` sebelum eksekusi ([`docs/rencana_uji_baru.md`](../docs/rencana_uji_baru.md)); skrip analisisnya tidak
+diubah sesudahnya. 15.246 eksekusi, 21 instans per variasi, semua strategi berselang-seling. Semua tabel: [`uji_baru/tabel/tabel.md`](uji_baru/tabel/tabel.md).
+
+**Keputusan menurut aturan terkunci: RP2-B** (s_rejoin 6 m dari akhir ruas tertutup, tujuan sebagai titik sambung cadangan). Belum diaktifkan di config
+default dan belum disetujui pembimbing.
+
+| Ukuran (L1 10/15 m, L2, L3; 84 instans) | RP2 10 m (aktif) | RP2-A | RP2-B | RP0 | RP1 |
+|---|---|---|---|---|---|
+| Run tanpa HOLD | 98% | 98% | 100% | 100% | 100% |
+| Perbaikan yang memuat mundur | 58% | 28% | 16% | 7% | 8% |
+| Tambahan panjang median (m) | 1,40 | 0,81 | 0,70 | 0,59 | 0,50 |
+| t_rep median (s) | 0,785 | 0,816 | 0,855 | 0,129 | 0,943 |
+| t_rep p95 (s) | 0,973 | 0,975 | 0,982 | 0,504 | 1,013 |
+
+- **Uji utama** (laju mundur per instans, n = 82, p Holm < 0,001 semua): RP2-A vs 10 m −30,0 poin [−40,2; −20,1]; RP2-B vs 10 m −44,7 [−55,2; −34,5];
+  RP2-B vs RP2-A −14,8 [−23,0; −7,3].
+- **Keamanan:** laju tanpa HOLD RP2-B +2,4 poin [0,0; 6,0] terhadap 10 m. Nol pelanggaran kinematika, d_min 0,372 m, tidak ada jalur terkirim di L5.
+- **RP2-B vs RP0:** lebih baik pada % jalur diganti (50,5 vs 94,1), J_smooth, tanda henti (1 vs 3), dan deviasi lateral (2,09 vs 2,18 m). Lebih buruk pada t_rep
+  dan laju mundur (+8,5 poin [2,3; 15,1], p Holm = 0,002). Tambahan panjang tidak berbeda signifikan (p = 0,775).
+- **RP2-B vs RP1:** lebih baik pada t_rep (0,868 vs 0,949 s), % jalur diganti, dan deviasi lateral (selisih median hanya 0,006 m). Lebih buruk pada tambahan panjang,
+  J_smooth, tanda henti, dan laju mundur (+7,9 poin [2,0; 14,1], p Holm = 0,030).
+- **Koridor L2:** mundur 100% → 33% (RP0 dan RP1 24%).
+- **Kriteria 4:** p95 t_rep RP2-B 0,982 s (L3 0,999 s), maks 1,017 s; 1,9% run melewati 1,0 s. Sangat dekat ambang dan belum diukur di laptop pengendali.
+- **Tambahan (eksploratif), L4:** SR akhir semua varian RP2 19%, RP0 38%. Pada gabungan set lama dan baru (42 instans), 8 instans hanya berhasil dengan RP0 dan 1 hanya
+  dengan RP2 10 m (McNemar p = 0,039, tidak direncanakan). Semua kegagalan karena R8 mencapai N_max. s_rejoin tidak berperan: ketiga varian RP2 identik.
+
 ## Batasan
 
 - Waktu diukur dengan 3–4 proses paralel, sekitar 20% lebih lambat daripada satu proses (`tuning/kontensi.csv`). Kriteria 4 wajib diukur ulang di laptop
@@ -129,4 +158,6 @@ python -m scripts.analisis_evaluasi && python -m scripts.grafik_evaluasi
 # evaluasi ulang L, s_rejoin 10 m
 python -m scripts.run_experiments --fase replan --config evaluasi_sr10 --sub replan_sr10 --jobs 3
 python -m scripts.banding_s_rejoin
+# uji konfirmasi pada instans baru
+python -m scripts.uji_baru --jalan --jobs 3 && python -m scripts.uji_baru
 ```

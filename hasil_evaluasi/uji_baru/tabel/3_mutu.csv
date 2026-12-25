@@ -1,0 +1,6 @@
+strategi,jalur terkirim,pelanggaran,tidak valid,d_min,d_min audit,terkirim di L5,lolos
+RP0,92,0,0,0.38265,0.38265,0,True
+RP1,2756,0,0,0.37906,0.38265,0,True
+RP2-10,2640,0,0,0.38162,0.38265,0,True
+RP2-A,2640,0,0,0.38265,0.38265,0,True
+RP2-B,2640,0,0,0.37188,0.38265,0,True
