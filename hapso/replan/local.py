@@ -37,6 +37,7 @@ class ReplanOutcome:
     t_fd: float = math.nan          # RP3: waktu perbaikan Field D* saja (DWA sudah bisa mulai bergerak setelahnya)
     used_pso: bool = False
     attempts: int = 0
+    r8: str = ""                    # metode yang menghasilkan rute baru di R8
 
 
 def nearest_index(path, x, y, start=0):
@@ -258,9 +259,20 @@ class LocalReplanner:
         return self._pose_fn()
 
     # -------------------------------------------------------------------- R8
-    def recover(self, stop_pose, method="P", max_expansions=None, get_search=None):
-        """R8: setelah berhenti, Hybrid A*-PSO dari pose henti ke tujuan pada peta terbaru.
+    def recover(self, stop_pose, method=None, max_expansions=None, get_search=None):
+        """R8: setelah berhenti, rencanakan rute dari pose henti ke tujuan pada peta terbaru.
+        method (default P.replan.r8): satu metode atau rantai "P>B5"; metode berikutnya dipakai bila sebelumnya gagal.
         get_search(fn): kait cache pencarian deterministik (eksperimen); fn() menjalankan pencarian."""
+        chain = (method or self.P.replan.r8).split(">")
+        for i, m in enumerate(chain):
+            cap = self.P.replan.r8_n_max if max_expansions is None and i < len(chain) - 1 else max_expansions
+            out = self._recover(stop_pose, m, cap, get_search)
+            if out.status == OK:
+                out.r8 = m
+                break
+        return out
+
+    def _recover(self, stop_pose, method, max_expansions, get_search):
         from hapso.planner import plan
         P = self.P
         if method == "B5":

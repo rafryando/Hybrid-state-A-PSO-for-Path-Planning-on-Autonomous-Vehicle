@@ -157,7 +157,8 @@ def _r8_cache(folder, key):
     return get, info
 
 
-def run_local(sc, prep, method, seed, P, audit=False, inst=None, cache=None, b5=None):
+def run_local(sc, prep, method, seed, P, audit=False, inst=None, cache=None, b5=None, at_stop=None):
+    """at_stop(lr, pose): bila diisi, dipanggil saat kendaraan berhenti (HOLD) sebagai ganti R8, lalu run selesai."""
     row = {**{k: sc[k] for k in ("id", "group", "variation", "split")}, "method": method, "seed": seed}
     path0 = prep["path"]
     if path0 is None or prep["hit"][1] is None:
@@ -197,9 +198,12 @@ def run_local(sc, prep, method, seed, P, audit=False, inst=None, cache=None, b5=
             s_stop = min(s_c + u * (out.t_rep + P.replan.t_lat) + P.d_stop, float(old.s[-1]))
             safe &= s_hit is None or s_stop < s_hit + 1e-9
             sim.s = min(math.ceil(s_stop * 10 - 1e-6) / 10, float(old.s[-1]))     # dibulatkan 0.1 m (cache R8)
-            get, info = _r8_cache(cache if old is path0 else None, f"{sc['id']}_{sim.s:.1f}")
+            if at_stop is not None:
+                at_stop(lr, sim.pose())
+                break
+            get, info = _r8_cache(cache if old is path0 and P.replan.r8_n_max is None else None, f"{sc['id']}_{sim.s:.1f}")
             t0 = time.perf_counter()
-            r8 = lr.recover(sim.pose(), method={"RP0": "B0", "RP3": "B5"}.get(method, "P"), get_search=get)
+            r8 = lr.recover(sim.pose(), method={"RP0": "B0", "RP1": "P", "RP3": "B5"}.get(method), get_search=get)
             t_r8 = time.perf_counter() - t0 + info["cached"]
             row.update(r8_action=r8.action, t_r8=_r(t_r8),
                        t_pulih=_r(P.replan.t_lat + u / P.vehicle.a_dec + t_r8) if r8.status != HOLD else math.nan)

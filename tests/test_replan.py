@@ -185,3 +185,67 @@ def test_rp3_semua_rute_tertutup_hold():
     r = R.run_local(sc, R.prepare_local(sc, P), "RP3", 0, P)
     assert r["status_akhir"] == "HOLD" and r["aman_berhenti"] and "d_min_poly" not in r
     assert "RP3" in R.LOCAL_METHODS and "RP3" in R.DETERMINISTIC
+
+
+# ------------------------------------------------------------------ R8 dengan Field D* + DWA dan rantai cadangan
+def with_r8(P, r8, n_max=None):
+    return dataclasses.replace(P, replan=dataclasses.replace(P.replan, r8=r8, r8_n_max=n_max))
+
+
+def berhenti(P, road):
+    lr, sim, clk, ob = setup(P, road, lateral=0.0, d_hit=3)
+    assert lr.on_obstacles([ob], sim.pose_fn(clk, 0.0)).status == HOLD
+    return lr, sim.pose()
+
+
+def test_r8_bawaan_tetap_hybrid_astar(P, road):
+    lr, stop = berhenti(P, road)
+    assert P.replan.r8 == "P"
+    assert lr.recover(stop, method="B0").r8 == "B0"
+
+
+def test_r8_field_dstar_dari_config(P, road):
+    lr, stop = berhenti(with_r8(P, "B5"), road)
+    out = lr.recover(stop)
+    assert (out.status, out.r8) == (OK, "B5") and validate(out.path, P, lr.gm).ok
+    assert math.hypot(out.path.x[-1] - GOAL[0], out.path.y[-1] - GOAL[1]) < P.env.r_m
+
+
+def test_r8_rantai_pindah_saat_hybrid_astar_habis_anggaran(P, road):
+    lr, stop = berhenti(with_r8(P, "B0>B5", 1), road)
+    assert lr.recover(stop).r8 == "B5" and lr.status == OK
+    lr, stop = berhenti(with_r8(P, "B0>B5", 50000), road)
+    assert lr.recover(stop).r8 == "B0"
+
+
+def test_r8_batas_ekspansi_tidak_berlaku_untuk_metode_terakhir(P, road):
+    lr, stop = berhenti(with_r8(P, "B0", 1), road)
+    assert lr.recover(stop).status == OK
+
+
+@pytest.mark.parametrize("r8", ["B5", "B5>B0", "B0>B5"])
+def test_r8_jalan_tertutup_tetap_hold(P, road, r8):
+    lr, stop = berhenti(with_r8(P, r8, 5000), road)
+    lr.gm.add_obstacles([__import__("shapely").box(55.0, 0.0, 56.0, 14.0)], margin=2.0)
+    out = lr.recover(stop)
+    assert out.status == lr.status == HOLD and out.path is None and out.r8 == ""
+
+
+def test_runner_rp2_memakai_r8_config(P):
+    from hapso.experiments import runner as R
+    from hapso.experiments import scenarios as S
+    sc = next(s for s in S.load(split="tuning") if s["group"] == "L4")
+    Q = with_r8(P, "B5")
+    r = R.run_local(sc, R.prepare_local(sc, Q), "RP2", 0, Q)
+    assert r["status_rep"] == HOLD and r["status_akhir"] == OK and r["r8_action"] == "r8_rute_baru" and r["valid"]
+
+
+def test_runner_at_stop_menerima_keadaan_henti_dan_melewati_r8(P):
+    from hapso.experiments import runner as R
+    from hapso.experiments import scenarios as S
+    sc = next(s for s in S.load(split="tuning") if s["group"] == "L4")
+    got = []
+    r = R.run_local(sc, R.prepare_local(sc, P), "RP2", 0, P, at_stop=lambda lr, pose: got.append((lr, pose)))
+    lr, pose = got[0]
+    assert len(got) == 1 and r["status_akhir"] == HOLD and "r8_action" not in r
+    assert validate(lr.path, P, lr.gm).ok is False and lr.recover(pose, method="B5").status == OK
