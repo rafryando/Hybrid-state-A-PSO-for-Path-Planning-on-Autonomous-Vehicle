@@ -1,0 +1,14 @@
+rute ditemukan: n 127 | hybrid 68 | A* 127
+== G5 (hanya instans yang rutenya ditemukan Hybrid A*)
+HA* P0 saja: n=10 terkirim=10 layak=10 | median panjang 103.141 J 0.626 t 0.034 belok_di_titik 0.0 henti 3.0 | {}
+HA*+PSO+validator: n=10 terkirim=10 layak=10 | median panjang 101.302 J 0.202 t 4.798 belok_di_titik 0.0 henti 0.0 | {}
+HA*+PSO tanpa validator: n=10 terkirim=10 layak=10 | median panjang 101.302 J 0.202 t 4.798 belok_di_titik 0.0 henti 0.0 | {}
+A* mentah: n=10 terkirim=10 layak=0 | median panjang 100.297 J 0.34 t 0.049 belok_di_titik 20.0 henti 0.0 | {'belok_di_titik+clearance': 6, 'belok_di_titik+clearance+heading_ujung': 3, 'belok_di_titik': 1}
+A*+PSO: n=10 terkirim=10 layak=4 | median panjang 99.624 J 0.272 t 7.837 belok_di_titik 0.0 henti 0.0 | {'clearance+kappa+steer_rate+wheel_speed+yaw_rate': 2, 'clearance+steer_rate': 1, 'clearance+kappa+steer_rate+wheel_speed': 1, 'clearance+kappa+steer_rate': 2}
+== sintetis (hanya instans yang rutenya ditemukan Hybrid A*)
+HA* P0 saja: n=58 terkirim=58 layak=58 | median panjang 26.721 J 0.634 t 0.217 belok_di_titik 0.0 henti 3.0 | {}
+HA*+PSO+validator: n=58 terkirim=58 layak=58 | median panjang 26.332 J 0.626 t 1.442 belok_di_titik 0.0 henti 2.0 | {}
+HA*+PSO tanpa validator: n=58 terkirim=58 layak=26 | median panjang 26.332 J 0.238 t 1.442 belok_di_titik 0.0 henti 1.0 | {'kappa+wheel_speed+yaw_rate': 14, 'kappa': 13, 'kappa+yaw_rate': 4, 'clearance+kappa+wheel_speed+yaw_rate': 1}
+A* mentah: n=58 terkirim=58 layak=0 | median panjang 25.046 J 0.28 t 0.015 belok_di_titik 9.0 henti 0.0 | {'belok_di_titik+clearance+heading_ujung': 55, 'belok_di_titik+heading_ujung': 3}
+A*+PSO: n=58 terkirim=58 layak=6 | median panjang 25.923 J 0.289 t 1.169 belok_di_titik 0.0 henti 0.0 | {'belok_di_titik+clearance+kappa+steer_rate+wheel_speed+yaw_rate': 15, 'kappa+steer_rate': 1, 'clearance+kappa+steer_rate+wheel_speed+yaw_rate': 12, 'clearance+kappa+steer_rate+yaw_rate': 1, 'clearance+steer_rate': 2, 'clearance+kappa+wheel_speed+yaw_rate': 1, 'kappa+wheel_speed+yaw_rate': 4, 'clearance': 1, 'kappa+steer_rate+wheel_speed+yaw_rate': 9, 'kappa': 2, 'belok_di_titik+kappa+steer_rate+wheel_speed+yaw_rate': 2, 'kappa+steer_rate+yaw_rate': 1, 'kappa+yaw_rate': 1}
+
