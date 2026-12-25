@@ -41,7 +41,9 @@ def path_J(path, norm, P, gm):
 
 
 def plan_iter(P, gm, start, goal, method="P", seed=0, weights=None, heuristic=None, deadline=None,
-              start_mode="F", start_ikappa=2, max_expansions=None, pso_deadline=None, progress_every=400):
+              start_mode="F", start_ikappa=2, max_expansions=None, pso_deadline=None, progress_every=400,
+              validate_p0=True):
+    """validate_p0=False hanya untuk eksperimen ablasi: P0 menjadi kandidat tanpa diperiksa validator."""
     t0 = time.perf_counter()
     astar = HybridAStar(P, gm)
     res = None
@@ -63,10 +65,11 @@ def plan_iter(P, gm, start, goal, method="P", seed=0, weights=None, heuristic=No
     norm = normalizer_from_p0(p0, P, gm, weights)
 
     cands = []
-    v0 = validate(p0, P, gm)
-    out.validation["P0"] = v0
+    v0 = validate(p0, P, gm) if validate_p0 else None
+    if v0 is not None:
+        out.validation["P0"] = v0
     out.J["P0"] = path_J(p0, norm, P, gm)
-    if v0.ok:
+    if v0 is None or v0.ok:
         cands.append(("P0", out.J["P0"], p0))
     if method in ("P", "B3"):
         tp = time.perf_counter()
