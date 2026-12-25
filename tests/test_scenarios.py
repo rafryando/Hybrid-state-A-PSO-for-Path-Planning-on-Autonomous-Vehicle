@@ -55,3 +55,16 @@ def test_generator_deterministik():
     P = load_params()
     a, b = (S._make_global("G2", "10%", np.random.default_rng([1, 2, 3]), P) for _ in range(2))
     assert a == b
+
+
+def test_set_baru_terpisah_dari_set_lama(scs):
+    """Seed induk lain -> instans lain; id berprefiks supaya cache dan data tidak tercampur."""
+    var = [("L1", "10 m", 2), ("L4", "alternatif", 2)]
+    a = S.generate(20261226, var, prefix="baru-", split="uji_baru")
+    assert len(a) == 4 and {s["split"] for s in a} == {"uji_baru"} and {s["group"] for s in a} == {"L1", "L4"}
+    assert not {s["id"] for s in a} & {s["id"] for s in scs}
+    geo = lambda s: (str(s["map"]), str(s["events"]))
+    assert not {geo(s) for s in a} & {geo(s) for s in scs if s["group"][0] == "L"}
+    b = S.generate(S.MASTER_SEED, var)                                    # seed lama: geometri sama dengan berkas lama
+    lama = {s["id"]: geo(s) for s in scs if s["group"][0] == "L"}
+    assert all(geo(s) == lama[s["id"]] for s in b)

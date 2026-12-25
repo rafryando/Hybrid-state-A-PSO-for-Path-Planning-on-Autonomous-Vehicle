@@ -223,11 +223,12 @@ def run_local(sc, prep, method, seed, P, audit=False, inst=None, cache=None):
 _ctx = {}
 
 
-def _init(cfg, over, cache):
+def _init(cfg, over, cache, variants=None):
     over = dict(over or {})
     base = {**baseline_config(cfg), **over.pop("baselines", {})}
     _ctx.clear()
-    _ctx.update(P=params(cfg, over), base=base, cache=Path(cache), inst=(None, None))
+    _ctx.update(P=params(cfg, over), base=base, cache=Path(cache), inst=(None, None),
+                variants={k: (m, params(cfg, o)) for k, (m, o) in (variants or {}).items()})
 
 
 def _prep_file(sc):
@@ -246,20 +247,26 @@ def _prep_task(sc):
 
 
 def _run_task(a):
-    sc, method, seeds, audit_seed = a
-    P = _ctx["P"]
+    sc, name, seeds, audit_seed = a
     if _ctx["inst"][0] != sc["id"]:
-        _ctx["inst"] = (sc["id"], S.instance(sc, P))
+        _ctx["inst"] = (sc["id"], S.instance(sc, _ctx["P"]))
+    method, P = _ctx["variants"].get(name, (name, _ctx["P"]))
     inst, prep, rows = _ctx["inst"][1], pickle.loads(_prep_file(sc).read_bytes()), []
     for seed in seeds:
         kw = {"audit": seed == audit_seed, "inst": inst}
         rows.append(run_global(sc, prep, method, seed, P, _ctx["base"], **kw) if sc["group"][0] == "G"
                     else run_local(sc, prep, method, seed, P, cache=_ctx["cache"], **kw))
+        rows[-1]["method"] = name
     return rows
 
 
-def execute(scs, methods, seeds, out, cfg="evaluasi", over=None, jobs=4, cache=None, chunk=5, log=print, audit_seed=0):
-    """Jalankan semua kombinasi yang belum ada di berkas CSV `out`."""
+def execute(scs, methods, seeds, out, cfg="evaluasi", over=None, jobs=4, cache=None, chunk=5, log=print, audit_seed=0,
+            variants=None):
+    """Jalankan semua kombinasi yang belum ada di berkas CSV `out`.
+
+    variants {nama: (strategi, override)}: varian replan (hanya bagian replan) dalam satu proses, berselang-seling per instans
+    sehingga waktu antar varian diukur pada kondisi mesin yang sama."""
+    assert all(set(o) <= {"replan"} for _, o in (variants or {}).values())          # jalur awal dan cache R8 dipakai bersama
     out = Path(out)
     out.parent.mkdir(parents=True, exist_ok=True)
     cache = Path(cache or Path("out") / "eval_cache" / out.stem)
@@ -279,7 +286,7 @@ def execute(scs, methods, seeds, out, cfg="evaluasi", over=None, jobs=4, cache=N
     if not tasks:
         return
     need = {t[0]["id"] for t in tasks}
-    with mp.Pool(jobs, initializer=_init, initargs=(cfg, over, str(cache))) as pool:
+    with mp.Pool(jobs, initializer=_init, initargs=(cfg, over, str(cache), variants)) as pool:
         t0 = time.perf_counter()
         for k, _ in enumerate(pool.imap_unordered(_prep_task, [s for s in scs if s["id"] in need]), 1):
             if k % 20 == 0:

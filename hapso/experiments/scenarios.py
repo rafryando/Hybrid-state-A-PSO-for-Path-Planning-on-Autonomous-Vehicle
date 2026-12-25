@@ -236,10 +236,12 @@ def _campus_pairs(P, rng, n=20, l_min=30.0, l_max=250.0, radius=260.0):
 
 
 # ------------------------------------------------------------------ rangkai
-def generate(master_seed=MASTER_SEED):
+def generate(master_seed=MASTER_SEED, variations=None, prefix="", split=None):
+    """variations: subset [(kelompok, variasi, jumlah)]; split: paksa satu label (set uji baru tanpa pembagian)."""
     P = load_params()
-    scs = []
-    for vi, (group, var, n) in enumerate(VARIATIONS):
+    scs, idx = [], {v[:2]: k for k, v in enumerate(VARIATIONS)}
+    for group, var, n in variations or VARIATIONS:
+        vi = idx[group, var]
         items = []
         if group == "G5":
             for i, j, L in _campus_pairs(P, np.random.default_rng([master_seed, vi]), n):
@@ -260,8 +262,8 @@ def generate(master_seed=MASTER_SEED):
         n_tune = round(0.3 * n)
         tune = set(np.random.default_rng([master_seed, vi, 999]).permutation(n)[:n_tune].tolist())
         for k, it in enumerate(items):
-            scs.append({"id": f"{group}-{var.replace(' ', '')}-{k:02d}", "group": group, "variation": var,
-                        "split": "tuning" if k in tune else "evaluasi", **it})
+            scs.append({"id": f"{prefix}{group}-{var.replace(' ', '')}-{k:02d}", "group": group, "variation": var,
+                        "split": split or ("tuning" if k in tune else "evaluasi"), **it})
     return scs
 
 
