@@ -16,7 +16,7 @@ from hapso.experiments.runner import params
 GM = ["B0", "B1", "B2", "B3", "P"]
 LM = ["RP0", "RP1", "RP2"]
 # metrik: (label, arah baik)
-QUAL = {"J": ("J", -1), "panjang": ("Panjang (m)", -1), "d_min": ("Clearance min d_k (m)", 1), "d_min_poly": ("Clearance min poligon (m)", 1),
+QUAL = {"J": ("J", -1), "panjang": ("Panjang (m)", -1), "d_min": ("Clearance min d_k (m)", 1),
         "d_rata": ("Clearance rata-rata (m)", 1), "J_smooth": ("J_smooth (1/m³)", -1),
         "J_steer": ("J_steering (rad²/m)", -1), "kappa_maks": ("κ maks (1/m)", -1), "ganti_mode": ("Ganti mode", -1),
         "henti": ("Tanda henti", -1), "t_global": ("t_global (s)", -1)}
@@ -144,8 +144,8 @@ def global_tables(d, out):
     q2.to_csv(out / "2b_kualitas_instans_sama.csv", index=False)
     parts.append(md(q2, "Tabel 2. Kualitas jalur global (median antar instans yang berhasil di B0, B1, B3, dan P)",
                     "Median 30 seed per instans, lalu median antar instans. IQR ada di `2_kualitas_global.csv`. B2 tidak dimuat karena "
-                    "SR-nya jauh lebih rendah (Tabel 1). d_k memakai tiga lingkaran dan lebih ketat daripada poligon; validator "
-                    "memakai poligon."))
+                    "SR-nya jauh lebih rendah (Tabel 1). d_k memakai tiga lingkaran dan lebih ketat daripada poligon; batas "
+                    "0,3 m diperiksa validator dengan poligon."))
     # 3. uji
     C = compare(d[d.ok], QUAL, "P", ["B0", "B1", "B2", "B3"])
     C.to_csv(out / "3_uji_global.csv", index=False)
@@ -309,6 +309,8 @@ def criteria(d, L, C, P, out):
     c3 = C[(C.kelompok == "Semua") & (C.metrik == "J")].set_index("lawan")
     r2 = L[(L.method == "RP2")]
     p95 = np.percentile(r2.t_rep.dropna(), 95)
+    act = r2[~r2.variation.eq("5 m") & ~r2.group.isin(["L4", "L5"])]          # run yang benar-benar menghitung perbaikan
+    p95a, p95l3 = (float(np.percentile(x.t_rep.dropna(), 95)) for x in (act, r2[r2.group == "L3"]))
     aud = pd.concat([s.audit_d_min.dropna(), sent.audit_d_min.dropna()])
     dmin = min(s.d_min_poly.replace(np.inf, np.nan).min(), sent.d_min_poly.replace(np.inf, np.nan).min())
     bad5 = int((~sent.valid.astype(str).eq("True")).sum())
@@ -321,11 +323,13 @@ def criteria(d, L, C, P, out):
          ("3. Median J P < B0 dan B1, p < 0,05 (Holm)", "; ".join(
              f"{num(c3.loc[b, 'median_usulan'])} vs {b} {num(c3.loc[b, 'median_lawan'])} (p {pval(c3.loc[b, 'p_holm'])})"
              for b in ("B0", "B1")), ok3),
-         ("4. p95 t_rep ≤ 1,0 s (RP2)", f"p95 {num(float(p95))} s, maks {num(float(r2.t_rep.max()))} s di container; belum diukur di "
-          "laptop pengendali", p95 <= P.replan.t_bud),
+         ("4. p95 t_rep ≤ 1,0 s (RP2)", f"p95 {num(float(p95))} s, maks {num(float(r2.t_rep.max()))} s di container (semua run). Tanpa HOLD instan "
+          f"(L1 10/15 m, L2, L3): p95 {num(p95a)} s; L3 saja: {num(p95l3)} s. Belum diukur di laptop pengendali", p95 <= P.replan.t_bud if max(p95a, p95) <= P.replan.t_bud or p95 > P.replan.t_bud else
+          "terpenuhi pada semua run; TIDAK bila HOLD instan dikeluarkan"),
          ("5. Tidak mengirim jalur yang belum lolos validator", f"{bad5} dari {len(sent)} run; L5: {l5sent} jalur dikirim",
           bad5 == 0 and l5sent == 0)]
-    t = pd.DataFrame([{"Kriteria": a, "Hasil": b, "Status": "terpenuhi" if c else "TIDAK terpenuhi"} for a, b, c in R])
+    t = pd.DataFrame([{"Kriteria": a, "Hasil": b, "Status": c if isinstance(c, str) else "terpenuhi" if c else "TIDAK terpenuhi"}
+                      for a, b, c in R])
     t.to_csv(out / "0_kriteria.csv", index=False)
     return md(t, "Tabel 0. Kriteria keberhasilan perencana")
 

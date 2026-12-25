@@ -1,0 +1,5 @@
+Ukuran,n,P,B3,median rasio P/B3,p (tanpa koreksi)
+Kandidat PSO lolos validator (%),151,"78,2","74,2","1,00","0,027"
+"J kandidat PSO, lolos atau tidak",151,"0,222","0,222","1,00","0,941"
+Waktu PSO + validasi (s),151,"1,046","0,541","1,93","< 0,001"
+Iterasi PSO,151,"70,000","69,000","0,99","< 0,001"

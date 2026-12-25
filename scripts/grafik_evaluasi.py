@@ -6,6 +6,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
+from matplotlib.ticker import FuncFormatter
 import pandas as pd
 
 from hapso.experiments import stats as T
@@ -17,6 +18,7 @@ plt.rcParams.update({"font.size": 9, "axes.edgecolor": GRID, "axes.labelcolor": 
                      "axes.spines.left": False, "axes.titlesize": 10, "axes.titleweight": "bold", "axes.grid": True,
                      "grid.color": GRID, "grid.linewidth": 0.8, "axes.axisbelow": True, "xtick.major.size": 0,
                      "ytick.major.size": 0, "font.family": "DejaVu Sans"})
+COMMA = FuncFormatter(lambda v, _: f"{v:g}".replace(".", ","))
 NAMES = {"B0": "B0 Hybrid A*", "B1": "B1 penghalusan CG", "B2": "B2 APSO", "B3": "B3 PSO standar", "P": "P usulan",
          "RP0": "RP0 ulang penuh, tanpa PSO", "RP1": "RP1 ulang penuh + PSO", "RP2": "RP2 segmen (usulan)"}
 
@@ -57,6 +59,7 @@ def quality(d, f):
         a.set(title=f"{g} (n = {len(M.loc[g])})", yticks=range(4), ylim=(-0.5, 3.7), xlabel="J")
         a.set_yticklabels([NAMES[m] for m in ("P", "B3", "B1", "B0")])
         a.grid(axis="y", visible=False)
+        a.xaxis.set_major_formatter(COMMA)
     fig.suptitle("Nilai objektif J: median dan IQR antar instans (lebih kecil lebih baik)", x=0.01, ha="left", fontsize=11,
                  fontweight="bold")
     fig.tight_layout()
@@ -65,7 +68,7 @@ def quality(d, f):
 
 
 def ecdf(L, t_bud, f):
-    fig, ax = plt.subplots(figsize=(6.4, 3.6))
+    fig, ax = plt.subplots(figsize=(6.4, 3.9))
     L = L[L.group != "L5"]
     for m, c in (("RP0", BLUE), ("RP1", ORANGE), ("RP2", AQUA)):
         t = np.sort(L[L.method == m].t_rep.dropna())
@@ -73,8 +76,28 @@ def ecdf(L, t_bud, f):
     ax.axvline(t_bud, color=INK2, lw=1.5, ls=(0, (6, 4)))
     ax.annotate(f"t_bud = {t_bud:.1f} s".replace(".", ","), (t_bud, 4), (4, 0), textcoords="offset points", color=INK2)
     ax.set(xlabel="t_rep (s)", ylabel="Persen run (%)", ylim=(0, 101), xlim=(0, None))
-    ax.set_title("Sebaran waktu perencanaan ulang, L1–L4", loc="left")
-    ax.legend(frameon=False, loc="upper left")
+    ax.set_title("Sebaran waktu perencanaan ulang, L1–L4", loc="left", pad=26)
+    ax.legend(frameon=False, loc="lower left", bbox_to_anchor=(-0.02, 1.0), ncol=3, fontsize=8, handlelength=1.5, columnspacing=1.2)
+    ax.xaxis.set_major_formatter(COMMA)
+    fig.tight_layout()
+    fig.savefig(f, dpi=200)
+    plt.close(fig)
+
+
+def rejoin(T, f):
+    """Diagnosis set tuning: s_rejoin vs run dengan mundur dan run tanpa HOLD (satuan sama, %)."""
+    q = T[T.config == "evaluasi"]
+    x = q["s_rejoin (m)"].to_numpy()
+    fig, ax = plt.subplots(figsize=(6.4, 3.5))
+    for c, col, lab in (("run dengan mundur (%)", BLUE, "Perbaikan yang memuat mundur"), ("tanpa HOLD (%)", ORANGE, "Selesai tanpa HOLD")):
+        y = q[c].to_numpy()
+        ax.plot(x, y, color=col, lw=2, marker="o", ms=8, mec="white", mew=1.5, label=lab)
+        ax.annotate(f"{y[-1]:.0f}", (x[-1], y[-1]), (0, 8), textcoords="offset points", ha="center", color=INK2)
+    ax.axvline(x[0], color=INK2, lw=1.5, ls=(0, (6, 4)), zorder=0)
+    ax.annotate("naskah: 5,14 m", (x[0], 4), (5, 0), textcoords="offset points", color=INK2)
+    ax.set(xlabel="s_rejoin (m)", ylabel="Run RP2 (%)", ylim=(0, 108), xlim=(4.6, 15.6))
+    ax.set_title("Jarak sambung RP2 dan manuver mundur (set tuning, 36 instans)", loc="left", pad=24)
+    ax.legend(frameon=False, loc="lower left", bbox_to_anchor=(-0.02, 1.0), ncol=2, fontsize=8)
     fig.tight_layout()
     fig.savefig(f, dpi=200)
     plt.close(fig)
@@ -98,6 +121,9 @@ def main():
     pct_bars((q.status_rep == "OK").groupby([q["var"], q.method]).mean().to_dict(), order, ["RP0", "RP1", "RP2"], "RP2",
              "Perencanaan ulang selesai tanpa HOLD", "Run (%)", out / "sr_replan.png")
     ecdf(L, 1.0, out / "t_rep.png")
+    f = root / "tambahan" / "s_rejoin_ringkas.csv"
+    if f.exists():
+        rejoin(pd.read_csv(f), out / "s_rejoin.png")
     print("tersimpan di", out)
 
 
