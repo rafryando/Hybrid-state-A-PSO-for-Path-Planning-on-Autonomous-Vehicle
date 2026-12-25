@@ -1,3 +1,4 @@
+import dataclasses
 import math
 
 import pytest
@@ -55,4 +56,14 @@ def test_config_tuned_hanya_beda_di_baris_tuning(monkeypatch):
     assert (base.search.rs_radius, base.pso.node_spacing_max) == (None, 5.0)
     assert (tuned.search.rs_radius, tuned.pso.node_spacing_max) == (4.0, 3.0)
     assert (tuned.pso.eps_S, tuned.pso.eps_delta) == (0.1987, 0.3771)           # dihitung ulang, rs_radius 4.0
-    assert tuned.env == base.env and tuned.replan == base.replan
+    assert tuned.env == base.env
+    assert dataclasses.replace(tuned.replan, s_rejoin_min=3.0) == base.replan   # beda hanya s_rejoin (user 2026-12-25)
+
+
+def test_s_rejoin_config_aktif_10_m_dan_naskah_tetap():
+    """User 2026-12-25: s_rejoin 10 m di config aktif dan evaluasi ulang; rev14 dan evaluasi pertama tetap 5.14 m."""
+    from hapso.params import load_params, planner_config_path
+    v = {n: load_params(planner_yaml=planner_config_path(n)) for n in ("rev14", "evaluasi", "tuned", "evaluasi_sr10")}
+    assert v["rev14"].s_rejoin == pytest.approx(5.14) and v["evaluasi"].s_rejoin == pytest.approx(5.14)
+    assert v["tuned"].s_rejoin == 10.0 and v["evaluasi_sr10"].s_rejoin == 10.0
+    assert v["evaluasi_sr10"].search == v["evaluasi"].search and v["evaluasi_sr10"].pso == v["evaluasi"].pso

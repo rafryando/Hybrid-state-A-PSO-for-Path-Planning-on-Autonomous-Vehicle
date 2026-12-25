@@ -58,5 +58,5 @@ replan:
   t_bud: 1.0                   # target desain
   t_pso_min: 0.2
   t_pose: 0.05                 # 20 Hz
-  s_rejoin_min: 3.0
+  s_rejoin_min: 10.0           # PERUBAHAN 2026-12-25 (naskah 3.0 -> s_rejoin 5.14 m); lihat docs/ASSUMPTIONS.md
   eps_theta_deg: 2.0           # kesinambungan sambungan; eps_pos = r_m

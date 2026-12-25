@@ -38,6 +38,10 @@ def main():
     ap.add_argument("--jobs", type=int, default=4)
     ap.add_argument("--seeds", type=int, default=30)
     ap.add_argument("--smoke", action="store_true")
+    ap.add_argument("--config", default="evaluasi", help="nama config (configs/planner_<nama>.yaml)")
+    ap.add_argument("--metode", nargs="+", help="batasi metode/strategi")
+    ap.add_argument("--sub", help="nama subfolder keluaran (default: nama fase)")
+    ap.add_argument("--cache", help="folder cache persiapan yang dipakai ulang")
     ap.add_argument("--out", default="hasil_evaluasi")
     a = ap.parse_args()
     out, seeds = Path(a.out), a.seeds
@@ -46,11 +50,11 @@ def main():
         out, seeds, scs = Path("out/smoke"), 3, few(scs, 2)
     log = lambda *m: print(*m, flush=True)
     if a.fase == "global":
-        R.execute([s for s in scs if s["group"][0] == "G"], R.GLOBAL_METHODS, range(seeds), out / "global" / "runs.csv",
-                  jobs=a.jobs, log=log)
+        R.execute([s for s in scs if s["group"][0] == "G"], a.metode or R.GLOBAL_METHODS, range(seeds),
+                  out / (a.sub or "global") / "runs.csv", cfg=a.config, jobs=a.jobs, cache=a.cache, log=log)
     elif a.fase == "replan":
-        R.execute([s for s in scs if s["group"][0] == "L"], R.LOCAL_METHODS, range(seeds), out / "replan" / "runs.csv",
-                  jobs=a.jobs, log=log)
+        R.execute([s for s in scs if s["group"][0] == "L"], a.metode or R.LOCAL_METHODS, range(seeds),
+                  out / (a.sub or "replan") / "runs.csv", cfg=a.config, jobs=a.jobs, cache=a.cache, log=log)
     else:
         P = R.params()
         scs = few([s for s in scs if s["group"][0] == "G"], 4)
