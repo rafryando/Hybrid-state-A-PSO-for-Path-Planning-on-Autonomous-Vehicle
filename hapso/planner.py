@@ -1,6 +1,6 @@
 """Alur perencanaan Hybrid A*-PSO: P0 -> PSO -> pemilihan kandidat akhir (Subbab 3.2.2.4).
 
-Metode: B0 (Hybrid A* tanpa optimasi), B3 (Hybrid A* + PSO standar), P (usulan: SIW + SOBL).
+Metode: B0 (Hybrid A* tanpa optimasi), B1 (penghalusan gradien konjugat), B3 (Hybrid A* + PSO standar), P (usulan: SIW + SOBL).
 plan_iter() adalah generator (untuk antarmuka live); plan() menjalankannya sampai selesai.
 """
 from __future__ import annotations
@@ -42,18 +42,23 @@ def path_J(path, norm, P, gm):
 
 def plan_iter(P, gm, start, goal, method="P", seed=0, weights=None, heuristic=None, deadline=None,
               start_mode="F", start_ikappa=2, max_expansions=None, pso_deadline=None, progress_every=400,
-              validate_p0=True, steer_step_search=None):
+              validate_p0=True, steer_step_search=None, search=None, b1_weights=None):
     """validate_p0=False hanya untuk eksperimen ablasi: P0 menjadi kandidat tanpa diperiksa validator.
-    steer_step_search (rad): batas lompatan sudut roda di pencarian saja (ablasi); None = nilai naskah 9 deg."""
+    steer_step_search (rad): batas lompatan sudut roda di pencarian saja (ablasi); None = nilai naskah 9 deg.
+    search: SearchResult Hybrid A* yang sudah ada (deterministik, dipakai ulang antar seed); waktunya tetap
+    dihitung ke t_total."""
     t0 = time.perf_counter()
-    astar = HybridAStar(P, gm, steer_step_max=steer_step_search)
-    res = None
-    for ev in astar.search_iter(start, goal, start_mode, start_ikappa, heuristic, deadline,
-                                max_expansions, progress_every):
-        if ev["type"] == "done":
-            res = ev["result"]
-        else:
-            yield ev
+    res = search
+    if search is None:
+        astar = HybridAStar(P, gm, steer_step_max=steer_step_search)
+        for ev in astar.search_iter(start, goal, start_mode, start_ikappa, heuristic, deadline,
+                                    max_expansions, progress_every):
+            if ev["type"] == "done":
+                res = ev["result"]
+            else:
+                yield ev
+    else:
+        t0 -= search.time
     out = PlanResult("HOLD", search=res, t_search=res.time)
     if not res.success:
         out.reason = f"hybrid_astar:{res.reason}"
@@ -88,10 +93,21 @@ def plan_iter(P, gm, start, goal, method="P", seed=0, weights=None, heuristic=No
         out.deviation_ps_p0 = opt.deviation_ps_p0()
         if vg.ok:
             cands.append(("G", out.J["G"], g))
+    elif method == "B1":                                    # Hybrid A* + penghalusan gradien konjugat
+        from hapso.baselines.b1_dolgov import smooth
+        tp = time.perf_counter()
+        g = smooth(p0, P, gm, b1_weights)
+        out.t_pso = time.perf_counter() - tp                # waktu pascaproses
+        out.g = g
+        vg = validate(g, P, gm)
+        out.validation["G"] = vg
+        out.J["G"] = path_J(g, norm, P, gm)
+        if vg.ok:
+            cands.append(("G", out.J["G"], g))
     if cands:
         name, J, path = min(cands, key=lambda c: c[1])
         out.status, out.chosen, out.path = "OK", name, path
-        out.failsafe = method in ("P", "B3") and name == "P0" and "G" not in [c[0] for c in cands]
+        out.failsafe = method in ("P", "B3", "B1") and name == "P0" and "G" not in [c[0] for c in cands]
         out.reason = "failsafe_p0" if out.failsafe else "ok"
     else:
         out.reason = "validator_rejected_all"   # tidak mengirim jalur: HOLD
