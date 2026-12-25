@@ -1,5 +1,6 @@
 numpy
 scipy
+pandas
 shapely>=2
 matplotlib
 pyyaml

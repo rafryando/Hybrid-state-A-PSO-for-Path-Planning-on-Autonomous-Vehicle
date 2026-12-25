@@ -1,10 +1,10 @@
 """Evaluasi ulang L dengan s_rejoin 10 m: tabel RP0/RP1/RP2 baru dan RP2 10 m vs RP2 5.14 m (berpasangan).
 
-    python -m scripts.run_experiments --fase replan --config evaluasi_sr10 --metode RP2 RP0 --sub replan_sr10 \\
+    python -m scripts.run_experiments --fase replan --config evaluasi_sr10 --metode RP0 RP1 RP2 --sub replan_sr10 \\
         --cache out/eval_cache/runs --jobs 3
     python -m scripts.banding_s_rejoin
-s_rejoin hanya dipakai RP2, jadi RP1 diambil dari evaluasi pertama. RP0 dijalankan ulang sebagai kontrol waktu mesin.
-Definisi tabel ditulis sebelum data evaluasi ulang ada.
+s_rejoin hanya dipakai RP2. RP0 dijalankan ulang sebagai kontrol waktu mesin; karena rasionya 0,83 (mesin lebih cepat),
+RP1 juga dijalankan ulang. Definisi tabel ditulis sebelum data evaluasi ulang ada.
 """
 import argparse
 from pathlib import Path
@@ -48,7 +48,8 @@ def pair(old, new, out):
     F = fmt_mc(X[X.kelompok == "Semua"])
     F.insert(0, "SR", X[X.kelompok == "Semua"].ukuran)
     return [md(A, "Tabel A. RP2 dengan s_rejoin 5,14 m dan 10 m", "mundur = persen perbaikan terkirim yang memuat ganti arah."),
-            md(fmt(C[C.kelompok == "Semua"]), "Tabel B. Wilcoxon berpasangan RP2 10 m (usulan) vs 5,14 m (lawan), instans tanpa HOLD di keduanya"),
+            md(fmt(C[C.kelompok == "Semua"]), "Tabel B. Wilcoxon berpasangan RP2 10 m (usulan) vs 5,14 m (lawan), instans tanpa HOLD di keduanya",
+               "t_rep tidak sebanding: kedua evaluasi dijalankan pada kecepatan mesin yang berbeda (lihat kontrol RP0)."),
             md(F, "Tabel C. McNemar SR per instans, RP2 10 m vs 5,14 m")]
 
 
@@ -71,7 +72,8 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     fig.mkdir(exist_ok=True)
     old, new = load(root / "replan" / "runs.csv"), load(base / "runs.csv")
-    L = pd.concat([new, old[old.method == "RP1"]], ignore_index=True)
+    assert set(new.method) == {"RP0", "RP1", "RP2"} and len(new) == len(old)
+    L = new
     P = params("evaluasi_sr10")
     d = pd.read_csv(root / "global" / "runs.csv", low_memory=False)
     d["ok"] = d.status == "OK"

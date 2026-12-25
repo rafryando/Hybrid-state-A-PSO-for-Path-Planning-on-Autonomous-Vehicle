@@ -1,0 +1,11 @@
+kelompok,lawan,n,berhasil_usulan,berhasil_lawan,hanya_usulan,hanya_lawan,p,p_holm,ukuran
+L1,"RP2 5,14 m",63,42,41,1,0,1.0,1.0,tanpa HOLD
+L2,"RP2 5,14 m",21,21,21,0,0,1.0,1.0,tanpa HOLD
+L3,"RP2 5,14 m",21,18,18,3,3,1.0,1.0,tanpa HOLD
+L4,"RP2 5,14 m",21,0,0,0,0,1.0,1.0,tanpa HOLD
+Semua,"RP2 5,14 m",126,81,80,4,3,1.0,1.0,tanpa HOLD
+L1,"RP2 5,14 m",63,63,63,0,0,1.0,1.0,akhir
+L2,"RP2 5,14 m",21,21,21,0,0,1.0,1.0,akhir
+L3,"RP2 5,14 m",21,21,21,0,0,1.0,1.0,akhir
+L4,"RP2 5,14 m",21,6,6,0,0,1.0,1.0,akhir
+Semua,"RP2 5,14 m",126,111,111,0,0,1.0,1.0,akhir

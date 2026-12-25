@@ -1,5 +1,8 @@
 # Evaluasi lengkap Subbab 3.3: 470 skenario, 25.711 eksekusi
 
+> Bagian "Kriteria" sampai "Temuan" memakai s_rejoin naskah (5,14 m). Hasil L1–L5 dengan s_rejoin 10 m ada di bagian
+> **Evaluasi ulang L** di bawah dan di [`replan_sr10/tabel/tabel.md`](replan_sr10/tabel/tabel.md).
+
 Dijalankan 2026-12-25 di container cloud (4 core, Xeon 2,3 GHz, Python murni). Semua tabel: [`tabel/tabel.md`](tabel/tabel.md).
 
 | Tahap | Isi | Eksekusi |
@@ -48,6 +51,36 @@ pembimbing**. Selisih W1–W3 praktis nol (κ maks 0,3311–0,3321).
 9. **B2 (APSO) SR 11%.** Model geraknya menganggap robot bisa berputar di tempat; kandidatnya melanggar κ_max (71%) dan clearance (63%).
    Implementasi ini belum dicocokkan dengan teks lengkap Huang dkk. 2023.
 
+## Evaluasi ulang L dengan s_rejoin 10 m
+
+Keputusan user 2026-12-25. RP0, RP1, dan RP2 dijalankan ulang pada 147 instans yang sama (8.967 eksekusi,
+`configs/planner_evaluasi_sr10.yaml`). Nilai 10 m dipilih dari set tuning, tetapi pemicunya temuan di set evaluasi, jadi evaluasi ulang ini tidak
+sepenuhnya buta. Belum disetujui pembimbing.
+
+| Ukuran (L1–L4) | RP2 5,14 m | RP2 10 m | RP0 | RP1 |
+|---|---|---|---|---|
+| Instans tanpa HOLD (dari 126) | 80 | 81 | 84 | 84 |
+| Perbaikan yang memuat mundur | 100% | 55% | 10% | 9% |
+| Tambahan panjang median (m) | 3,44 | 1,77 | 0,73 | 0,51 |
+| t_rep median, instans tanpa HOLD (s) | 0,785* | 0,772 | 0,087 | 0,963 |
+
+RP0 dan RP1 diambil dari evaluasi ulang; median panjang dan t_rep dihitung pada instans berpasangan (n = 81). *Evaluasi pertama berjalan pada mesin
+yang lebih lambat: RP0 yang sama kini 17% lebih cepat (rasio 0,83). Waktu antar evaluasi tidak boleh dibandingkan langsung.
+
+- **Membaik:** run dengan mundur 100% → 55%, tambahan panjang turun 48%, tanda henti 3 → 2 (berpasangan n = 78, p < 0,001).
+- **Tidak berubah:** jumlah instans tanpa HOLD (81 vs 80, McNemar p = 1,0). Terhadap RP0 dan RP1 (84) juga tidak berbeda signifikan (p = 0,5).
+- **Kriteria 4:** p95 t_rep 0,937 s; tanpa HOLD instan 0,956 s; L3 0,979 s. Terpenuhi di container, tetapi perbaikan ini tidak bisa
+  dikaitkan dengan s_rejoin karena mesinnya juga lebih cepat.
+- **Koridor L2 tetap 100% mundur.** Rintangannya menutup 8,6–12,2 m jalur, jadi 10 m habis sebelum kendaraan melewatinya. Yang menentukan adalah
+  sisa jarak setelah ruas tertutup (`tambahan/ruas_tertutup_ringkas.csv`, eksploratif, L1 dan L2):
+
+| Sisa jarak setelah ruas tertutup | ≤ 2 m | 2–4 m | 4–5 m | 5–6 m |
+|---|---|---|---|---|
+| Instans | 21 | 9 | 21 | 12 |
+| Run dengan mundur | 100% | 56% | 33% | 17% |
+
+Usulan perbaikan rumus: hitung s_rejoin dari sampel tabrakan **terakhir**, bukan pertama, dengan nilai minimal sekitar 6 m. Belum diuji.
+
 ## Batasan
 
 - Waktu diukur dengan 3–4 proses paralel, sekitar 20% lebih lambat daripada satu proses (`tuning/kontensi.csv`). Kriteria 4 wajib diukur ulang di laptop
@@ -66,4 +99,7 @@ python -m scripts.run_experiments --fase global --jobs 4
 python -m scripts.run_experiments --fase replan --jobs 3
 python -m scripts.run_experiments --fase sensitivitas --jobs 4
 python -m scripts.analisis_evaluasi && python -m scripts.grafik_evaluasi
+# evaluasi ulang L, s_rejoin 10 m
+python -m scripts.run_experiments --fase replan --config evaluasi_sr10 --sub replan_sr10 --jobs 3
+python -m scripts.banding_s_rejoin
 ```

@@ -1,0 +1,6 @@
+Kriteria,Hasil,Status
+1. Nol pelanggaran kinematika,0 pelanggaran pada 16846 run yang mengirim jalur,terpenuhi
+"2. d_min ≥ 0,3 m pada semua jalur terkirim","minimum 0,3000 m; audit terpisah semua sampel (965 jalur) minimum 0,3034 m",terpenuhi
+"3. Median J P < B0 dan B1, p < 0,05 (Holm)","0,225 vs B0 0,631 (p < 0,001); 0,225 vs B1 0,615 (p < 0,001)",terpenuhi
+"4. p95 t_rep ≤ 1,0 s (RP2)","p95 0,937 s, maks 1,241 s di container (semua run). Tanpa HOLD instan (L1 10/15 m, L2, L3): p95 0,956 s; L3 saja: 0,979 s. Belum diukur di laptop pengendali",terpenuhi
+5. Tidak mengirim jalur yang belum lolos validator,0 dari 6864 run; L5: 0 jalur dikirim,terpenuhi
