@@ -68,6 +68,10 @@ di peta sempit (fail-safe 46 → 11 dari 81, `docs/tuning.md` bagian 5).
 ## 4. Catatan
 
 - `ui/`: diambil di Linux; beberapa simbol (κ, →) hilang. Untuk slide, ambil ulang di laptop.
+- Waktu global diukur dengan 3 proses paralel di 4 core (lama dan baru diselang-seling), jadi hanya perbandingan relatifnya yang
+  dipakai. Uji replan dijalankan sendirian.
+- Perbaikan replan kampus terhadap `hasil_sempro/` (14/15, p95 1,69 s) bukan karena konfigurasi baru: konfigurasi lama di
+  container ini juga 15/15 dengan p95 0,82 s.
 - Konfigurasi lama di container vs laptop: J_G beda paling besar 0,0044; ekspansi berbeda di rute 29-31, 1-16, 31-0.
 
 ## 5. Mengulang
