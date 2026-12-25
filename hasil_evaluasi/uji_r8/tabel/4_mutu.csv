@@ -1,0 +1,13 @@
+Skenario,Instans,R8,n,J,Panjang (m),Clearance rata-rata (m),J_smooth (1/m³),Ganti mode,Tanda henti
+L1,semua yang berhasil,P,21,"0,205","36,5","2,53","0,09","0,0","0,0"
+L1,semua yang berhasil,B5,21,"0,254","36,4","2,73","1,10","0,0","0,0"
+L1,semua yang berhasil,P>B5,21,"0,205","36,5","2,53","0,09","0,0","0,0"
+L1,berhasil di ketiganya,P,21,"0,205","36,5","2,53","0,09","0,0","0,0"
+L1,berhasil di ketiganya,B5,21,"0,254","36,4","2,73","1,10","0,0","0,0"
+L1,berhasil di ketiganya,P>B5,21,"0,205","36,5","2,53","0,09","0,0","0,0"
+L4,semua yang berhasil,P,9,"0,632","110,2","1,35","43,62","3,0","5,0"
+L4,semua yang berhasil,B5,40,"0,286","127,2","1,31","4,86","6,0","6,0"
+L4,semua yang berhasil,P>B5,40,"0,286","127,2","1,31","4,86","6,0","6,0"
+L4,berhasil di ketiganya,P,9,"0,632","110,2","1,35","43,62","3,0","5,0"
+L4,berhasil di ketiganya,B5,9,"0,286","131,5","1,34","4,90","6,0","6,0"
+L4,berhasil di ketiganya,P>B5,9,"0,286","131,5","1,34","4,90","6,0","6,0"

@@ -1,0 +1,4 @@
+varian,jalur terkirim,pelanggaran,tidak valid,d_min,d_min audit,terkirim di L5,gagal padahal P berhasil,lolos
+P,900,0,0,0.38456,0.38456,0,0,True
+B5,101,0,0,0.32639,0.32639,0,0,True
+P>B5,101,0,0,0.35903,0.35903,0,0,True

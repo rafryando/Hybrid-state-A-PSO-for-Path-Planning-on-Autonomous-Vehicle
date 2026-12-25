@@ -2,7 +2,7 @@
 
 > Bagian "Kriteria" sampai "Temuan" memakai s_rejoin naskah (5,14 m). Hasil L1–L5 dengan s_rejoin 10 m ada di bagian
 > **Evaluasi ulang L** di bawah dan di [`replan_sr10/tabel/tabel.md`](replan_sr10/tabel/tabel.md). Hasil terkuat untuk RP2 ada di bagian
-> **Uji konfirmasi pada 126 instans L baru**. Perbandingan dengan A*-PSO dasar dan Field D* + DWA ada di bagian **Pembanding tambahan**.
+> **Uji konfirmasi pada 126 instans L baru**. Perbandingan dengan A*-PSO dasar dan Field D* + DWA ada di bagian **Pembanding tambahan**, dan uji pemulihan R8 di bagian **Uji R8 dengan Field D* + DWA**.
 
 Dijalankan 2026-12-25 di container cloud (4 core, Xeon 2,3 GHz, Python murni). Semua tabel: [`tabel/tabel.md`](tabel/tabel.md).
 
@@ -179,6 +179,35 @@ t_rep maksimum RP3 1,43 s, melewati target 1,0 s; tanpa simulasi DWA penuh, Fiel
 ![SR global](pembanding/grafik/1_sr_global.png)
 ![Contoh jalur](pembanding/grafik/4_contoh_jalur.png)
 
+## Uji R8 dengan Field D* + DWA pada 82 instans baru
+
+R8 adalah pemulihan setelah kendaraan berhenti. Rancangan, batas ekspansi, dan aturan keputusan dikunci di
+[`docs/rencana_uji_r8.md`](../docs/rencana_uji_r8.md) (commit `8c6848a`) sebelum instans dibuat. Semua varian mulai dari keadaan henti RP2 yang sama.
+Tabel lengkap: [`uji_r8/tabel/tabel.md`](uji_r8/tabel/tabel.md).
+
+| R8 | SR L4 (n = 40) | t_r8 L4 median / maks (s) | SR L1 5 m (n = 21) | J L1 5 m | t_r8 L1 5 m median (s) |
+|---|---|---|---|---|---|
+| P: Hybrid A*-PSO, 200.000 ekspansi (naskah, bawaan) | 22% (9/40) | 37,13 / 50,19 | 100% | 0,205 | 2,25 |
+| B5: Field D* + DWA saja | 100% (40/40) | 2,28 / 2,74 | 100% | 0,254 | 0,70 |
+| **P>B5: Hybrid A*-PSO ≤ 10.000 ekspansi, lalu Field D* + DWA** | **100% (40/40)** | **4,40 / 5,11** | 100% | **0,205** | 2,28 |
+
+**Keputusan menurut aturan terkunci: P>B5.** Keempat uji utama mendukung (p Holm < 0,001) dan semua syarat keamanan terpenuhi: nol pelanggaran, d_min audit
+0,359 m, tidak ada jalur terkirim di L5, tidak ada instans yang berhasil dengan P tetapi gagal dengan P>B5.
+
+1. **Rantai menggabungkan dua kelebihan.** Di L1 5 m semua rute berasal dari Hybrid A* (≤ 1.440 ekspansi), jadi mutunya sama dengan P. Di L4 semua rute
+   berasal dari Field D* + DWA.
+2. **Batas ekspansi menghilangkan rute Hybrid A* di L4.** Sembilan keberhasilan P di L4 butuh 125.600–193.250 ekspansi (24–50 s). Rute B5 pada
+   sembilan instans itu lebih panjang 19–22 m dan ganti mode 6 kali, bukan 3. Median J-nya lebih kecil (0,286 vs 0,632), tetapi J P lebih kecil
+   di 4 dari 9 instans.
+3. **Dari keadaan henti RP2-B hasilnya sama:** 40 dari 40 di L4 (sekunder).
+
+Batas: semua instans L4 memakai satu topologi (jalan melingkar tertutup di satu sisi), jadi SR 100% [selang 95%: 91–100%] berlaku untuk topologi
+itu. Tidak ada instans yang menguji keadaan saat kedua metode gagal padahal rute ada. Waktu diukur di container cloud, belum di laptop pengendali.
+R8 naskah memakai Hybrid A*-PSO, jadi P>B5 mengubah naskah dan **belum diaktifkan**. Cara mengaktifkan: `replan: r8: "P>B5"` dan `r8_n_max: 10000`.
+
+![Waktu R8 di L4](uji_r8/grafik/1_waktu_l4.png)
+![Contoh rute L4](uji_r8/grafik/2_contoh_l4.png)
+
 ## Batasan
 
 - Waktu diukur dengan 3–4 proses paralel, sekitar 20% lebih lambat daripada satu proses (`tuning/kontensi.csv`). Kriteria 4 wajib diukur ulang di laptop
@@ -206,4 +235,6 @@ python -m scripts.uji_baru --jalan --jobs 3 && python -m scripts.uji_baru
 python -m scripts.setel_pembanding --jobs 4
 for f in inflasi global replan waktu heading; do python -m scripts.eval_pembanding --fase $f; done
 python -m scripts.analisis_pembanding && python -m scripts.grafik_pembanding
+# uji R8 pada instans baru
+python -m scripts.uji_r8 --fase jalan --jobs 4 && python -m scripts.uji_r8 --fase analisis && python -m scripts.grafik_uji_r8
 ```
