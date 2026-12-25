@@ -1,7 +1,8 @@
-"""Grafik dan tabel hasil awal (sempro) dari CSV di hasil_sempro/.
+"""Grafik dan tabel hasil awal (sempro) dari CSV di hasil_sempro/ (atau --root folder lain).
 
-    python -m scripts.sempro_figures
+    python -m scripts.sempro_figures [--root hasil_sempro_rs4]
 """
+import argparse
 import glob
 from pathlib import Path
 
@@ -129,7 +130,7 @@ def fig_replan(df, order):
     ax.set_xlim(-0.5, len(order) - 0.1)
     ax.set_ylabel("t_rep (s), R1–R6")
     ax.set_title("Waktu perencanaan ulang lokal per instans", fontsize=12, color=TXT, loc="left")
-    ax.legend(frameon=False, loc="upper left")
+    ax.legend(frameon=False, ncol=2, loc="upper center", bbox_to_anchor=(0.5, -0.1))
     ax.grid(axis="x", visible=False)
     fig.savefig(FIG / "replan_t_rep.png", dpi=200, bbox_inches="tight")
     plt.close(fig)
@@ -143,6 +144,11 @@ def md_table(tab):
 
 
 def main():
+    global ROOT, FIG
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--root", default="hasil_sempro")
+    ROOT = Path(ap.parse_args().root)
+    FIG = ROOT / "grafik"
     FIG.mkdir(parents=True, exist_ok=True)
     df, per, pairs, tg, red = global_tables()
     fig_global(per, pairs, red)

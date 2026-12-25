@@ -4,10 +4,12 @@
 2. Bandingkan set bobot W1-W3 (metode P) dengan metrik mentah: panjang, clearance, kehalusan, kemudi.
 
     python -m scripts.tune_objective --search '{"h_weight": 2.0}' --seeds 0 1
+    python -m scripts.tune_objective --search '{...}' --pso '{"node_spacing_max": 3.0}' --jobs 4
 """
 import argparse
 import csv
 import json
+import multiprocessing as mp
 import pickle
 from pathlib import Path
 
@@ -29,15 +31,29 @@ def raw_metrics(path, P, gm):
             "J_smooth": float(c.smooth), "J_steer": float(c.steer), "kappa_max": float(np.abs(path.kappa).max())}
 
 
+def _weight_run(a):
+    """Satu run metode P untuk satu set bobot, instans, dan seed."""
+    P, wname, (name, gm, s, g, hh), seed = a
+    r = plan(P, gm, s, g, method="P", seed=seed, weights=weight_set(wname), heuristic=hh)
+    if r.status != "OK":
+        return {"weights": wname, "inst": name, "seed": seed, "ok": False}
+    m, m0 = raw_metrics(r.path, P, gm), raw_metrics(r.p0, P, gm)
+    return {"weights": wname, "inst": name, "seed": seed, "ok": True, "chosen": r.chosen,
+            "t_pso": round(r.t_pso, 2), **{k: round(v, 5) for k, v in m.items()},
+            **{f"{k}_P0": round(v, 5) for k, v in m0.items()}}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--search", default="{}", help="override search (JSON), sama dengan config tuning terpilih")
+    ap.add_argument("--pso", default="{}", help="override pso (JSON), mis. node_spacing_max")
+    ap.add_argument("--jobs", type=int, default=1, help="proses paralel; > 1 membuat t_pso tidak sebanding")
     ap.add_argument("--seeds", type=int, nargs="+", default=[0, 1])
     ap.add_argument("--timeout", type=float, default=30.0)
     ap.add_argument("--out", default="out/tuning")
     a = ap.parse_args()
-    search = json.loads(a.search)
-    P = load_params(planner_yaml=REV14, search=search)
+    search, pso_over = json.loads(a.search), json.loads(a.pso)
+    P = load_params(planner_yaml=REV14, search=search, pso=pso_over)
     inst = pickle.loads(CACHE.read_bytes()) if CACHE.exists() else build_instances()
     inst = [i for i in inst if i[0].startswith("G5")]
 
@@ -61,22 +77,14 @@ def main():
     print(f"eps_S = {eps_S:.4g} m^-3, eps_delta = {eps_d:.4g} rad^2/m")
 
     # 2. set bobot
-    pso = {"eps_S": eps_S, "eps_delta": eps_d}
+    pso = {**pso_over, "eps_S": eps_S, "eps_delta": eps_d}
     P = load_params(planner_yaml=REV14, search=search, pso=pso)
+    tasks = [(P, wname, p, seed) for wname in ("W1", "W2", "W3") for p in p0s for seed in a.seeds]
     rows = []
-    for wname in ("W1", "W2", "W3"):
-        for name, gm, s, g, hh in p0s:
-            for seed in a.seeds:
-                r = plan(P, gm, s, g, method="P", seed=seed, weights=weight_set(wname), heuristic=hh)
-                if r.status != "OK":
-                    rows.append({"weights": wname, "inst": name, "seed": seed, "ok": False})
-                    continue
-                m = raw_metrics(r.path, P, gm)
-                m0 = raw_metrics(r.p0, P, gm)
-                rows.append({"weights": wname, "inst": name, "seed": seed, "ok": True, "chosen": r.chosen,
-                             "t_pso": round(r.t_pso, 2), **{k: round(v, 5) for k, v in m.items()},
-                             **{f"{k}_P0": round(v, 5) for k, v in m0.items()}})
-                print(rows[-1], flush=True)
+    with mp.Pool(a.jobs) as pool:
+        for row in pool.imap(_weight_run, tasks, chunksize=1):
+            rows.append(row)
+            print(row, flush=True)
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     keys = sorted({k for r in rows for k in r}, key=lambda k: list(rows[-1]).index(k) if k in rows[-1] else 99)
@@ -95,7 +103,7 @@ def main():
               f"J_smooth {rat('J_smooth'):.3f}, J_steer {rat('J_steer'):.3f}, kappa_max "
               f"{np.median([r['kappa_max'] for r in rs]):.3f}")
     Path(out / "epsilon.json").write_text(json.dumps({"eps_S": eps_S, "eps_delta": eps_d, "n_p0": len(p0s),
-                                                      "search": search}, indent=2))
+                                                      "search": search, "pso": pso_over}, indent=2))
 
 
 if __name__ == "__main__":
