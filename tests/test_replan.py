@@ -153,3 +153,35 @@ def test_sambung_ke_tujuan_bila_melewati_ujung(P, road):
             assert out.status == OK and out.k["k_b"] == len(p) - 1 and validate(out.path, P, lr.gm).ok
         else:
             assert out.status == HOLD and out.action == "hold_r7_sampai_tujuan" and out.path is None
+
+
+# ------------------------------------------------------------------ RP3: Field D* inkremental + DWA
+def test_rp3_memakai_ulang_pohon_field_dstar_dan_menyambung_mulus():
+    from hapso.experiments import runner as R
+    from hapso.experiments import scenarios as S
+    P = R.params("tuned")
+    sc = next(s for s in S.load(groups=["L1"], split="tuning") if s["variation"] == "15 m")
+    prep = R.prepare_local(sc, P)
+    gm = S.instance(sc, P)[0].copy()
+    gm.edt()
+    lr = LocalReplanner(P, gm, prep["path"], prep["goal"], "RP3")
+    old, fd = lr.path, lr.fd
+    assert fd is not None and fd.last is not None                             # pohon sudah dibangun sebelum kejadian
+    s_c = prep["hit"][0]
+    k = int(np.searchsorted(old.s, s_c))
+    out = lr.on_obstacles([S.to_obstacle(prep["shapes"][0])], lambda: (float(old.x[k]), float(old.y[k]), float(old.theta[k])))
+    assert out.status == "OK" and lr.fd is fd and out.t_fd < out.t_rep
+    assert validate(out.path, P, gm).ok and out.path.map_version == gm.version
+    ka = out.k["k_a"]
+    assert (out.segment.x[0], out.segment.y[0]) == pytest.approx((float(old.x[ka]), float(old.y[ka])), abs=1e-6)
+    assert math.hypot(out.path.x[-1] - prep["goal"][0], out.path.y[-1] - prep["goal"][1]) <= P.env.r_m + 1e-6
+
+
+def test_rp3_semua_rute_tertutup_hold():
+    from hapso.experiments import runner as R
+    from hapso.experiments import scenarios as S
+    P = R.params("tuned")
+    sc = S.load(groups=["L5"], split="tuning")[0]
+    r = R.run_local(sc, R.prepare_local(sc, P), "RP3", 0, P)
+    assert r["status_akhir"] == "HOLD" and r["aman_berhenti"] and "d_min_poly" not in r
+    assert "RP3" in R.LOCAL_METHODS and "RP3" in R.DETERMINISTIC

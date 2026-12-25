@@ -32,8 +32,8 @@ from hapso.replan.sim import VehicleSim, place_for_dhit
 from hapso.search.hybrid_astar import HybridAStar, clearance
 
 GLOBAL_METHODS = ("B0", "B1", "B2", "B3", "B4", "B5", "P")
-LOCAL_METHODS = ("RP0", "RP1", "RP2")
-DETERMINISTIC = ("B0", "B1", "B5", "RP0")
+LOCAL_METHODS = ("RP0", "RP1", "RP2", "RP3")
+DETERMINISTIC = ("B0", "B1", "B5", "RP0", "RP3")
 G_COLS = ["id", "group", "variation", "split", "method", "seed", "status", "chosen", "failsafe", "reason", "search_ok",
           "search_reason", "expansions", "t_search", "t_post", "t_global", "J", "J_P0", "J_Ps", "J_cand", "panjang",
           "d_min", "d_rata", "J_smooth", "J_steer", "J_clear", "kappa_maks", "ganti_mode", "henti", "n_viol_kin",
@@ -41,7 +41,7 @@ G_COLS = ["id", "group", "variation", "split", "method", "seed", "status", "chos
 L_COLS = ["id", "group", "variation", "split", "method", "seed", "status_rep", "status_akhir", "action", "t_rep", "t_rep_2",
           "used_pso", "attempts", "valid", "n_viol_kin", "d_min_poly", "dev_lateral", "pct_ganti", "galat_pos",
           "galat_heading_deg", "tambah_panjang", "ganti_mode", "henti", "J_smooth", "hold", "aman_berhenti", "r8_action",
-          "t_r8", "t_pulih", "audit_d_min"]
+          "t_r8", "t_pulih", "audit_d_min", "t_fd"]
 
 
 def params(cfg="evaluasi", over=None):
@@ -157,14 +157,14 @@ def _r8_cache(folder, key):
     return get, info
 
 
-def run_local(sc, prep, method, seed, P, audit=False, inst=None, cache=None):
+def run_local(sc, prep, method, seed, P, audit=False, inst=None, cache=None, b5=None):
     row = {**{k: sc[k] for k in ("id", "group", "variation", "split")}, "method": method, "seed": seed}
     path0 = prep["path"]
     if path0 is None or prep["hit"][1] is None:
         return {**row, "status_rep": "TANPA_JALUR_AWAL" if path0 is None else "TIDAK_TERPOTONG"}
     gm = (inst or S.instance(sc, P))[0].copy()
     gm.edt()
-    lr = LocalReplanner(P, gm, path0, prep["goal"], method, seed=seed)
+    lr = LocalReplanner(P, gm, path0, prep["goal"], method, seed=seed, b5=b5)
     outs, t_reps, r8, s_min, safe = [], [], None, 0.0, True
     seg_rows = []
     for sh, e in zip(prep["shapes"], sc["events"]):
@@ -199,7 +199,7 @@ def run_local(sc, prep, method, seed, P, audit=False, inst=None, cache=None):
             sim.s = min(math.ceil(s_stop * 10 - 1e-6) / 10, float(old.s[-1]))     # dibulatkan 0.1 m (cache R8)
             get, info = _r8_cache(cache if old is path0 else None, f"{sc['id']}_{sim.s:.1f}")
             t0 = time.perf_counter()
-            r8 = lr.recover(sim.pose(), method="B0" if method == "RP0" else "P", get_search=get)
+            r8 = lr.recover(sim.pose(), method={"RP0": "B0", "RP3": "B5"}.get(method, "P"), get_search=get)
             t_r8 = time.perf_counter() - t0 + info["cached"]
             row.update(r8_action=r8.action, t_r8=_r(t_r8),
                        t_pulih=_r(P.replan.t_lat + u / P.vehicle.a_dec + t_r8) if r8.status != HOLD else math.nan)
@@ -221,6 +221,7 @@ def run_local(sc, prep, method, seed, P, audit=False, inst=None, cache=None):
     row.update(status_rep=HOLD if any(o.status == HOLD for o in outs) else "OK", status_akhir=lr.status,
                action="|".join(o.action for o in outs), t_rep=_r(max(t_reps)),
                t_rep_2=_r(t_reps[1]) if len(t_reps) > 1 else math.nan, used_pso=any(o.used_pso for o in outs),
+               t_fd=_r(float(np.nanmax([o.t_fd for o in outs]))) if any(o.t_fd == o.t_fd for o in outs) else math.nan,
                attempts=sum(o.attempts for o in outs), hold=any(o.status == HOLD for o in outs), aman_berhenti=bool(safe))
     return row
 
@@ -261,7 +262,7 @@ def _run_task(a):
     for seed in seeds:
         kw = {"audit": seed == audit_seed, "inst": inst}
         rows.append(run_global(sc, prep, method, seed, P, _ctx["base"], **kw) if sc["group"][0] == "G"
-                    else run_local(sc, prep, method, seed, P, cache=_ctx["cache"], **kw))
+                    else run_local(sc, prep, method, seed, P, cache=_ctx["cache"], b5=_ctx["base"]["b5"], **kw))
         rows[-1]["method"] = name
     return rows
 

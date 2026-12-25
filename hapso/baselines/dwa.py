@@ -45,8 +45,9 @@ class DWA:
         self.P, self.gm, self.q = P, gm, q
         self.K = np.linspace(-P.kappa_max, P.kappa_max, 401)
         self.D = steering_from_kappa(self.K, P.vehicle.steer_axes)
-        ds = P.env.r_m / 2
-        self.s = np.arange(1, math.ceil(q.horizon / ds - 1e-9) + 1) * ds
+        # rapat (r_m/16) pada bagian yang ditempuh satu siklus, Delta s pada sisanya
+        fine, near = P.env.r_m / 16, 2 * P.vehicle.u_ref * q.dt
+        self.s = np.r_[np.arange(1, round(near / fine) + 1) * fine, np.arange(near + P.ds, q.horizon + 1e-9, P.ds)]
         self.w = np.linspace(0.0, 1.0, q.n_k)
 
     def window(self, v, kappa):
@@ -70,8 +71,8 @@ class DWA:
         n = np.where(ok.all(axis=-1), len(self.s), np.argmin(ok, axis=-1))
         return np.where(n > 0, self.s[np.maximum(n - 1, 0)], 0.0)
 
-    def heading(self, pose, kappa, s, target, sigma=1):
-        """Suku heading Fox: 1 - |sudut ke titik pandu| / pi pada pose setelah s meter."""
+    def heading(self, pose, kappa, s, target, sigma=1, rear=False):
+        """Suku heading Fox: 1 - |sudut ke titik pandu| / pi pada pose setelah s meter (rear: sudut dari arah belakang kendaraan)."""
         k, s = np.broadcast_arrays(np.asarray(kappa, float), np.asarray(s, float))
         x0, y0, th0 = pose
         d = sigma * s
@@ -80,18 +81,18 @@ class DWA:
         kk = np.where(small, 1.0, k)
         x = x0 + np.where(small, d * math.cos(th0), (np.sin(th0 + a) - math.sin(th0)) / kk)
         y = y0 + np.where(small, d * math.sin(th0), (math.cos(th0) - np.cos(th0 + a)) / kk)
-        e = np.arctan2(target[1] - y, target[0] - x) - (th0 + a)
+        e = np.arctan2(target[1] - y, target[0] - x) - (th0 + a) + (math.pi if rear else 0.0)
         return 1.0 - np.abs((e + math.pi) % (2 * math.pi) - math.pi) / math.pi
 
-    def step(self, pose, v, kappa, target):
-        """(v', kappa') terbaik, atau None bila tidak ada kecepatan maju yang layak."""
+    def step(self, pose, v, kappa, target, sigma=1):
+        """(v', kappa') terbaik searah sigma (v = besar kecepatan), atau None bila tidak ada kecepatan yang layak."""
         q, vp = self.q, self.P.vehicle
         V, K = self.window(v, kappa)
-        free = self.free_length(pose, K)
+        free = self.free_length(pose, K, sigma)
         stop = V * q.dt + V ** 2 / (2 * vp.a_dec)                       # posisi setelah perlambatan maksimum
         ok = (stop <= free + 1e-9) & (V > 1e-6)
         if not ok.any():
             return None
-        score = (q.w_heading * self.heading(pose, K, stop, target) + q.w_dist * free / self.s[-1] + q.w_vel * V / vp.u_ref)
+        score = (q.w_heading * self.heading(pose, K, stop, target, sigma, sigma < 0) + q.w_dist * free / self.s[-1] + q.w_vel * V / vp.u_ref)
         i = int(np.argmax(np.where(ok, score, -np.inf)))
         return float(V.flat[i]), float(K.flat[i])

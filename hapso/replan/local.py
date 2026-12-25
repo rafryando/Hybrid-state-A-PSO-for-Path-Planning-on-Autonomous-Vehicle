@@ -1,7 +1,7 @@
 """Perencanaan ulang lokal R1-R8 (Subbab 3.2.2.6), status OK/HOLD.
 
 Strategi: RP2 perbaikan segmen q_a -> q_b (usulan); RP0 ulang penuh Hybrid A* q_a -> q_g tanpa PSO;
-RP1 ulang penuh q_a -> q_g dengan PSO. t_rep diukur dari kejadian O_new sampai Gamma_baru atau HOLD
+RP1 ulang penuh q_a -> q_g dengan PSO; RP3 (pembanding) Field D* inkremental + DWA q_a -> q_g. t_rep diukur dari kejadian O_new sampai Gamma_baru atau HOLD
 siap (R1-R6). Waktu dibaca lewat clock() (default time.perf_counter) agar bisa diuji.
 """
 from __future__ import annotations
@@ -12,6 +12,7 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
+from hapso.baselines import b5_fd_dwa
 from hapso.env.grid_map import GridMap
 from hapso.optim.objective import normalizer_from_p0, path_components
 from hapso.optim.pso import RoutePSO
@@ -33,6 +34,7 @@ class ReplanOutcome:
     steps: list = field(default_factory=list)
     k: dict = field(default_factory=dict)
     segment: object = None          # segmen perbaikan terpilih (untuk tampilan)
+    t_fd: float = math.nan          # RP3: waktu perbaikan Field D* saja (DWA sudah bisa mulai bergerak setelahnya)
     used_pso: bool = False
     attempts: int = 0
 
@@ -44,7 +46,7 @@ def nearest_index(path, x, y, start=0):
 
 class LocalReplanner:
     def __init__(self, P, gm: GridMap, path, goal, strategy="RP2", seed=0, weights=None, clock=None,
-                 window_margin=8.0, kb_step=2.0, max_restarts=3, budget=None):
+                 window_margin=8.0, kb_step=2.0, max_restarts=3, budget=None, b5=None):
         self.P, self.gm, self.path, self.goal = P, gm, path, goal
         self.strategy, self.seed, self.weights = strategy, seed, weights
         self.clock = clock or time.perf_counter
@@ -52,6 +54,10 @@ class LocalReplanner:
         self.budget = P.replan.t_bud if budget is None else budget   # batas waktu R4/R5 (default t_bud)
         self.status = OK
         self.log = []
+        self.fd, self.b5 = None, b5_fd_dwa.config(b5)
+        if strategy == "RP3":                                        # pohon pencarian sudah ada sejak rute awal diminta
+            start = (float(path.x[0]), float(path.y[0]), float(path.theta[0]))
+            self.fd = b5_fd_dwa.global_layer(P, gm, start, goal, self.b5)[0]
 
     # ------------------------------------------------------------- utilitas
     def _d(self, path, i0=0):
@@ -80,6 +86,8 @@ class LocalReplanner:
         dulu (check), lalu PSO segmen bila sisa waktu > t_PSO,min setelah menyisihkan 2 x waktu
         validasi P0 untuk membentuk dan memvalidasi G. Mengembalikan (terbaik atau None, PSO dipakai, hasil R4)."""
         P = self.P
+        if self.strategy == "RP3":
+            return self._field_dstar_dwa(qa, qb, k_a, deadline, check)
         # ulang penuh (RP0/RP1) mencari di seluruh peta kerja, bukan hanya di sekitar jalur lama
         sub = self.gm if self.strategy in ("RP0", "RP1") else self._crop(pts)
         mode, ik = self._start_state(k_a)
@@ -104,6 +112,17 @@ class LocalReplanner:
             best = check("G", g, float(norm.J(path_components(g, P, sub))), best)
             used = True
         return best, used, res
+
+    def _field_dstar_dwa(self, qa, qb, k_a, deadline, check):
+        """RP3: perbaiki pohon Field D* di sel yang berubah, lalu DWA dari q_a pada u_ref. Validator lewat check seperti strategi lain."""
+        t = self.clock()
+        self.fd.update()
+        moving = self.path.sigma[k_a] > 0
+        res = b5_fd_dwa.run(self.P, self.gm, qa, qb, self.b5, fd=self.fd, v=self.P.vehicle.u_ref if moving else 0.0,
+                            kappa=float(self.path.kappa[k_a]), deadline=time.perf_counter() + max(deadline - self.clock(), 0.0))
+        self._t_fd = self.clock() - t - res.t_pso
+        res.expansions = res.fd["expansions"]
+        return (check("G", res.path, 0.0, None) if res.path is not None else None), False, res
 
     # -------------------------------------------------------------- R1 - R7
     def on_obstacles(self, obstacles, pose_fn, before_send=None):
@@ -152,7 +171,7 @@ class LocalReplanner:
         P, p = self.P, self.path
         deadline = t0 + self.budget
         qa = (float(p.x[k_a]), float(p.y[k_a]), float(p.theta[k_a]))
-        full = self.strategy in ("RP0", "RP1")
+        full = self.strategy in ("RP0", "RP1", "RP3")
         k_ref = self._blocked_end(k_hit) if P.replan.s_rejoin_ref == "akhir" and not full else k_hit
         s_b = p.s[k_ref] + P.s_rejoin
         if P.replan.rejoin_ke_tujuan:
@@ -190,6 +209,7 @@ class LocalReplanner:
             n0 = len(out.steps)
             best, used, res = self._segment(qa, qb, k_a, deadline, pts, check)
             out.used_pso |= used
+            out.t_fd = getattr(self, "_t_fd", math.nan)
             out.steps.insert(n0, ("R4", res.reason, res.expansions))
             if best is not None:
                 if before_send:
@@ -243,6 +263,13 @@ class LocalReplanner:
         get_search(fn): kait cache pencarian deterministik (eksperimen); fn() menjalankan pencarian."""
         from hapso.planner import plan
         P = self.P
+        if method == "B5":
+            res = b5_fd_dwa.run(P, self.gm, stop_pose, self.goal, self.b5)
+            self.status = res.status
+            if res.status == OK:
+                self.path = res.path
+                return self._record(ReplanOutcome(OK, "r8_rute_baru", res.path))
+            return self._record(ReplanOutcome(HOLD, "hold_r8_gagal:" + res.reason))
         hh = HolonomicHeuristic(self.gm, self.goal[:2], P.inflation_radius, P.search.h_factor)
         if not math.isfinite(float(hh([stop_pose[0]], [stop_pose[1]])[0])):
             self.status = HOLD

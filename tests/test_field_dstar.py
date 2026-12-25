@@ -110,3 +110,21 @@ def test_heuristik_konsisten_tidak_mengubah_nilai(deg):
     r, r0 = fd.plan(a), ref.plan(a)
     assert r.value == pytest.approx(r0.value, abs=1e-9) and r.length == pytest.approx(r0.length, abs=1e-6)
     assert r.expansions == sum(v < INF for v in fd.g) < 0.6 * r0.expansions
+
+
+def test_biaya_bertingkat_menjauhi_dinding_dan_tetap_inkremental():
+    """soft = (jangkauan, bobot): sel dekat rintangan lebih mahal. Jalur menengah di celah lebar, nilai inkremental = hitung ulang."""
+    gm = world(120, 200, blocks=[(3, 50, 60, 66), (75, 117, 60, 66)])           # celah 5 m di x = 12.0-13.2
+    a, goal = (4.0, 6.0), (37.0, 6.0)
+    hard, soft = FieldDStar(gm, R, goal).plan(a), FieldDStar(gm, R, goal, soft=(1.0, 3.0))
+    s = soft.plan(a)
+
+    def dmin(p):
+        q = np.vstack([np.linspace(u, v, 20) for u, v in zip(p[:-1], p[1:])])
+        return gm.distance_at(q[:, 0], q[:, 1]).min()
+    assert hard.success and s.success and dmin(s.points) > dmin(hard.points) + 0.3
+    assert hard.length < s.length < 1.1 * hard.length
+    gm.add_obstacles([(22.0, 7.0, 1.0)], margin=2.0)
+    soft.update()
+    i, n = soft.plan((6.0, 7.0)), FieldDStar(gm, R, goal, soft=(1.0, 3.0)).plan((6.0, 7.0))
+    assert i.value == pytest.approx(n.value, abs=1e-9) and i.length == pytest.approx(n.length, abs=1e-6)
