@@ -139,3 +139,17 @@ def test_akhir_ruas_tertutup_digabung_bila_berdekatan(P, road):
         bad = np.flatnonzero(lr._d(path) < P.env.d_margin)
         k = lr._blocked_end(bad[0])
         assert (k == bad[-1]) == gabung and (gabung or path.s[k] < path.s[bad[0]] + 6.0)
+
+
+def test_sambung_ke_tujuan_bila_melewati_ujung(P, road):
+    """Default: k_b melewati ujung jalur -> HOLD (R7 naskah). Opsi rejoin_ke_tujuan: tujuan dicoba sebagai titik sambung."""
+    p = road[1]
+    for opsi in (False, True):
+        Q = with_ref(P, "akhir", 60.0)                          # pasti melewati ujung jalur
+        Q = dataclasses.replace(Q, replan=dataclasses.replace(Q.replan, rejoin_ke_tujuan=opsi))
+        lr, sim, clk, ob = setup(Q, road, lateral=1.5, d_hit=15, budget=1e9)
+        out = lr.on_obstacles([ob], sim.pose_fn(clk, 0.0))
+        if opsi:
+            assert out.status == OK and out.k["k_b"] == len(p) - 1 and validate(out.path, P, lr.gm).ok
+        else:
+            assert out.status == HOLD and out.action == "hold_r7_sampai_tujuan" and out.path is None

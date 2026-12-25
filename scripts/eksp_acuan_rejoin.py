@@ -16,6 +16,9 @@ from hapso.experiments import stats as T
 
 VAR = [("awal", 5.14), ("awal", 10.0), ("akhir", 5.14), ("akhir", 6.0), ("akhir", 7.0), ("akhir", 8.0), ("akhir", 10.0)]
 SEEDS = [0, 1, 2]
+# tambahan, ditulis setelah hasil VAR terlihat: semua HOLD pada "akhir" >= 6 m berasal dari k_b yang melewati ujung jalur.
+# Tidak ikut aturan pemilihan.
+TAMBAHAN = [("akhir", 5.14), ("akhir", 6.0), ("akhir", 8.0)]
 
 
 def ringkas(d, nama):
@@ -44,7 +47,14 @@ def main():
         R.execute(scs, ["RP2"], SEEDS, f, over={"replan": {"s_rejoin_ref": ref, "s_rejoin_min": s}}, **kw)
         D[f"{ref} {s:g} m"] = pd.read_csv(f)
     b = pd.read_csv(out / "pembanding.csv")
+    X = {}
+    for ref, s in TAMBAHAN:
+        f = out / f"{ref}_{s:g}_tujuan.csv"
+        R.execute(scs, ["RP2"], SEEDS, f, over={"replan": {"s_rejoin_ref": ref, "s_rejoin_min": s, "rejoin_ke_tujuan": True}}, **kw)
+        X[f"{ref} {s:g} m + tujuan"] = pd.read_csv(f)
     t = pd.DataFrame([ringkas(d, k) for k, d in D.items()] + [ringkas(b[b.method == m], m) for m in ("RP0", "RP1")])
+    x = pd.DataFrame([ringkas(d, k) for k, d in X.items()])
+    x.round(3).to_csv(out / "ringkas_tambahan.csv", index=False)
     c = t[t.varian.str.startswith("akhir") & (t["instans tanpa HOLD"] >= int(t.loc[t.varian == "awal 10 m", "instans tanpa HOLD"].iloc[0]))]
     pilih = None if c.empty else c[c["mundur (%)"] <= c["mundur (%)"].min() + 5].iloc[0].varian
     t["dipilih"] = t.varian == pilih
@@ -59,7 +69,25 @@ def main():
     u = pd.DataFrame(rows)
     u.loc[u.varian.str.startswith("akhir"), "p_holm"] = T.holm(u[u.varian.str.startswith("akhir")].p)
     u.round(4).to_csv(out / "uji_mundur.csv", index=False)
-    print(t.round(3).T.to_string(), "\n\n", u.round(4).to_string(), "\nterpilih:", pilih)
+    # uji tambahan (eksploratif, setelah hasil terlihat): median seed per instans, instans tanpa HOLD di keduanya
+    def med(d):
+        ok = d[d.status_rep == "OK"].assign(mundur=lambda q: (q.ganti_mode > 0).astype(float))
+        g = ok.groupby("id")
+        return g[["tambah_panjang", "dev_lateral", "pct_ganti", "henti", "J_smooth", "t_rep"]].median().join(g.mundur.mean())
+    U = {"awal 10 m": med(D["awal 10 m"]), "akhir 5.14 m": med(D["akhir 5.14 m"]), "RP0": med(b[b.method == "RP0"]), "RP1": med(b[b.method == "RP1"])}
+    x6, rows = med(X["akhir 6 m + tujuan"]), []
+    for lawan, y in U.items():
+        i = x6.index.intersection(y.index)
+        fam = [{"lawan": lawan, "metrik": m, "n": len(i), "median akhir 6 m + tujuan": x6.loc[i, m].median(), "median lawan": y.loc[i, m].median(),
+                "rerata akhir 6 m + tujuan": x6.loc[i, m].mean(), "rerata lawan": y.loc[i, m].mean(),
+                "p": T.wilcoxon(x6.loc[i, m], y.loc[i, m])} for m in x6.columns]
+        for r, h in zip(fam, T.holm([r["p"] for r in fam])):
+            r["p_holm"] = h
+        rows += fam
+    v = pd.DataFrame(rows)
+    v.round(4).to_csv(out / "uji_tambahan.csv", index=False)
+    print(v.round(4).to_string(), "\n")
+    print(t.round(3).T.to_string(), "\n\n", u.round(4).to_string(), "\nterpilih:", pilih, "\n\ntambahan:\n", x.round(3).T.to_string())
     print(pd.concat([d.assign(v=k) for k, d in D.items()]).query("status_rep == 'HOLD'").groupby(["v", "group", "action"]).size().to_string())
 
 

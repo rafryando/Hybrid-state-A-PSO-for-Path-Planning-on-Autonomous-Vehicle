@@ -79,7 +79,34 @@ yang lebih lambat: RP0 yang sama kini 17% lebih cepat (rasio 0,83). Waktu antar 
 | Instans | 21 | 9 | 21 | 12 |
 | Run dengan mundur | 100% | 56% | 33% | 17% |
 
-Usulan perbaikan rumus: hitung s_rejoin dari sampel tabrakan **terakhir**, bukan pertama, dengan nilai minimal sekitar 6 m. Belum diuji.
+Rumus yang menghitung s_rejoin dari sampel tabrakan **terakhir** diuji di bagian berikut.
+
+## Uji rumus s_rejoin dari akhir ruas tertutup (set tuning)
+
+36 instans tuning (L1 10/15 m, L2, L3) × 3 seed, `python -m scripts.eksp_acuan_rejoin`, data di `tambahan/acuan_rejoin/`. Ruas tabrakan yang jaraknya
+kurang dari s_rejoin digabung. Semua jalur terkirim lolos validator. Belum aktif di config mana pun dan belum disetujui pembimbing.
+
+| Varian | Instans tanpa HOLD | Mundur | Mundur L2 | Tambahan panjang (m) | t_rep p95 (s) |
+|---|---|---|---|---|---|
+| dari awal, 5,14 m (naskah) | 33 | 100% | 100% | 3,04 | 1,009 |
+| dari awal, 10 m (aktif) | 36 | 64% | 100% | 1,64 | 0,901 |
+| **dari akhir, 5,14 m (terpilih menurut aturan)** | 36 | 38% | 56% | 0,96 | 0,954 |
+| dari akhir, 6 m | 34 | 16% | 44% | 0,66 | 0,956 |
+| dari akhir, 8 m | 33 | 15% | 33% | 0,56 | 0,980 |
+| dari akhir, 10 m | 31 | 13% | 44% | 0,52 | 0,995 |
+| *dari akhir, 6 m + sambung ke tujuan (tambahan)* | 36 | 16% | 44% | 0,75 | 0,965 |
+| RP0 ulang penuh | 36 | 3% | 0% | 0,57 | 0,207 |
+| RP1 ulang penuh + PSO | 36 | 3% | 0% | 0,39 | 1,016 |
+
+- **Aturan pemilihan** (ditulis sebelum hasil terlihat: SR tidak turun, lalu mundur tersedikit) memilih **dari akhir, 5,14 m**: 10 instans lebih jarang mundur
+  daripada 10 m dari awal, 0 lebih sering (p Holm = 0,002).
+- **HOLD pada varian ≥ 6 m** seluruhnya di L3 pada rintangan kedua: titik sambung melewati ujung jalur, jadi R7 langsung HOLD walau tujuan masih bisa dicapai.
+- **Varian tambahan** (`rejoin_ke_tujuan`: tujuan dicoba sebagai titik sambung sebelum HOLD) menghilangkan HOLD itu. Varian ini dirancang **setelah** hasil
+  terlihat, jadi eksploratif. Terhadap "dari akhir, 5,14 m": mundur 16% vs 38% (p Holm = 0,028).
+- **Terhadap RP0** (eksploratif, `uji_tambahan.csv`): varian tambahan lebih baik pada tanda henti (1 vs 3), J_smooth, deviasi lateral, dan porsi jalur diganti;
+  lebih lambat (0,829 vs 0,092 s). Tambahan panjang dan laju mundur tidak berbeda signifikan (p Holm 0,74 dan 0,12), tetapi n = 36 tidak cukup untuk
+  menyatakan setara. **Terhadap RP1**: lebih cepat dan mengganti lebih sedikit jalur, tetapi lebih panjang, kurang mulus, dan lebih banyak tanda henti.
+- L4 dan L5 tidak diuji di sini.
 
 ## Batasan
 

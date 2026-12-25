@@ -155,6 +155,8 @@ class LocalReplanner:
         full = self.strategy in ("RP0", "RP1")
         k_ref = self._blocked_end(k_hit) if P.replan.s_rejoin_ref == "akhir" and not full else k_hit
         s_b = p.s[k_ref] + P.s_rejoin
+        if P.replan.rejoin_ke_tujuan:
+            s_b = min(s_b, p.s[-1])
         while True:
             # titik sambung k_b (RP2) atau tujuan (RP0/RP1)
             if full:

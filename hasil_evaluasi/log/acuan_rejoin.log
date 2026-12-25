@@ -1,0 +1,94 @@
+hasil_evaluasi/tambahan/acuan_rejoin/pembanding.csv: 144 baris sudah ada, 0 eksekusi tersisa
+hasil_evaluasi/tambahan/acuan_rejoin/awal_5.14.csv: 108 baris sudah ada, 0 eksekusi tersisa
+hasil_evaluasi/tambahan/acuan_rejoin/awal_10.csv: 108 baris sudah ada, 0 eksekusi tersisa
+hasil_evaluasi/tambahan/acuan_rejoin/akhir_5.14.csv: 108 baris sudah ada, 0 eksekusi tersisa
+hasil_evaluasi/tambahan/acuan_rejoin/akhir_6.csv: 108 baris sudah ada, 0 eksekusi tersisa
+hasil_evaluasi/tambahan/acuan_rejoin/akhir_7.csv: 108 baris sudah ada, 0 eksekusi tersisa
+hasil_evaluasi/tambahan/acuan_rejoin/akhir_8.csv: 108 baris sudah ada, 0 eksekusi tersisa
+hasil_evaluasi/tambahan/acuan_rejoin/akhir_10.csv: 108 baris sudah ada, 0 eksekusi tersisa
+hasil_evaluasi/tambahan/acuan_rejoin/akhir_5.14_tujuan.csv: 108 baris sudah ada, 0 eksekusi tersisa
+hasil_evaluasi/tambahan/acuan_rejoin/akhir_6_tujuan.csv: 108 baris sudah ada, 0 eksekusi tersisa
+hasil_evaluasi/tambahan/acuan_rejoin/akhir_8_tujuan.csv: 108 baris sudah ada, 0 eksekusi tersisa
+           lawan          metrik   n  median akhir 6 m + tujuan  median lawan  rerata akhir 6 m + tujuan  rerata lawan       p  p_holm
+0      awal 10 m  tambah_panjang  36                     0.7490        1.6351                     1.2080        1.6847  0.0000  0.0001
+1      awal 10 m     dev_lateral  36                     2.0383        2.0942                     2.2383        2.2372  0.7474  0.7474
+2      awal 10 m       pct_ganti  36                    49.4564       44.4191                    55.3584       50.5092  0.0000  0.0000
+3      awal 10 m           henti  36                     1.0000        2.0000                     1.0278        2.1944  0.0003  0.0014
+4      awal 10 m        J_smooth  36                     1.4438        2.0773                     2.9670        3.1194  0.0478  0.0956
+5      awal 10 m           t_rep  36                     0.8293        0.7329                     0.7864        0.6540  0.0067  0.0200
+6      awal 10 m          mundur  36                     0.0000        1.0000                     0.1574        0.6389  0.0000  0.0001
+7   akhir 5.14 m  tambah_panjang  36                     0.7490        0.9624                     1.2080        1.3666  0.0536  0.1635
+8   akhir 5.14 m     dev_lateral  36                     2.0383        2.0399                     2.2383        2.2552  0.8013  1.0000
+9   akhir 5.14 m       pct_ganti  36                    49.4564       47.6363                    55.3584       53.2268  0.0000  0.0000
+10  akhir 5.14 m           henti  36                     1.0000        1.0000                     1.0278        1.6389  0.0169  0.0845
+11  akhir 5.14 m        J_smooth  36                     1.4438        1.7014                     2.9670        3.0438  0.0409  0.1635
+12  akhir 5.14 m           t_rep  36                     0.8293        0.7965                     0.7864        0.7411  0.6028  1.0000
+13  akhir 5.14 m          mundur  36                     0.0000        0.0000                     0.1574        0.3796  0.0047  0.0281
+14           RP0  tambah_panjang  36                     0.7490        0.5715                     1.2080        1.0236  0.7386  0.7386
+15           RP0     dev_lateral  36                     2.0383        2.1700                     2.2383        2.4969  0.0002  0.0006
+16           RP0       pct_ganti  36                    49.4564       94.1582                    55.3584       94.0588  0.0000  0.0000
+17           RP0           henti  36                     1.0000        3.0000                     1.0278        3.3611  0.0000  0.0000
+18           RP0        J_smooth  36                     1.4438        9.3151                     2.9670       11.5825  0.0000  0.0000
+19           RP0           t_rep  36                     0.8293        0.0919                     0.7864        0.1021  0.0000  0.0000
+20           RP0          mundur  36                     0.0000        0.0000                     0.1574        0.0278  0.0605  0.1210
+21           RP1  tambah_panjang  36                     0.7490        0.3917                     1.2080        0.6931  0.0000  0.0000
+22           RP1     dev_lateral  36                     2.0383        2.0618                     2.2383        2.3730  0.0012  0.0024
+23           RP1       pct_ganti  36                    49.4564       94.1582                    55.3584       94.0587  0.0000  0.0000
+24           RP1           henti  36                     1.0000        0.0000                     1.0278        0.0556  0.0001  0.0002
+25           RP1        J_smooth  36                     1.4438        0.1190                     2.9670        0.1741  0.0000  0.0000
+26           RP1           t_rep  36                     0.8293        0.9674                     0.7864        0.9493  0.0000  0.0000
+27           RP1          mundur  36                     0.0000        0.0000                     0.1574        0.0278  0.1258  0.1258 
+
+                                0          1             2          3          4          5           6       7       8
+varian                awal 5.14 m  awal 10 m  akhir 5.14 m  akhir 6 m  akhir 7 m  akhir 8 m  akhir 10 m     RP0     RP1
+run                           108        108           108        108        108        108         108      36     108
+instans tanpa HOLD             33         36            36         34         33         33          31      36      36
+run tanpa HOLD (%)         92.593     99.074         100.0     94.444     91.667     91.667      86.111   100.0   100.0
+mundur (%)                  100.0     63.551        37.963     15.686     20.202     15.152      12.903   2.778   2.778
+mundur L1 (%)               100.0       50.0        33.333      5.556      5.556      5.556         0.0     0.0     0.0
+mundur L2 (%)               100.0      100.0        55.556     44.444     55.556     33.333      44.444     0.0     0.0
+mundur L3 (%)               100.0     53.846         29.63      4.762     11.111     16.667         0.0  11.111  11.111
+tambahan panjang (m)         3.04      1.635         0.962      0.659      0.689      0.561       0.521   0.572   0.392
+deviasi lateral (m)         1.985      2.094          2.04        2.0      2.017      1.986       1.995    2.17   2.062
+% jalur diganti            37.339     44.419        47.636     49.083      51.17     53.298      57.553  94.158  94.158
+tanda henti                   3.0        2.0           1.0        1.0        1.0        0.0         0.0     3.0     0.0
+t_rep median (s)            0.707      0.729          0.79      0.794      0.808      0.873       0.943   0.092   0.969
+t_rep p95 (s)               1.009      0.901         0.954      0.956      0.975       0.98       0.995   0.207   1.016
+t_rep maks (s)              1.071      1.029         0.997      0.982       0.99      1.012       1.015    0.32   1.029
+dipilih                     False      False          True      False      False      False       False   False   False 
+
+          varian   n  lebih jarang mundur  lebih sering       p  p_holm
+0   awal 5.14 m  35                    0            13  0.0003     NaN
+1     awal 10 m  36                    0             0     NaN     NaN
+2  akhir 5.14 m  36                   10             0  0.0016  0.0016
+3     akhir 6 m  34                   18             0  0.0000  0.0001
+4     akhir 7 m  33                   17             0  0.0000  0.0001
+5     akhir 8 m  33                   19             0  0.0000  0.0001
+6    akhir 10 m  31                   18             0  0.0000  0.0001 
+terpilih: akhir 5.14 m 
+
+tambahan:
+                                           0                   1                   2
+varian                akhir 5.14 m + tujuan  akhir 6 m + tujuan  akhir 8 m + tujuan
+run                                     108                 108                 108
+instans tanpa HOLD                       36                  36                  36
+run tanpa HOLD (%)                    100.0               100.0               100.0
+mundur (%)                           37.037              15.741              15.741
+mundur L1 (%)                        33.333               5.556               5.556
+mundur L2 (%)                        55.556              44.444              33.333
+mundur L3 (%)                        25.926               7.407              18.519
+tambahan panjang (m)                  0.961               0.749                0.64
+deviasi lateral (m)                   2.038               2.038               1.994
+% jalur diganti                      47.636              49.456              54.063
+tanda henti                             1.0                 1.0                 0.5
+t_rep median (s)                      0.776               0.834               0.901
+t_rep p95 (s)                         0.962               0.965               0.991
+t_rep maks (s)                        1.009               1.006                1.02
+v            group  action                               
+akhir 10 m   L3     kirim_perbaikan|hold_r7_sampai_tujuan    15
+akhir 6 m    L3     kirim_perbaikan|hold_r7_sampai_tujuan     6
+akhir 7 m    L3     kirim_perbaikan|hold_r7_sampai_tujuan     9
+akhir 8 m    L3     kirim_perbaikan|hold_r7_sampai_tujuan     9
+awal 10 m    L3     kirim_perbaikan|hold_perbaikan_gagal      1
+awal 5.14 m  L3     hold_perbaikan_gagal|kirim_perbaikan      3
+                    kirim_perbaikan|hold_perbaikan_gagal      5

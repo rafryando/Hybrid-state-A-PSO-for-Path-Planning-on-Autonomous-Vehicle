@@ -1,0 +1,4 @@
+varian,run,instans tanpa HOLD,run tanpa HOLD (%),mundur (%),mundur L1 (%),mundur L2 (%),mundur L3 (%),tambahan panjang (m),deviasi lateral (m),% jalur diganti,tanda henti,t_rep median (s),t_rep p95 (s),t_rep maks (s)
+akhir 5.14 m + tujuan,108,36,100.0,37.037,33.333,55.556,25.926,0.961,2.038,47.636,1.0,0.776,0.962,1.009
+akhir 6 m + tujuan,108,36,100.0,15.741,5.556,44.444,7.407,0.749,2.038,49.456,1.0,0.834,0.965,1.006
+akhir 8 m + tujuan,108,36,100.0,15.741,5.556,33.333,18.519,0.64,1.994,54.063,0.5,0.901,0.991,1.02
