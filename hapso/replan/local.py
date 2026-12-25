@@ -80,7 +80,8 @@ class LocalReplanner:
         dulu (check), lalu PSO segmen bila sisa waktu > t_PSO,min setelah menyisihkan 2 x waktu
         validasi P0 untuk membentuk dan memvalidasi G. Mengembalikan (terbaik atau None, PSO dipakai, hasil R4)."""
         P = self.P
-        sub = self._crop(pts)
+        # ulang penuh (RP0/RP1) mencari di seluruh peta kerja, bukan hanya di sekitar jalur lama
+        sub = self.gm if self.strategy in ("RP0", "RP1") else self._crop(pts)
         mode, ik = self._start_state(k_a)
         astar = HybridAStar(P, sub)
         hh = HolonomicHeuristic(sub, qb[:2], P.inflation_radius, P.search.h_factor)
@@ -224,8 +225,9 @@ class LocalReplanner:
         return self._pose_fn()
 
     # -------------------------------------------------------------------- R8
-    def recover(self, stop_pose, method="P", max_expansions=None):
-        """R8: setelah berhenti, Hybrid A*-PSO dari pose henti ke tujuan pada peta terbaru."""
+    def recover(self, stop_pose, method="P", max_expansions=None, get_search=None):
+        """R8: setelah berhenti, Hybrid A*-PSO dari pose henti ke tujuan pada peta terbaru.
+        get_search(fn): kait cache pencarian deterministik (eksperimen); fn() menjalankan pencarian."""
         from hapso.planner import plan
         P = self.P
         hh = HolonomicHeuristic(self.gm, self.goal[:2], P.inflation_radius, P.search.h_factor)
@@ -234,8 +236,12 @@ class LocalReplanner:
             return self._record(ReplanOutcome(HOLD, "hold_tujuan_tak_tercapai"))
         k = nearest_index(self.path, stop_pose[0], stop_pose[1])
         mode, ik = self._start_state(k)
+        search = None
+        if get_search is not None:
+            search = get_search(lambda: HybridAStar(P, self.gm).search(
+                stop_pose, self.goal, start_mode=mode, start_ikappa=ik, heuristic=hh, max_expansions=max_expansions))
         res = plan(P, self.gm, stop_pose, self.goal, method=method, seed=self.seed, weights=self.weights,
-                   heuristic=hh, start_mode=mode, start_ikappa=ik, max_expansions=max_expansions)
+                   heuristic=hh, start_mode=mode, start_ikappa=ik, max_expansions=max_expansions, search=search)
         if res.status == OK:
             self.path, self.status = res.path, OK
             return self._record(ReplanOutcome(OK, "r8_rute_baru", res.path))
