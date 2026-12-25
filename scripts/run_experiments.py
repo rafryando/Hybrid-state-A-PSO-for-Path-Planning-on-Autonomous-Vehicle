@@ -46,7 +46,6 @@ def main():
         out, seeds, scs = Path("out/smoke"), 3, few(scs, 2)
     log = lambda *m: print(*m, flush=True)
     if a.fase == "global":
-        # urut metode agar perbandingan lengkap lebih dulu bila proses terhenti
         R.execute([s for s in scs if s["group"][0] == "G"], R.GLOBAL_METHODS, range(seeds), out / "global" / "runs.csv",
                   jobs=a.jobs, log=log)
     elif a.fase == "replan":
