@@ -1,6 +1,8 @@
 """Fase 8: satu instans kecil per jenis, semua metode; hasil bisa dilanjutkan tanpa duplikasi."""
 import csv
 import pickle
+from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -74,3 +76,38 @@ def test_cache_r8_berbatas_terpisah_dari_pencarian_penuh(tmp_path):
     b = R.run_local(sc, prep, "RP2", 1, Q, cache=tmp_path)
     t = pickle.loads(f[0].read_bytes()).time
     assert a["status_akhir"] == b["status_akhir"] == "OK" and min(a["t_r8"], b["t_r8"]) > t > 0
+
+
+def test_cache_r8_dua_proses_menulis_berkas_sama(tmp_path, monkeypatch):
+    """Di Windows rename gagal bila tujuan sudah ada. Proses lain bisa menulis cache yang sama lebih dulu; run tidak boleh berhenti."""
+    asli = Path.rename
+
+    def rename_windows(self, tujuan):
+        if Path(tujuan).exists():
+            raise FileExistsError(17, "Cannot create a file when that file already exists", str(tujuan))
+        return asli(self, tujuan)
+
+    monkeypatch.setattr(Path, "rename", rename_windows)
+    get, _ = R._r8_cache(tmp_path, "L4-x_12.3")
+
+    def cari():
+        lain, _ = R._r8_cache(tmp_path, "L4-x_12.3")
+        lain(lambda: SimpleNamespace(heuristic=1, explored=1, time=0.5, nilai=7))       # proses lain selesai lebih dulu
+        return SimpleNamespace(heuristic=1, explored=1, time=0.5, nilai=7)
+
+    assert get(cari).nilai == 7
+    assert [f.suffix for f in tmp_path.iterdir()] == [".pkl"]                       # tidak ada berkas sementara tertinggal
+
+
+def test_simpan_saat_berkas_sedang_dibaca_proses_lain(tmp_path, monkeypatch):
+    """Windows menolak mengganti berkas yang sedang dibuka: bila cache sudah ada, isinya dipakai; bila belum, galat diteruskan."""
+    def tolak(*_):
+        raise PermissionError(13, "Access is denied")
+
+    monkeypatch.setattr(R.os, "replace", tolak)
+    f = tmp_path / "a.pkl"
+    with pytest.raises(PermissionError):
+        R._simpan(f, 1)
+    f.write_bytes(pickle.dumps(2))
+    R._simpan(f, 2)
+    assert pickle.loads(f.read_bytes()) == 2 and [x.name for x in tmp_path.iterdir()] == ["a.pkl"]

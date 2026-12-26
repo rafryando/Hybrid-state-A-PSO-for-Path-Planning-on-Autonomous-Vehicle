@@ -137,6 +137,18 @@ def prepare_local(sc, P):
             "chosen": r.chosen}
 
 
+def _simpan(f, obj):
+    """Tulis pickle secara atomik. Proses lain boleh menulis isi yang sama lebih dulu (di Windows rename akan gagal)."""
+    tmp = f.with_suffix(f".tmp{os.getpid()}")
+    tmp.write_bytes(pickle.dumps(obj))
+    try:
+        os.replace(tmp, f)
+    except PermissionError:                                 # Windows: berkas tujuan sedang dibaca proses lain
+        if not f.exists():
+            raise
+        tmp.unlink()
+
+
 def _r8_cache(folder, key):
     """Pencarian R8 deterministik untuk pose henti yang sama: simpan di disk, dipakai ulang antar seed/strategi."""
     info = {"cached": 0.0}
@@ -150,9 +162,7 @@ def _r8_cache(folder, key):
         res = fn()
         res.heuristic = res.explored = None
         if f is not None:
-            tmp = f.with_suffix(f".tmp{os.getpid()}")
-            tmp.write_bytes(pickle.dumps(res))
-            tmp.rename(f)
+            _simpan(f, res)
         return res
     return get, info
 
@@ -252,9 +262,7 @@ def _prep_task(sc):
     if not f.exists():
         P = _ctx["P"]
         d = prepare_global(sc, P, _ctx["base"]["b2_spacing"]) if sc["group"][0] == "G" else prepare_local(sc, P)
-        tmp = f.with_suffix(".tmp")
-        tmp.write_bytes(pickle.dumps(d))
-        tmp.rename(f)
+        _simpan(f, d)
     return sc["id"]
 
 
