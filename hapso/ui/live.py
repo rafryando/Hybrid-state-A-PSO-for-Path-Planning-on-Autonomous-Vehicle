@@ -6,6 +6,7 @@ dan mengatur alurnya: rencanakan, putar, rintangan baru (R1-R7), HOLD, lalu rute
 """
 from __future__ import annotations
 
+import csv
 import math
 import time
 import tkinter as tk
@@ -27,6 +28,14 @@ from hapso.ui.panels import (EDGE, GREEN, GREEN_D, GREEN_L, INK_2, MUTED, SOFT, 
 from hapso.ui.planner_process import PlannerProcess
 
 SIDE_W = 430
+CANCEL_AFTER = 1.0                                                   # s; klik ganda pada Rencanakan tidak langsung membatalkan
+PAIRS = Path(__file__).resolve().parents[2] / "configs" / "pasangan_acak.csv"
+
+
+def random_pairs(path=PAIRS):
+    """Pasangan untuk tombol Acak: hanya yang terbukti menghasilkan jalur (scripts/ukur_pasangan_acak.py)."""
+    with open(path, encoding="utf-8", newline="") as f:
+        return [(int(r["awal"]), int(r["tujuan"])) for r in csv.DictReader(f) if r["status"] == "OK"]
 
 
 class LiveApp:
@@ -43,7 +52,7 @@ class LiveApp:
         self._stuck = self._standing = False                         # HOLD tanpa rute baru; replan sebelum berangkat
         self._result = self._check = None
         self.last_t_rep = self.applied_at = self.on_frame = None
-        self.rng = np.random.default_rng(seed)
+        self.rng, self.pairs, self._plan_t0 = np.random.default_rng(seed), random_pairs(), 0.0
         self._message, self._message_until = "", 0.0
         self.is_full = False
         self._build(start, goal, method, seed)
@@ -191,7 +200,8 @@ class LiveApp:
         self._combo(g, self.v_start, self.places, f, "Lokasi kendaraan berangkat.")
         self._label(g, "Tujuan", f)
         self._combo(g, self.v_goal, self.places, f, "Lokasi yang dituju.")
-        self._button(g, "Acak", self.random_pair, "Pilih dua lokasi acak berjarak 20 sampai 80 m, lalu rencanakan.", f, pad=0)
+        self._button(g, "Acak", self.random_pair, f"Pilih satu dari {len(self.pairs)} pasangan lokasi berjarak 20 sampai 80 m yang sudah "
+                     "diuji berhasil, lalu rencanakan.", f, pad=0)
         g = self._group(rows[0], "METODE", f)
         self.method_box = g.master
         self.v_method = tk.StringVar(self.root, T.METHODS[method])
@@ -208,7 +218,7 @@ class LiveApp:
 
         g = self._group(rows[1], "SIMULASI", f)
         self.main_btn = self._button(g, "Rencanakan", self.main_action,
-                                     "Tombol utama: hitung rute, jalankan, atau jeda. Pintasan putar/jeda: Spasi.", f, "Main.TButton", 13)
+                                     "Tombol utama: hitung rute, batalkan perhitungan, jalankan, atau jeda. Pintasan putar/jeda: Spasi.", f, "Main.TButton", 13)
         self._button(g, "Ulangi", self.restart, "Mulai lagi dari lokasi awal dengan rencana pertama. Rintangan baru dihapus. "
                      "Pintasan: R.", f, pad=(0, 14))
         self.v_speed = tk.DoubleVar(self.root, self.prm.u_default)
@@ -397,8 +407,10 @@ class LiveApp:
     def _main_text(self):
         if self.dead:
             return "Berhenti…"
-        if self.planning or not self.proc.ready:
-            return "Menghitung…" if self.planning else "Menyiapkan…"
+        if self.planning:
+            return "Batal" if time.perf_counter() - self._plan_t0 >= CANCEL_AFTER else "Menghitung…"
+        if not self.proc.ready:
+            return "Menyiapkan…"
         if self.playing:
             return "Jeda"
         return "Rencanakan" if self.pb is None or self.inputs() != self.planned else "Putar"
@@ -407,7 +419,8 @@ class LiveApp:
         if time.perf_counter() < self._message_until:
             return self._message
         if self.planning:
-            return "Rute sedang dihitung…"
+            sec = time.perf_counter() - self._plan_t0
+            return "Rute sedang dihitung…" if sec < CANCEL_AFTER else f"Rute sedang dihitung, {int(sec)} s. Tekan Batal untuk menghentikan"
         if self.pb is None or (not self.playing and self.inputs() != self.planned):
             return "Pilih lokasi awal dan tujuan, lalu tekan Rencanakan"
         if self._stuck:
@@ -448,6 +461,8 @@ class LiveApp:
         text = self._main_text()
         if text == "Rencanakan":
             self.plan()
+        elif text == "Batal":
+            self.cancel()
         elif text in ("Putar", "Jeda"):
             self.toggle_play()
 
@@ -479,14 +494,28 @@ class LiveApp:
         self.planned = self.inputs()
         self.pb = self.path0 = None
         self.playing, self.planning, self.failed = False, True, False
-        self._reset_run()
-        self.view.clear()
-        self.chart.clear()
-        self.metrics.clear()
+        self._plan_t0, self._message_until = time.perf_counter(), 0.0           # pesan lama tidak menutupi petunjuk Batal
+        self._clear_run()
         self.set_page("grafik")                                      # layar pendek: lihat PSO bekerja, lalu metriknya
         A, B = self.cps[self.planned["start"]], self.cps[self.planned["goal"]]
         self.sub.config(text=self.f.text(f"Kampus Indralaya • konfigurasi {planner_name()} • {A.name} → {B.name}"))
         self.proc.send("plan", **self.planned)
+
+    def cancel(self):
+        """Batal: hentikan perencanaan awal yang terlalu lama. Perencana siap lagi sekitar satu detik kemudian."""
+        if not self.planning:
+            return
+        self.proc.restart()
+        self.planning = False
+        self._clear_run()
+        self.set_page("metrik")
+        self._say("Perhitungan dibatalkan. Pilih lokasi lain, lalu tekan Rencanakan", 15.0)
+
+    def _clear_run(self):
+        self._reset_run()
+        self.view.clear()
+        self.chart.clear()
+        self.metrics.clear()
 
     def _reset_run(self):
         self.clock.finish()
@@ -519,13 +548,10 @@ class LiveApp:
     def random_pair(self):
         if self.planning:
             return
-        for _ in range(300):
-            a, b = (int(v) for v in self.rng.choice(len(self.cps), 2, replace=False))
-            if 20.0 <= math.hypot(self.cps[a].x - self.cps[b].x, self.cps[a].y - self.cps[b].y) <= 80.0:
-                self.v_start.set(self.places[a])
-                self.v_goal.set(self.places[b])
-                self.plan()
-                return
+        a, b = self.pairs[int(self.rng.integers(len(self.pairs)))]
+        self.v_start.set(self.places[a])
+        self.v_goal.set(self.places[b])
+        self.plan()
 
     def save(self):
         out = Path("out/live")

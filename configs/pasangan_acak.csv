@@ -1,0 +1,69 @@
+awal,tujuan,nama_awal,nama_tujuan,status,waktu_s,p0_lolos
+0,1,Fakultas Teknik,Simpang 3 utara Fakultas Teknik,OK,5.7,ya
+1,0,Simpang 3 utara Fakultas Teknik,Fakultas Teknik,OK,10.0,ya
+2,16,Simpang 4 Fakultas Kedokteran,Fakultas Kedokteran,OK,5.5,ya
+5,27,Simpang barat perpus,Selatan node 5,OK,9.8,ya
+6,7,Simpang 4 FISIP,Selatan simpang 4 FISIP,OK,5.7,ya
+6,8,Simpang 4 FISIP,Simpang 3 FISIP,OK,3.3,ya
+6,19,Simpang 4 FISIP,FISIP,OK,5.1,ya
+7,6,Selatan simpang 4 FISIP,Simpang 4 FISIP,OK,4.9,ya
+7,9,Selatan simpang 4 FISIP,Selatan simpang 3 FISIP,OK,2.5,ya
+7,21,Selatan simpang 4 FISIP,Fakultas Ekonomi,OK,4.9,ya
+8,6,Simpang 3 FISIP,Simpang 4 FISIP,OK,2.4,ya
+8,9,Simpang 3 FISIP,Selatan simpang 3 FISIP,OK,6.9,ya
+8,19,Simpang 3 FISIP,FISIP,OK,1.9,ya
+9,7,Selatan simpang 3 FISIP,Selatan simpang 4 FISIP,OK,0.8,ya
+9,8,Selatan simpang 3 FISIP,Simpang 3 FISIP,OK,11.1,ya
+9,21,Selatan simpang 3 FISIP,Fakultas Ekonomi,OK,7.1,ya
+12,21,Simpang Selatan Fakultas Ekonomi,Fakultas Ekonomi,OK,0.9,ya
+13,25,Simpang Fasilkom,Fasilkom,OK,2.9,ya
+13,33,Simpang Fasilkom,Barat FKIP,OK,1.5,ya
+14,22,Simpang barat Fakultas Pertanian,FKIP,OK,6.8,ya
+14,24,Simpang barat Fakultas Pertanian,Fakultas Pertanian,OK,12.7,ya
+16,2,Fakultas Kedokteran,Simpang 4 Fakultas Kedokteran,OK,3.6,ya
+19,6,FISIP,Simpang 4 FISIP,OK,5.4,ya
+19,8,FISIP,Simpang 3 FISIP,HOLD,0.0,
+20,34,Fakultas Hukum,Utara node 6,LEWAT_WAKTU,30.0,
+21,7,Fakultas Ekonomi,Selatan simpang 4 FISIP,OK,5.1,ya
+21,9,Fakultas Ekonomi,Selatan simpang 3 FISIP,OK,14.4,ya
+21,12,Fakultas Ekonomi,Simpang Selatan Fakultas Ekonomi,OK,0.9,ya
+22,14,FKIP,Simpang barat Fakultas Pertanian,OK,4.8,ya
+23,29,FMIPA,Selatan FMIPA,OK,7.4,ya
+23,31,FMIPA,Selatan simpang kantin,OK,2.2,ya
+23,32,FMIPA,Simpang kantin,OK,14.7,ya
+23,45,FMIPA,Simpang 3 MIPA,OK,1.7,ya
+24,14,Fakultas Pertanian,Simpang barat Fakultas Pertanian,OK,9.7,ya
+25,13,Fasilkom,Simpang Fasilkom,OK,3.5,ya
+27,5,Selatan node 5,Simpang barat perpus,OK,13.2,ya
+27,28,Selatan node 5,Selatan node 27,OK,6.9,ya
+28,27,Selatan node 27,Selatan node 5,HOLD,0.1,
+29,23,Selatan FMIPA,FMIPA,OK,5.6,ya
+29,30,Selatan FMIPA,Selatan node 29,OK,3.0,ya
+29,31,Selatan FMIPA,Selatan simpang kantin,OK,8.6,ya
+30,29,Selatan node 29,Selatan FMIPA,OK,3.0,ya
+31,23,Selatan simpang kantin,FMIPA,OK,5.4,ya
+31,29,Selatan simpang kantin,Selatan FMIPA,OK,12.0,ya
+31,32,Selatan simpang kantin,Simpang kantin,OK,2.5,ya
+31,45,Selatan simpang kantin,Simpang 3 MIPA,OK,14.2,ya
+32,23,Simpang kantin,FMIPA,OK,10.3,ya
+32,31,Simpang kantin,Selatan simpang kantin,OK,3.3,ya
+32,45,Simpang kantin,Simpang 3 MIPA,OK,17.8,ya
+33,13,Barat FKIP,Simpang Fasilkom,OK,1.3,ya
+34,20,Utara node 6,Fakultas Hukum,LEWAT_WAKTU,30.0,
+36,37,Teknik elektro,Simpang timur teknik elektro,OK,7.6,ya
+36,43,Teknik elektro,Belakang teknik elektro,LEWAT_WAKTU,30.0,
+36,44,Teknik elektro,Timur node 45,LEWAT_WAKTU,30.0,
+37,36,Simpang timur teknik elektro,Teknik elektro,OK,9.1,ya
+39,40,Simpang 3 selatan node 38,Barat node 39,OK,2.6,ya
+40,39,Barat node 39,Simpang 3 selatan node 38,OK,3.0,ya
+41,43,Barat node 40,Belakang teknik elektro,OK,8.6,ya
+42,43,Belakang teknik mesin,Belakang teknik elektro,OK,4.6,ya
+43,36,Belakang teknik elektro,Teknik elektro,HOLD,0.8,
+43,41,Belakang teknik elektro,Barat node 40,HOLD,0.0,
+43,42,Belakang teknik elektro,Belakang teknik mesin,HOLD,0.0,
+43,44,Belakang teknik elektro,Timur node 45,OK,3.0,ya
+44,36,Timur node 45,Teknik elektro,LEWAT_WAKTU,30.0,
+44,43,Timur node 45,Belakang teknik elektro,OK,2.8,ya
+45,23,Simpang 3 MIPA,FMIPA,OK,1.5,ya
+45,31,Simpang 3 MIPA,Selatan simpang kantin,OK,7.9,ya
+45,32,Simpang 3 MIPA,Simpang kantin,OK,17.7,ya

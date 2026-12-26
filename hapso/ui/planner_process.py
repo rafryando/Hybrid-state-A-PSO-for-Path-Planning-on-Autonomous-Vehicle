@@ -184,11 +184,21 @@ class PlannerProcess:
     """Sisi antarmuka: kirim perintah, ambil kejadian. Kejadian dari tugas yang sudah digantikan dibuang."""
 
     def __init__(self):
+        self._job = 0
+        self._start()
+
+    def _start(self):
         ctx = mp.get_context("spawn")                                # sama di Windows dan Linux
         self._commands, self._events = ctx.Queue(), ctx.Queue()
         self._proc = ctx.Process(target=_serve, args=(self._commands, self._events), daemon=True)
         self._proc.start()
-        self._job, self.busy, self.ready, self._reported = 0, False, False, False
+        self.busy = self.ready = self._reported = False
+
+    def restart(self):
+        """Batalkan perhitungan yang berjalan, di tahap apa pun, tanpa mengubah kode perencana: proses dihentikan
+        lalu dibuat baru dengan antrean baru. Peta kerja dan rencana terakhir di proses itu hilang."""
+        self._stop()
+        self._start()
 
     @property
     def pid(self):
@@ -228,6 +238,9 @@ class PlannerProcess:
         if self._proc.is_alive():
             self._commands.put(None)
             self._proc.join(0.3)
+        self._stop()
+
+    def _stop(self):
         if self._proc.is_alive():
             self._proc.terminate()
             self._proc.join(2.0)

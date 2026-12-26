@@ -636,6 +636,46 @@ def test_galat_satu_kejadian_tidak_mengunci_tombol(app, monkeypatch):
     wait(app, lambda: app.pb is not None and not app.proc.busy, 60)
 
 
+def test_batal_menghentikan_perhitungan_yang_lama(app):
+    """Rute 34 ke 20 perlu lebih dari 30 s. Klik ganda pada Rencanakan tidak boleh langsung membatalkan."""
+    names = app.v_start.get(), app.v_goal.get()
+    app.playing = False
+    app._say("Pesan lama", 30.0)                                                          # tidak boleh menutupi petunjuk Batal
+    app.v_start.set(app.places[34])
+    app.v_goal.set(app.places[20])
+    try:
+        app.plan()
+        app.main_action()                                                                 # klik kedua yang tidak sengaja
+        app._refresh()
+        assert app.planning and app.main_btn.cget("text") == "Menghitung…" and app.main_btn.instate(["disabled"])
+        wait(app, lambda: app.main_btn.cget("text") == "Batal", 3)
+        assert app.main_btn.instate(["!disabled"]) and "Batal" in app.hint.cget("text")
+        app.main_btn.invoke()
+        assert not app.planning
+        wait(app, lambda: app.main_btn.cget("text") == "Rencanakan", 10)
+        assert app.state() == "Siap" and "dibatalkan" in app.hint.cget("text") and app.main_btn.instate(["!disabled"])
+        assert app.pb is None and app.metrics.values()["panjang"] == "–"
+    finally:
+        app.cancel()
+        app.v_start.set(names[0])
+        app.v_goal.set(names[1])
+    app.plan()
+    wait(app, lambda: app.pb is not None and not app.proc.busy, 60)
+    assert app.metrics.values()["biaya"].startswith("0,7504 → 0,2552")
+
+
+def test_acak_hanya_memilih_pasangan_yang_sudah_terbukti_berhasil(app, monkeypatch):
+    names, got = (app.v_start.get(), app.v_goal.get()), []
+    monkeypatch.setattr(app, "plan", lambda: got.append((app.inputs()["start"], app.inputs()["goal"])))
+    for _ in range(600):
+        app.random_pair()
+    app.v_start.set(names[0])
+    app.v_goal.set(names[1])
+    bad = {(19, 8), (28, 27), (43, 36), (43, 41), (43, 42), (20, 34), (34, 20), (36, 44), (44, 36), (36, 43)}
+    assert len(got) == 600 and not bad & set(got) and len(set(got)) >= 50
+    assert all(20 <= math.hypot(app.cps[a].x - app.cps[b].x, app.cps[a].y - app.cps[b].y) <= 80 for a, b in got)
+
+
 def test_metode_tanpa_pso_menjelaskan_grafik_yang_kosong(app):
     app.v_method.set("Hybrid A* saja (B0)")
     app.plan()

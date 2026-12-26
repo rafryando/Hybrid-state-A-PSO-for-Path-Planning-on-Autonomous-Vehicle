@@ -138,3 +138,25 @@ def test_proses_yang_mati_dilaporkan():
         assert p.poll() == []                                                           # dilaporkan sekali saja
     finally:
         p.close()
+
+
+def test_mulai_ulang_menghentikan_perhitungan_yang_lama():
+    p = PlannerProcess()
+    try:
+        old = p._proc
+        lost = p.send("plan", **{**ROUTE, "start": 34, "goal": 20})                       # perlu lebih dari 30 s
+        time.sleep(1.5)
+        t0 = time.perf_counter()
+        p.restart()
+        assert time.perf_counter() - t0 < 1.0 and not old.is_alive() and p.alive()
+        assert not p.busy and not p.ready
+        events = p.poll()
+        new = p.send("plan", **ROUTE)
+        while p.busy and time.perf_counter() - t0 < 60:
+            events += p.poll()
+            time.sleep(0.01)
+        assert p.ready and new > lost and {e["job"] for e in events} == {new}
+        done = next(e for e in events if e["type"] == "done")
+        assert done["J"]["G"] == pytest.approx(BASE["J_G"], rel=1e-9)                     # hasil tidak terpengaruh pembatalan
+    finally:
+        p.close()
