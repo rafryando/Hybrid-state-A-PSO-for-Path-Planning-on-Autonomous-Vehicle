@@ -1,0 +1,12 @@
+# Pemutaran visual di antarmuka (hapso/sim/playback.py). Hanya untuk animasi: tidak memengaruhi
+# perencana, metrik, maupun format jalur. Batas laju yaw, laju putar roda, dan a_dec tetap dari
+# configs/vehicle_rev14.yaml.
+u_min: 0.2                       # m/s, batas bawah slider kecepatan
+u_default: 1.5                   # m/s, sama dengan u_ref
+a_max: 1.0                       # m/s2, percepatan dan perlambatan maksimum
+factors: [0.25, 0.5, 1, 2, 4]    # faktor putar
+factor_default: 1
+dt_max: 0.25                     # s, interval nyata terpanjang yang diikuti (jendela sempat macet)
+queue_margin: 0.1                # s, cadangan waktu antrean antarproses saat jam simulasi ditahan
+frame_ms: 16                     # ms, target jarak antarframe
+view_follow_m: 26.0              # m, tinggi peta pada mode Ikuti kendaraan
