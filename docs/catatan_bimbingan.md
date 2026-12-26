@@ -79,9 +79,21 @@ Pilihan yang bisa dibahas (belum diterapkan):
 Default aplikasi sekarang `configs/planner_final.yaml` (bobot W2), sama dengan config evaluasi akhir.
 
 - **R3/R7:** s_rejoin 6 m dihitung dari akhir ruas tertutup, bukan max(3 m, 2 × panjang) = 5,14 m dari k_hit. Tujuan dicoba sebagai titik sambung
-  sebelum HOLD. Pada 126 instans baru laju mundur turun 44,7 poin dibanding s_rejoin 10 m (`docs/rencana_uji_baru.md`).
+  sebelum HOLD; ini sudah ada di R7 naskah, jadi bukan perubahan. Pada 126 instans baru laju mundur turun 44,7 poin dibanding s_rejoin 10 m (`docs/rencana_uji_baru.md`).
 - **R8:** Hybrid A*-PSO dibatasi 10.000 ekspansi, lalu Field D* + DWA bila gagal. Pada 40 instans L4 baru rute ditemukan di 40 instans, naskah 9
   (`docs/rencana_uji_r8.md`).
 - Bila disetujui: tulis di Subbab 3.2.2.6 dan Tabel 3.7, tambahkan Field D* dan DWA ke Bab 2. Evaluasi akhir
   L1–L5 sudah dijalankan dengan metode ini (2026-12-26, `hasil_evaluasi/akhir/`) dan harus diulang bila metode diubah.
 - Bila tidak: `--config rev14`, atau buat config baru dengan bagian `replan` naskah lalu ulangi evaluasi. `planner_final.yaml` terkunci, jangan diubah.
+
+## Temuan dari naskah pascasempro (2026-12-26)
+
+Dibaca saat menyusun draf Subbab 3.2.2.6. Drafnya berupa berkas Word dengan perubahan terlacak dan tidak disimpan di repo ini.
+
+- **R7:** kode memajukan k_b 2 m per percobaan, naskah sejauh s_rejoin sampai tujuan. Hasil akhir sama (lihat ASSUMPTIONS); kode belum disamakan.
+- **R8 dan [18]:** Subbab 3.3 menulis DWA tidak dibandingkan karena keluarannya perintah kecepatan. Alasan itu gugur bila Field D* + DWA dipakai sebagai cadangan
+  R8. Di L4 Hybrid A* gagal dalam 10.000 ekspansi pada 21 dari 21 instans, jadi seluruh keberhasilan L4 berasal dari metode [18], bukan dari Hybrid A*-PSO.
+- **R3:** manuver S 1,5 m membutuhkan 4,5 m, bukan 4,0 m, bila laju kemudi 45°/s pada u_ref ikut dihitung.
+- **Tabel 3.7 baris 6** bertentangan dengan teks R6 (HOLD atau ulang dari R2). Kode dan draf mengikuti teks R6, paling banyak tiga kali.
+- **Tabel 3.9:** B4 naskah = Field D* dengan spline, belum diimplementasikan. B4 di kode = A*-PSO dasar.
+- **Subbab 3.3:** "Set evaluasi tidak dipakai untuk menyetel apa pun" tidak lagi benar untuk L; evaluasi L diulang pada 147 instans baru (seed 20261228).
