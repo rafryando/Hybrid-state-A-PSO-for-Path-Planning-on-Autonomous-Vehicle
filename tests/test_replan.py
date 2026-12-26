@@ -175,7 +175,8 @@ def test_rp3_memakai_ulang_pohon_field_dstar_dan_menyambung_mulus():
     prep = R.prepare_local(sc, P)
     gm = S.instance(sc, P)[0].copy()
     gm.edt()
-    lr = LocalReplanner(P, gm, prep["path"], prep["goal"], "RP3")
+    # Yang diuji kebenaran sambungan, bukan kecepatan: pada komputer lambat batas 1 s berakhir HOLD. t_rep dinilai di evaluasi.
+    lr = LocalReplanner(P, gm, prep["path"], prep["goal"], "RP3", budget=30.0)
     old, fd = lr.path, lr.fd
     assert fd is not None and fd.last is not None                             # pohon sudah dibangun sebelum kejadian
     s_c = prep["hit"][0]
