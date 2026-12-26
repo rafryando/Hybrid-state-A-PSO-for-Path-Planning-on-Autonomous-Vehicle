@@ -1,0 +1,12 @@
+{
+  "keterangan": "Metrik antarmuka sebelum perombakan GUI (commit c141080): awal 45, tujuan 23, metode P, bobot W1, seed 1, RP2, tanpa rintangan baru",
+  "J_P0": 0.7503507122629047,
+  "J_Ps": 0.2594799577775812,
+  "J_G": 0.25521837799724145,
+  "panjang": 38.519464071803995,
+  "clearance_lingkaran": 0.8100000619888306,
+  "kappa_maks": 0.30023470216335724,
+  "tanda_henti": 1,
+  "sampel": 772,
+  "deviasi": 0.05228712925650498
+}
