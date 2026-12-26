@@ -656,14 +656,14 @@ class LiveApp:
     def _planned(self, ev):
         J = ev["J"]
         self.metrics.set("t_cari", f"{T.num(ev['t_search'], 3, 's')} ({ev['expansions']} titik)")
-        self.metrics.set("t_opt", T.num(ev["t_pso"], 3, "s"))
+        self.metrics.set("t_opt", T.num(ev["t_pso"], 3, "s") if self.chart.hist else "Tidak dipakai")
         self.metrics.set("t_total", T.num(ev["t_total"], 3, "s"))
         if "G" in J:
             self.metrics.set("biaya", T.cost(J["P0"], J["G"]))
             self.metrics.set("deviasi", T.num(ev["deviation"], 3, "m"))
         elif "P0" in J:
             self.metrics.set("biaya", T.num(J["P0"], 4))
-        self.chart.finish(J.get("P0"), J.get("P_s"))
+        self.chart.finish(J.get("P0"), J.get("P_s"), *(["Metode ini tidak memakai optimasi PSO"] if self.planned["method"] == "B0" else []))
         self.set_page("metrik")
         self.view.set_g([], [])
         self.view.set_nodes([], [])
@@ -781,6 +781,7 @@ def _snapshot(root, app, path, phase=0):
     from PIL import ImageGrab
 
     def grab(name):
+        app._refresh()                                               # status ikut keadaan terakhir
         root.update()
         x, y = root.winfo_rootx(), root.winfo_rooty()
         file = path.replace(".png", f"_{name}.png")

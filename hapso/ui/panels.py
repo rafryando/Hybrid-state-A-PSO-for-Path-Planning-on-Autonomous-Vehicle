@@ -243,6 +243,7 @@ class CostChart:
         self.ax = self.fig.add_axes((l / self.W, b / self.H, (self.W - l - r) / self.W, (self.H - b - t) / self.H))
         self.canvas = FigureCanvasTkAgg(self.fig, self.frame)
         self.canvas.get_tk_widget().pack(fill="x")
+        self.note = self.fig.text(0.5, 0.45, "", ha="center", va="center", fontsize=9, color=MUTED)
         self.clear()
 
     def clear(self):
@@ -258,7 +259,15 @@ class CostChart:
         self.bad, = ax.plot([], [], "x", c="#c0392b", ms=4)
         self.h_ps = ax.axhline(np.nan, c="#f08a24", ls=":", lw=1.4)
         self.hist, self.j0, self.jps = [], None, None
-        self._legend()
+        self._empty("Grafik muncul saat PSO bekerja")
+
+    def _empty(self, why):
+        """Tanpa data PSO, sumbu kosong hanya membingungkan; tulis alasannya."""
+        self.note.set_text(why)
+        self.ax.set_axis_off()
+        for g in list(self.fig.legends):
+            g.remove()
+        self.canvas.draw_idle()
 
     def add(self, J, feasible):
         self.hist.append((len(self.hist) + 1, J, feasible))
@@ -269,13 +278,18 @@ class CostChart:
         self.bad.set_data(h[~good, 0], np.full((~good).sum(), top))
         self._limits()
 
-    def finish(self, j0, jps):
+    def finish(self, j0, jps, why="PSO tidak dijalankan untuk rute ini"):
+        if not self.hist:
+            self._empty(why)
+            return
         self.j0, self.jps = j0, jps
         if jps is not None:
             self.h_ps.set_ydata([jps, jps])
         self._limits()
 
     def _limits(self):
+        self.note.set_text("")
+        self.ax.set_axis_on()
         vals = [j for _, j, ok in self.hist if ok] + ([self.jps] if self.jps is not None else [])
         if vals:
             lo, hi = min(vals), max(vals)

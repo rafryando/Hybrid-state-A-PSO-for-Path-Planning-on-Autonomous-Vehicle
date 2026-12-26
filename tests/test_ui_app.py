@@ -473,6 +473,24 @@ def test_awal_sama_dengan_tujuan_diberi_pesan_lalu_bisa_dilanjutkan(app):
     assert app.state() == "Siap" and app.metrics.values()["panjang"] == "38,52 m"
 
 
+def test_metode_tanpa_pso_menjelaskan_grafik_yang_kosong(app):
+    app.v_method.set("Hybrid A* saja (B0)")
+    app.plan()
+    try:
+        wait(app, lambda: app.pb is not None and not app.proc.busy, 60)
+        spin(app, 0.2)
+        assert "tidak memakai" in app.chart.note.get_text() and not app.chart.ax.axison and not app.chart.fig.legends
+        assert app.metrics.values()["t_opt"] == "Tidak dipakai" and app.metrics.values()["henti"] == "3"
+        x, y = app.view.layers["henti"].artists[0].get_data()
+        assert len(x) == 3
+    finally:
+        app.v_method.set("Hybrid A* + PSO usulan (P)")
+        app.plan()
+        wait(app, lambda: app.pb is not None and not app.proc.busy, 60)
+    assert len(app.chart.fig.texts) == 2                                                  # judul dan satu keterangan
+    assert app.chart.ax.axison and app.chart.note.get_text() == "" and app.metrics.values()["panjang"] == "38,52 m"
+
+
 def test_proses_perencana_mati_dilaporkan(app):
     """Harus terakhir: proses perencana tidak dihidupkan lagi."""
     app.proc._proc.kill()
