@@ -261,7 +261,8 @@ Batas: semua instans L4 memakai satu topologi (jalan melingkar tertutup di satu 
 itu. Tidak ada instans yang menguji keadaan saat kedua metode gagal padahal rute ada. Waktu diukur di container cloud, belum di laptop pengendali.
 R8 naskah memakai Hybrid A*-PSO, jadi P>B5 mengubah naskah dan perlu persetujuan pembimbing.
 
-**Status:** RP2-B dan rantai R8 aktif di `configs/planner_tuned.yaml` (default) sejak 2026-12-26 atas keputusan user. Config evaluasi tidak berubah.
+**Status:** RP2-B dan rantai R8 aktif di `configs/planner_tuned.yaml` dan `configs/planner_final.yaml` (default sejak 2026-12-26) atas keputusan user.
+Config evaluasi pertama tidak berubah.
 Pemeriksaan gabungan di set tuning (3 seed, [`uji_r8/cek_config_aktif.csv`](uji_r8/cek_config_aktif.csv)): 162 run mengirim jalur, semuanya lolos
 validator, d_min audit 0,401 m; laju mundur 54% → 14%; L4 27 dari 27 run mendapat rute baru; p95 t_rep L1 10/15 m, L2, L3 0,976 s. Ini pemeriksaan
 aktivasi, bukan bukti baru, karena set tuning sudah dipakai untuk merancang.

@@ -64,7 +64,7 @@ def main():
     ap.add_argument("--margin", type=float, default=30.0, help="margin koridor peta (m)")
     ap.add_argument("--max-expansions", type=int, default=None)
     ap.add_argument("--out", default="out/global")
-    ap.add_argument("--config", default=None, help="tuned (default, hasil tuning) atau rev14 (angka naskah)")
+    ap.add_argument("--config", default=None, help="final (default, metode yang dievaluasi), tuned (default lama), atau rev14 (angka naskah)")
     a = ap.parse_args()
     if a.config:
         import os

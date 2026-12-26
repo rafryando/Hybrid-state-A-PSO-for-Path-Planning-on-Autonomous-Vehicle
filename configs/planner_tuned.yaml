@@ -1,5 +1,5 @@
 # HASIL TUNING (out/tuning/, docs/tuning.md). Sama dengan planner_rev14.yaml kecuali baris bertanda TUNING.
-# DEFAULT sejak 2026-12-20 (keputusan user). Angka naskah: --config rev14 atau HAPSO_PLANNER=rev14.
+# Default aplikasi 2026-12-20 s.d. 2026-12-26; sekarang planner_final.yaml. Pakai lagi dengan --config tuned.
 # Belum disetujui pembimbing.
 # Tabel 3.5 (Hybrid A*), 3.6 (PSO), 3.2.2.2 (lingkungan), 3.2.2.6 (perencanaan ulang).
 # Sudut dalam derajat; loader mengubah ke radian.

@@ -75,6 +75,10 @@ di peta sempit (fail-safe 46 → 11 dari 81, `docs/tuning.md` bagian 5).
 - Konfigurasi lama di container vs laptop: J_G beda paling besar 0,0044; ekspansi berbeda di rute 29-31, 1-16, 31-0.
 
 ## 5. Mengulang
+
+Hasil ini memakai config `tuned`, yang bukan lagi default sejak 2026-12-26: set dulu `HAPSO_PLANNER=tuned`. Bagian `replan` config itu juga
+sudah berubah, jadi untuk hasil perencanaan ulang yang sama jalankan di commit `784f2f4`.
+
 ```
 python -m scripts.tune_objective --search '{"h_weight": 2.0, "h_factor": 1.0, "rs_radius": 4.0}' --pso '{"node_spacing_max": 3.0}' --jobs 4 --out hasil_sempro_rs4/tuning
 python -m scripts.run_global --g5 --method B0 --seed 0 --out hasil_sempro_rs4/global      (P dan B3: seed 0, 1, 2)

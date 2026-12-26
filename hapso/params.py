@@ -192,7 +192,7 @@ class Params:
         return self.vehicle.body_rear_x
 
 
-DEFAULT_PLANNER = "tuned"   # hasil tuning (docs/tuning.md), diputuskan user 2026-12-20; naskah = "rev14"
+DEFAULT_PLANNER = "final"   # metode yang dievaluasi (user 2026-12-26); sebelumnya "tuned"; naskah = "rev14"
 
 
 def planner_name() -> str:

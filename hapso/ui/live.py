@@ -662,7 +662,7 @@ def main(argv=None):
     ap.add_argument("--auto", action="store_true", help="langsung rencanakan saat dibuka")
     ap.add_argument("--snapshot", default=None,
                     help="(uji) rencanakan, tambah satu rintangan, simpan tangkapan jendela lalu tutup")
-    ap.add_argument("--config", default=None, help="tuned (default, hasil tuning) atau rev14 (angka naskah)")
+    ap.add_argument("--config", default=None, help="final (default, metode yang dievaluasi), tuned (default lama), atau rev14 (angka naskah)")
     a = ap.parse_args(argv)
     if a.config:
         import os

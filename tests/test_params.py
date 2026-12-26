@@ -45,12 +45,10 @@ def test_override_resolusi():
     assert P.s_p == pytest.approx(0.15)
 
 
-def test_config_tuned_hanya_beda_di_baris_tuning(monkeypatch):
+def test_config_tuned_hanya_beda_di_baris_tuning():
     from hapso.params import load_params, planner_config_path
     base = load_params(planner_yaml=planner_config_path("rev14"))
     tuned = load_params(planner_yaml=planner_config_path("tuned"))
-    monkeypatch.delenv("HAPSO_PLANNER")
-    assert load_params().search == tuned.search                               # default aplikasi = tuned
     assert (base.search.h_weight, base.search.h_factor) == (1.0, 0.92)       # naskah rev14
     assert (tuned.search.h_weight, tuned.search.h_factor) == (2.0, 1.0)
     assert (base.search.rs_radius, base.pso.node_spacing_max) == (None, 5.0)
@@ -78,3 +76,15 @@ def test_config_final_gabungan_config_evaluasi_dan_replan_aktif():
     f, e, t = (load_params(planner_yaml=planner_config_path(n)) for n in ("final", "evaluasi", "tuned"))
     assert (f.env, f.search, f.pso, f.vehicle) == (e.env, e.search, e.pso, e.vehicle) and f.replan == t.replan
     assert baseline_config("final") == baseline_config("pembanding")
+
+
+def test_default_aplikasi_adalah_config_yang_dievaluasi(monkeypatch):
+    """User 2026-12-26: tanpa --config, aplikasi memakai metode final yang dievaluasi (bukan tuned dan bukan rev14)."""
+    from hapso.params import load_params, planner_config_path, planner_name
+    monkeypatch.delenv("HAPSO_PLANNER")
+    assert planner_name() == "final"
+    P = load_params()
+    assert P == load_params(planner_yaml=planner_config_path("final"))
+    assert (P.pso.weights, P.pso.eps_S, P.pso.eps_delta) == ({"L": 0.2, "C": 0.4, "S": 0.2, "D": 0.2}, 0.1727, 0.333)
+    monkeypatch.setenv("HAPSO_PLANNER", "tuned")                                # config lama tetap bisa dipilih
+    assert load_params() == load_params(planner_yaml=planner_config_path("tuned")) != P

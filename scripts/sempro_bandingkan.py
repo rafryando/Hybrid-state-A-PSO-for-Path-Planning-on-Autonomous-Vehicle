@@ -2,7 +2,7 @@
 
     python -m scripts.sempro_bandingkan --lama <folder keluaran konfigurasi lama> --baru hasil_sempro_rs4
 J tiap folder tidak sebanding (bobot, epsilon, dan P0 penormal berbeda), jadi yang dibandingkan adalah panjang,
-clearance, J_smooth, J_steering, kappa maks, henti, dan "J bersama": bobot config tuned kini, dinormalisasi P0 (B0)
+clearance, J_smooth, J_steering, kappa maks, henti, dan "J bersama": bobot config tuned, dinormalisasi P0 (B0)
 konfigurasi LAMA rute yang sama. Membaca jalur CSV per run (tidak di-commit). Keluaran: <baru>/perbandingan/.
 """
 import argparse
@@ -17,7 +17,7 @@ import pandas as pd  # noqa: E402
 
 from hapso.env.campus import load_campus  # noqa: E402
 from hapso.optim.objective import Components, Normalizer, block_components  # noqa: E402
-from hapso.params import load_params  # noqa: E402
+from hapso.params import load_params, planner_config_path  # noqa: E402
 
 C = {"B0": "#666666", "B3": "#2f6db5", "P": "#2e8b57"}
 
@@ -114,7 +114,7 @@ def main():
     ap.add_argument("--lama", required=True)
     ap.add_argument("--baru", default="hasil_sempro_rs4")
     a = ap.parse_args()
-    P = load_params()
+    P = load_params(planner_yaml=planner_config_path("tuned"))
     gm, cps, _ = load_campus()
     gm.edt()
     lama, baru = Path(a.lama), Path(a.baru)

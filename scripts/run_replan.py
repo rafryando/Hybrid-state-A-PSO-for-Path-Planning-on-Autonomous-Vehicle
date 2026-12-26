@@ -24,7 +24,7 @@ def main():
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--budget", type=float, default=None, help="ganti t_bud (s) untuk eksplorasi")
     ap.add_argument("--out", default="out/replan")
-    ap.add_argument("--config", default=None, help="tuned (default, hasil tuning) atau rev14 (angka naskah)")
+    ap.add_argument("--config", default=None, help="final (default, metode yang dievaluasi), tuned (default lama), atau rev14 (angka naskah)")
     a = ap.parse_args()
     if a.config:
         import os
