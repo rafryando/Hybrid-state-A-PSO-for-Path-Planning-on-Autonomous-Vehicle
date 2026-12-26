@@ -188,7 +188,7 @@ class PlannerProcess:
         self._commands, self._events = ctx.Queue(), ctx.Queue()
         self._proc = ctx.Process(target=_serve, args=(self._commands, self._events), daemon=True)
         self._proc.start()
-        self._job, self.busy, self.ready = 0, False, False
+        self._job, self.busy, self.ready, self._reported = 0, False, False, False
 
     @property
     def pid(self):
@@ -213,12 +213,15 @@ class PlannerProcess:
             if ev["type"] == "ready":
                 self.ready = True
             elif ev["type"] == "fatal":
-                self.busy = False
+                self.busy, self._reported = False, True
                 out.append(ev)
             elif ev["job"] == self._job:
                 if ev["type"] == "idle":
                     self.busy = False
                 out.append(ev)
+        if not out and not self._reported and not self._proc.is_alive():
+            self.busy, self._reported = False, True
+            out.append({"type": "fatal", "text": "Proses perencana berhenti. Tutup aplikasi, lalu buka lagi.", "job": self._job})
         return out
 
     def close(self):

@@ -1,716 +1,808 @@
-"""Antarmuka live perencana Hybrid A*-PSO (Tk + matplotlib).
+"""Antarmuka simulasi perencana Hybrid A*-PSO (Tk + matplotlib).
 
-Perhitungan berjalan di thread pekerja dan mengirim event lewat antrean; thread utama hanya
-menggambar. Yang tampil langsung: ekspansi Hybrid A*, P0, kurva G terbaik tiap iterasi PSO,
-konvergensi J, lalu kendaraan (footprint bodi + roda + 3 lingkaran) berjalan di jalur terkirim.
-Klik peta = rintangan baru O_new -> R1-R6 (status OK/HOLD) -> R8 setelah berhenti.
+Pembagian kerja: planner_process.py menghitung di proses lain, hapso/sim/playback.py menggerakkan kendaraan,
+map_view.py menggambar peta, panels.py berisi legenda, metrik, grafik, dan status. Berkas ini menyusun jendela
+dan mengatur alurnya: rencanakan, putar, rintangan baru (R1-R7), HOLD, lalu rute baru dari posisi berhenti (R8).
 """
 from __future__ import annotations
 
 import math
-import queue
-import threading
 import time
 import tkinter as tk
+import tkinter.font as tkfont
+import traceback
 from pathlib import Path
 from tkinter import ttk
 
-import matplotlib
+import numpy as np
 
-matplotlib.use("TkAgg")
-import numpy as np  # noqa: E402
-from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg  # noqa: E402
-from matplotlib.colors import ListedColormap  # noqa: E402
-from matplotlib.figure import Figure  # noqa: E402
-from matplotlib.patches import Circle, Polygon  # noqa: E402
+from hapso.env.campus import load_campus
+from hapso.params import load_params, planner_name, weight_set
+from hapso.replan.local import OK
+from hapso.sim.playback import ARRIVED, HELD, TURN, Playback, SimClock, load_playback_params
+from hapso.ui import texts as T
+from hapso.ui.map_view import MapView
+from hapso.ui.panels import (EDGE, GREEN, GREEN_D, GREEN_L, INK_2, MUTED, SOFT, CostChart, Fonts, LegendPanel, MetricsPanel,
+                             StatusBar, Tip)
+from hapso.ui.planner_process import PlannerProcess
 
-from hapso.env.campus import load_campus, plan_region  # noqa: E402
-from hapso.params import load_params, planner_name, weight_set  # noqa: E402
-from hapso.planner import plan_iter  # noqa: E402
-from hapso.replan.local import OK, LocalReplanner  # noqa: E402
-from hapso.replan.sim import VehicleSim  # noqa: E402
-from hapso.path.validator import validate  # noqa: E402
-from hapso.vehicle.footprint import circle_centers, footprint_polygons  # noqa: E402
-
-GREEN, GREEN_D, GREEN_L = "#1f5c45", "#163f30", "#d8ebe2"
-STATUS_COLORS = {"Siap": "#6b7f76", "Mencari": "#c48a12", "Optimasi PSO": "#c46a12", "OK": "#2e8b57",
-                 "Berjalan": "#2e8b57", "Perencanaan ulang": "#2f6db5", "HOLD": "#c0392b",
-                 "Pemulihan R8": "#7d4bb5", "Tercapai": "#1f7a4d", "Gagal": "#c0392b"}
-METHOD_TEXT = {"P": "P (SIW + SOBL)", "B3": "B3 (PSO standar)", "B0": "B0 (tanpa optimasi)"}
-
-
-class Worker:
-    """Satu tugas latar sekaligus; event dikirim ke antrean."""
-
-    def __init__(self):
-        self.q = queue.Queue()
-        self.busy = False
-
-    def run(self, fn):
-        if self.busy:
-            return False
-        self.busy = True
-
-        def body():
-            try:
-                fn(self.q.put)
-            except Exception as exc:  # tampilkan di UI, jangan mematikan aplikasi
-                import traceback
-                traceback.print_exc()
-                self.q.put({"type": "error", "text": f"{type(exc).__name__}: {exc}"})
-            finally:
-                self.busy = False
-                self.q.put({"type": "idle"})
-        threading.Thread(target=body, daemon=True).start()
-        return True
+SIDE_W = 430
 
 
 class LiveApp:
     def __init__(self, root, start=45, goal=23, method="P", seed=1):
         self.root = root
-        self.P = load_params()
+        self.P, self.prm = load_params(), load_playback_params()
         self.full, self.cps, _ = load_campus()
-        self.worker = Worker()
-        self.gm = self.path = self.p0 = self.sim = self.lr = None
-        self.start_pose = self.goal_pose = None
-        self.playing = False
-        self.follow = False
-        self.show_circles = True
-        self.obstacles = []
-        self.t0 = time.perf_counter()
-        self.hist = []
-        self.iter_total = 0
-        self.J_ps = None
-        self.trace = []
+        self.places = [f"{c.id} – {c.name}" for c in self.cps]
+        self.proc = PlannerProcess()
+        self.clock = SimClock(self.P, self.prm)
+        self.pb = self.path0 = None
+        self.planned = None                                          # masukan yang dipakai rencana sekarang
+        self.playing = self.planning = self.failed = self.closed = self.dead = False
+        self._stuck = self._standing = False                         # HOLD tanpa rute baru; replan sebelum berangkat
+        self._result = self._check = None
+        self.last_t_rep = self.applied_at = self.on_frame = None
         self.rng = np.random.default_rng(seed)
+        self._message, self._message_until = "", 0.0
+        self.is_full = False
         self._build(start, goal, method, seed)
-        root.after(40, self._poll)
-        root.after(50, self._tick)
+        self._last = time.perf_counter()
+        self._last_ui = 0.0
+        self._jobs = root.after(10, self._tick)
+        root.protocol("WM_DELETE_WINDOW", self.close)
 
     # ------------------------------------------------------------------ tata letak
     def _build(self, start, goal, method, seed):
         r = self.root
-        r.title("Simulasi perencana jalur 4WID-4WIS | Hybrid A* + PSO")
+        r.title("Simulasi perencana jalur kendaraan 4WID-4WIS")
         r.configure(bg="white")
         sw, sh = r.winfo_screenwidth(), r.winfo_screenheight()
-        r.geometry(f"{min(1400, sw - 20)}x{min(880, sh - 70)}+0+0")
-        r.minsize(1000, 620)
-        style = ttk.Style(r)
-        style.theme_use("clam")
-        style.configure("G.TButton", background=GREEN, foreground="white", padding=(10, 5), borderwidth=0)
-        style.map("G.TButton", background=[("active", GREEN_D), ("disabled", "#9bb5aa")])
-        style.configure("L.TButton", background=GREEN_L, foreground=GREEN_D, padding=(10, 5), borderwidth=0)
-        style.map("L.TButton", background=[("active", "#c3dfd2")])
-        style.configure("TLabel", background="white")
-        style.configure("Horizontal.TScale", background="white")
-
-        head = tk.Frame(r, bg=GREEN, height=74)
-        head.pack(fill="x")
-        left = tk.Frame(head, bg=GREEN)
-        left.pack(side="left", padx=18, pady=8)
-        tk.Label(left, text="Perencana Jalur Hybrid A* + PSO", bg=GREEN, fg="white",
-                 font=("Segoe UI", 16, "bold")).pack(anchor="w")
-        self.sub = tk.Label(left, text="", bg=GREEN, fg="#cfe6da", font=("Segoe UI", 10))
-        self.sub.pack(anchor="w")
-        right = tk.Frame(head, bg=GREEN)
-        right.pack(side="right", padx=18)
-        self.status = tk.Label(right, text=" Siap ", bg=STATUS_COLORS["Siap"], fg="white",
-                               font=("Segoe UI", 11, "bold"), padx=12, pady=3)
-        self.status.pack(anchor="e", pady=(10, 2))
-        self.iter_lbl = tk.Label(right, text="Iterasi 0 / 0 • 0,0 s", bg=GREEN, fg="white",
-                                 font=("Segoe UI", 10))
-        self.iter_lbl.pack(anchor="e")
-
-        # kontrol
-        ctl = tk.Frame(r, bg="#f3f7f5", highlightbackground="#dfe7e3", highlightthickness=1)
-        ctl.pack(side="bottom", fill="x", padx=10, pady=8)
-        row1 = tk.Frame(ctl, bg="#f3f7f5")
-        row1.pack(fill="x", padx=8, pady=(8, 4))
-
-        def lab(parent, text):
-            tk.Label(parent, text=text, bg="#f3f7f5", fg="#34443d", font=("Segoe UI", 9)).pack(side="left", padx=(8, 3))
-
-        self.v_start, self.v_goal = tk.StringVar(value=str(start)), tk.StringVar(value=str(goal))
-        lab(row1, "Awal")
-        ttk.Entry(row1, textvariable=self.v_start, width=5).pack(side="left")
-        lab(row1, "Tujuan")
-        ttk.Entry(row1, textvariable=self.v_goal, width=5).pack(side="left")
-        self.v_method = tk.StringVar(value=method)
-        lab(row1, "Metode")
-        ttk.Combobox(row1, textvariable=self.v_method, values=["P", "B3", "B0"], width=4,
-                     state="readonly").pack(side="left")
-        wname = next((n for n in ("W1", "W2", "W3") if weight_set(n) == dict(self.P.pso.weights)), "W1")
-        self.v_w = tk.StringVar(value=wname)
-        lab(row1, "Bobot")
-        ttk.Combobox(row1, textvariable=self.v_w, values=["W1", "W2", "W3"], width=4,
-                     state="readonly").pack(side="left")
-        self.v_seed = tk.IntVar(value=seed)
-        lab(row1, "Seed")
-        ttk.Spinbox(row1, from_=0, to=9999, textvariable=self.v_seed, width=6).pack(side="left")
-        self.v_rp = tk.StringVar(value="RP2")
-        lab(row1, "Replan")
-        ttk.Combobox(row1, textvariable=self.v_rp, values=["RP2", "RP1", "RP0"], width=5,
-                     state="readonly").pack(side="left")
-        self.v_speed = tk.DoubleVar(value=1.0)
-        self.v_rad = tk.DoubleVar(value=0.6)
-        self.v_bud = tk.DoubleVar(value=self.P.replan.t_bud)
-        for text, var, lo, hi, fmt in (("Kecepatan", self.v_speed, 0.25, 4.0, "{:.2f}×"),
-                                       ("Radius rintangan", self.v_rad, 0.2, 2.0, "{:.2f} m"),
-                                       ("t_bud", self.v_bud, 0.2, 10.0, "{:.1f} s")):
-            lab(row1, text)
-            ttk.Scale(row1, from_=lo, to=hi, variable=var, length=110).pack(side="left")
-            out = tk.Label(row1, bg="#f3f7f5", fg=GREEN_D, font=("Segoe UI", 9, "bold"), width=7, anchor="w")
-            out.pack(side="left")
-            var.trace_add("write", lambda *_, v=var, o=out, f=fmt: o.config(text=f.format(v.get()).replace(".", ",")))
-            out.config(text=fmt.format(var.get()).replace(".", ","))
-
-        row2 = tk.Frame(ctl, bg="#f3f7f5")
-        row2.pack(fill="x", padx=8, pady=(2, 8))
-        self.buttons = {}
-        for text, cmd, st in (("Rencanakan", self.plan, "G"), ("Putar lagi", self.replay, "G"),
-                              ("Jeda", self.toggle_play, "L"), ("Ulangi", self.reset, "L"),
-                              ("Acak", self.random_pair, "L"), ("Simpan", self.save, "L"),
-                              ("Perbesar", self.toggle_follow, "L"), ("Lingkaran", self.toggle_circles, "L"),
-                              ("Penuh", self.toggle_full, "L")):
-            b = ttk.Button(row2, text=text, command=cmd, style=f"{st}.TButton")
-            b.pack(side="left", padx=4)
-            self.buttons[text] = b
-        self.hint = tk.Label(row2, text="Klik peta untuk menambah rintangan baru (O_new) saat kendaraan berjalan.",
-                             bg="#f3f7f5", fg="#5b6b64", font=("Segoe UI", 9, "italic"))
-        self.hint.pack(side="right", padx=8)
-        body = tk.Frame(r, bg="white")
-        body.pack(fill="both", expand=True, padx=10, pady=(8, 0))
-        # peta
-        mapf = tk.Frame(body, bg="white", highlightbackground="#dfe7e3", highlightthickness=1)
+        r.geometry(f"{min(1400, sw)}x{min(880, sh - 40 if sh < 900 else 880)}+0+0")
+        self.f = f = Fonts(r)
+        self._style(f)
+        self._header(f)
+        self._controls(f, start, goal, method, seed)
+        line = tk.Frame(r, bg="white")
+        line.pack(side="bottom", fill="x", padx=12, pady=(3, 0))
+        self.hint = tk.Label(line, text="", bg="white", fg=GREEN_D, font=f(9, "bold"))
+        self.hint.pack(side="left")
+        tk.Label(line, text=T.DISCLAIMER, bg="white", fg=MUTED, font=f(8, "italic")).pack(side="right")
+        self.body = body = tk.Frame(r, bg="white")
+        body.pack(side="top", fill="both", expand=True, padx=10, pady=(8, 0))
+        self.side = side = tk.Frame(body, bg="white", width=SIDE_W)
+        side.pack_propagate(False)
+        side.pack(side="right", fill="y", padx=(8, 0))
+        mapf = tk.Frame(body, bg="white", highlightbackground=EDGE, highlightcolor=EDGE, highlightthickness=1)
         mapf.pack(side="left", fill="both", expand=True)
-        self.fig = Figure(figsize=(7.0, 4.6), dpi=100)
-        self.fig.subplots_adjust(0.07, 0.09, 0.98, 0.97)
-        self.ax = self.fig.add_subplot(111)
-        self.canvas = FigureCanvasTkAgg(self.fig, mapf)
-        self.canvas.get_tk_widget().pack(fill="both", expand=True)
-        self.canvas.mpl_connect("button_press_event", self._on_click)
-        # konvergensi + metrik
-        side = tk.Frame(body, bg="white", width=430)
-        side.pack(side="right", fill="y", padx=(10, 0))
-        convf = tk.Frame(side, bg="white", highlightbackground="#dfe7e3", highlightthickness=1)
-        convf.pack(fill="x")
-        self.fig2 = Figure(figsize=(4.3, 2.3), dpi=100)
-        self.fig2.subplots_adjust(0.17, 0.18, 0.97, 0.86)
-        self.ax2 = self.fig2.add_subplot(111)
-        self.canvas2 = FigureCanvasTkAgg(self.fig2, convf)
-        self.canvas2.get_tk_widget().pack(fill="x")
-        met = tk.Frame(side, bg="white", highlightbackground="#dfe7e3", highlightthickness=1)
-        met.pack(fill="both", expand=True, pady=(8, 0))
-        tk.Label(met, text="Metrik", bg="white", fg=GREEN_D, font=("Segoe UI", 11, "bold")).grid(
-            row=0, column=0, columnspan=2, sticky="w", padx=10, pady=(6, 2))
-        self.metric_vars = {}
-        names = ["Kandidat terkirim", "J(P0) / J(Ps) / J(G)", "Panjang jalur", "Clearance min d_k",
-                 "κ maks", "Tanda henti", "Ekspansi Hybrid A*", "t_search / t_PSO / t_global",
-                 "Deviasi Ps ke P0", "Validator", "Perencanaan ulang", "t_rep terakhir"]
-        for i, n in enumerate(names):
-            tk.Label(met, text=n, bg="white", fg="#4a5a53", font=("Segoe UI", 9)).grid(
-                row=i + 1, column=0, sticky="w", padx=10, pady=0)
-            v = tk.StringVar(value="–")
-            tk.Label(met, textvariable=v, bg="white", fg="#16261f", font=("Segoe UI", 9, "bold")).grid(
-                row=i + 1, column=1, sticky="w", padx=6)
-            self.metric_vars[n] = v
+        self.view = MapView(mapf, self.P, self.full, self.prm, self.add_obstacle, self._layers_changed)
+        self.view.widget.pack(fill="both", expand=True)
+        self.pages = tk.Frame(side, bg="white")                     # pemilih metrik/grafik, hanya di layar pendek
+        self.v_page, self.compact = tk.StringVar(r, "metrik"), None
+        for key, name in (("metrik", "Metrik"), ("grafik", "Grafik biaya")):
+            b = tk.Radiobutton(self.pages, text=name, value=key, variable=self.v_page, indicatoron=False, bd=0, bg=GREEN_L, fg=GREEN_D,
+                               selectcolor="#8fd3b0", activebackground="#c3dfd2", font=f(9), padx=10, pady=2, takefocus=0,
+                               highlightthickness=0, command=self._side_layout)
+            b.pack(side="left", padx=(0, 3))
+            Tip(b, f"Tampilkan {name.lower()}. Layar ini tidak cukup tinggi untuk keduanya sekaligus.", f)
+        self.chart = CostChart(side)
+        self.metrics = MetricsPanel(side, f)
+        self.legend = LegendPanel(side, self.view, f)
+        side.bind("<Configure>", self._fit_side)
+        self.full_side = tk.Frame(body, bg="white", width=300)      # mode Penuh: hanya legenda, bisa ditutup
+        self.full_side.pack_propagate(False)
+        self.full_legend = LegendPanel(self.full_side, self.view, f)
+        self.full_legend.frame.pack(fill="both", expand=True)
+        self.legend_open, self._layers_dirty = True, True
+        for key, fn in (("<space>", self.toggle_play), ("<Key-r>", self.restart), ("<Key-R>", self.restart),
+                        ("<Key-f>", self.toggle_follow), ("<Key-F>", self.toggle_follow)):
+            r.bind(key, lambda e, fn=fn: self._shortcut(e, fn))
+        r.bind("<Escape>", lambda e: self.set_full(False))
+        r.update_idletasks()
+        self._sim_w = self.rows[1].winfo_reqwidth()
+        self.ctl.bind("<Configure>", self._fit_controls)
+        r.minsize(min(self.ctl.winfo_reqwidth() + 20, sw), 680)
+        self.view.fit()
 
-        self._init_axes()
-        self._update_sub()
+    def _style(self, f):
+        s = ttk.Style(self.root)
+        s.theme_use("clam")
+        for name, bg, fg, hot in (("Main.TButton", GREEN, "white", GREEN_D), ("Soft.TButton", GREEN_L, GREEN_D, "#c3dfd2"),
+                                  ("On.TButton", "#2e8b57", "white", GREEN)):
+            s.configure(name, background=bg, foreground=fg, padding=(9, 4), borderwidth=0, width=-1,
+                        font=f(9, *(["bold"] if name[0] == "M" else [])))
+            s.map(name, background=[("disabled", "#b9ccc3"), ("active", hot)], foreground=[("disabled", "white")])
+        s.configure("Horizontal.TScale", background=SOFT)
+        s.configure("TCombobox", padding=3)
+        self.root.option_add("*TCombobox*Listbox.font", f(9))
 
-    def _init_axes(self):
-        ax = self.ax
-        ax.clear()
-        ax.set_facecolor("#eef2f0")
-        ax.set_xlabel("x (m)")
-        ax.set_ylabel("y (m)")
-        ax.set_aspect("equal")
-        self.img = None
-        self.l_exp, = ax.plot([], [], ".", ms=1.5, c="#8fb8de", alpha=0.6, label="ekspansi Hybrid A*")
-        self.l_p0, = ax.plot([], [], "--", lw=1.3, c="#7a7a7a", label="P0 (Hybrid A*)")
-        self.l_g, = ax.plot([], [], lw=1.6, c="#f08a24", label="G terbaik (PSO)")
-        self.l_nodes, = ax.plot([], [], "o", ms=3.5, mfc="white", mec="#f08a24", label="key node")
-        self.l_path, = ax.plot([], [], lw=2.4, c="#2e8b57", label="jalur terkirim")
-        self.l_trace, = ax.plot([], [], lw=1.2, c="#163f30", alpha=0.8, label="lintasan kendaraan")
-        self.l_stop, = ax.plot([], [], "o", ms=4, c="#c0392b", label="tanda henti")
-        self.l_start, = ax.plot([], [], "s", ms=9, c="#2f6db5", label="awal")
-        self.l_goal, = ax.plot([], [], "*", ms=14, c="#c0392b", label="tujuan")
-        self.body = [Polygon(np.zeros((4, 2)), closed=True, fc=fc, ec=ec, lw=lw, alpha=a, zorder=6)
-                     for fc, ec, lw, a in [("#2e8b57", "#163f30", 1.2, 0.55)] + [("#222", "#000", 0.6, 0.9)] * 4]
-        for p in self.body:
-            ax.add_patch(p)
-            p.set_visible(False)
-        self.circles = [Circle((0, 0), self.P.env.rho, fc="none", ec="#2f6db5", ls="--", lw=0.8, zorder=5)
-                        for _ in range(3)]
-        for c in self.circles:
-            ax.add_patch(c)
-            c.set_visible(False)
-        self.obs_patches = []
-        ax.legend(loc="upper left", fontsize=7.5, framealpha=0.85, ncol=3)
-        ax2 = self.ax2
-        ax2.clear()
-        ax2.set_title("Konvergensi J (gbest seluruh rute)", fontsize=10, color=GREEN_D)
-        ax2.set_xlabel("iterasi PSO (kumulatif semua jendela)", fontsize=8)
-        ax2.set_ylabel("J", fontsize=9)
-        ax2.grid(alpha=0.3)
-        self.l_J, = ax2.plot([], [], c="#2e8b57", lw=1.8, label="J(G)")
-        self.l_inf, = ax2.plot([], [], "x", c="#c0392b", ms=4, label="belum layak")
-        self.h_p0 = ax2.axhline(np.nan, c="#7a7a7a", ls="--", lw=1, label="J(P0)")
-        self.h_ps = ax2.axhline(np.nan, c="#f08a24", ls=":", lw=1.2, label="J(Ps)")
-        ax2.legend(fontsize=7.5, loc="upper right")
+    def _header(self, f):
+        head = tk.Frame(self.root, bg=GREEN)
+        head.pack(side="top", fill="x")
+        left = tk.Frame(head, bg=GREEN)
+        left.pack(side="left", padx=16, pady=8)
+        tk.Label(left, text="Perencana Jalur Hybrid A* + PSO", bg=GREEN, fg="white", font=f(15, "bold"), bd=0).pack(anchor="w")
+        self.sub = tk.Label(left, text=f"Kampus Indralaya • konfigurasi {planner_name()}", bg=GREEN, fg="#cfe6da", font=f(9), bd=0)
+        self.sub.pack(anchor="w")
+        self.status = StatusBar(head, f)
+        self.status.frame.pack(side="right", padx=16, pady=8)
 
-    # ---------------------------------------------------------------- utilitas UI
-    def _set_status(self, s):
-        self.status.config(text=f" {s} ", bg=STATUS_COLORS.get(s, "#6b7f76"))
+    def _group(self, parent, title, f, owner=None):
+        box = tk.Frame(owner or parent, bg=SOFT)
+        box.pack(in_=parent, side="left", padx=(0, 18), anchor="n")
+        tk.Label(box, text=title, bg=SOFT, fg=GREEN_D, font=f(8, "bold"), pady=0, bd=0).grid(row=0, column=0, sticky="w", pady=(0, 1))
+        box.rowconfigure(1, minsize=28)                              # isi tiap kelompok sejajar
+        row = tk.Frame(box, bg=SOFT)
+        row.grid(row=1, column=0, sticky="w")
+        return row
 
-    def _update_sub(self, extra=""):
-        m = self.v_method.get()
-        txt = (f"Kampus Indralaya • config {planner_name()} • peta {self.P.env.r_m:.1f} m • metode {METHOD_TEXT.get(m, m)} • "
-               f"bobot {self.v_w.get()} • seed {self.v_seed.get()}")
-        self.sub.config(text=(txt + ("  •  " + extra if extra else "")).replace(".", ",", 0))
+    def _label(self, parent, text, f, pad=(0, 4)):
+        lab = tk.Label(parent, text=text, bg=SOFT, fg=INK_2, font=f(9), bd=0)
+        lab.pack(side="left", padx=pad)
+        return lab
 
-    def _iter_text(self, k, K, label="Iterasi"):
-        t = time.perf_counter() - self.t0
-        self.iter_lbl.config(text=f"{label} {k} / {K} • {t:.1f} s".replace(".", ","))
+    def _combo(self, parent, var, values, f, tip):
+        zero = self._zero = getattr(self, "_zero", None) or max(tkfont.Font(self.root, font=f(9)).measure("0"), 1)
+        w = max(tkfont.Font(self.root, font=f(9)).measure(v) for v in values)
+        c = ttk.Combobox(parent, textvariable=var, values=values, state="readonly", font=f(9), width=math.ceil(w / zero) + 1)
+        c.pack(side="left", padx=(0, 8))
+        c.bind("<<ComboboxSelected>>", lambda e: (c.selection_clear(), self.root.focus_set()))
+        Tip(c, tip, f)
+        return c
 
-    def _metric(self, name, value):
-        self.metric_vars[name].set(value)
+    def _slider(self, parent, var, lo, hi, step, digits, unit, f, tip, length=110):
+        def snap(v):
+            var.set(round(round(float(v) / step) * step, 4))
+        s = ttk.Scale(parent, from_=lo, to=hi, value=var.get(), length=length, command=snap, takefocus=0)
+        s.pack(side="left")
+        out = tk.Label(parent, bg=SOFT, fg=GREEN_D, font=f(9, "bold"), width=7, anchor="w", bd=0)
+        out.pack(side="left", padx=(5, 6))
 
-    def _redraw(self):
-        self.canvas.draw_idle()
+        def show(*_):
+            out.config(text=T.num(var.get(), digits, unit))
+            if abs(float(s.get()) - var.get()) > step:
+                s.set(var.get())
+        var.trace_add("write", show)
+        show()
+        Tip(s, tip, f)
+        return s
 
-    def _show_map(self, gm):
-        h, w = gm.shape
-        ext = (gm.origin[0], gm.origin[0] + w * gm.resolution, gm.origin[1], gm.origin[1] + h * gm.resolution)
-        cmap = ListedColormap(["#ffffff", "#3d4a44"])
-        data = (gm.grid != 0).astype(np.uint8)
-        if self.img is None:
-            self.img = self.ax.imshow(data, cmap=cmap, origin="lower", extent=ext, vmin=0, vmax=1,
-                                      interpolation="nearest", zorder=0)
+    def _button(self, parent, text, cmd, tip, f, style="Soft.TButton", width=None, pad=(0, 6)):
+        b = ttk.Button(parent, text=text, command=cmd, style=style, takefocus=0, **({"width": width} if width else {}))
+        b.pack(side="left", padx=pad)
+        Tip(b, tip, f)
+        return b
+
+    def _controls(self, f, start, goal, method, seed):
+        ctl = tk.Frame(self.root, bg=SOFT, highlightbackground=EDGE, highlightcolor=EDGE, highlightthickness=1)
+        ctl.pack(side="bottom", fill="x", padx=10, pady=(4, 8))
+        rows = []
+        for _ in range(3):
+            rows.append(tk.Frame(ctl, bg=SOFT))
+        rows[0].pack(fill="x", padx=12, pady=(6, 3))
+        rows[1].pack(fill="x", padx=12, pady=(3, 7))
+        self.rows, self.adv_row = rows, rows[2]
+
+        g = self._group(rows[0], "RUTE", f)
+        self.route_box = g.master
+        self.v_start, self.v_goal = tk.StringVar(self.root, self.places[start]), tk.StringVar(self.root, self.places[goal])
+        self._label(g, "Awal", f)
+        self._combo(g, self.v_start, self.places, f, "Lokasi kendaraan berangkat.")
+        self._label(g, "Tujuan", f)
+        self._combo(g, self.v_goal, self.places, f, "Lokasi yang dituju.")
+        self._button(g, "Acak", self.random_pair, "Pilih dua lokasi acak berjarak 20 sampai 80 m, lalu rencanakan.", f, pad=0)
+        g = self._group(rows[0], "METODE", f)
+        self.method_box = g.master
+        self.v_method = tk.StringVar(self.root, T.METHODS[method])
+        self._combo(g, self.v_method, list(T.METHODS.values()), f, "Metode perencana untuk rute awal.")
+        g = self._group(rows[0], "TAMPILAN", f, owner=ctl)
+        self.view_box = g.master
+        self.follow_btn = self._button(g, "Ikuti", self.toggle_follow, "Perbesar peta dan ikuti kendaraan. Pintasan: F.", f)
+        self._button(g, "Pas layar", self.fit, "Tampilkan seluruh rute sebesar mungkin.", f)
+        self.full_btn = self._button(g, "Penuh", lambda: self.set_full(not self.is_full),
+                                     "Layar penuh: hanya peta, kontrol, dan legenda. Keluar: Esc.", f)
+        self._button(g, "Simpan", self.save, "Simpan gambar peta, grafik, dan jalur ke folder out/live.", f, pad=0)
+        self.legend_btn = ttk.Button(g, text="Tutup legenda", command=self.toggle_legend, style="Soft.TButton", takefocus=0, width=13)
+        Tip(self.legend_btn, "Buka atau tutup legenda di samping peta.", f)
+
+        g = self._group(rows[1], "SIMULASI", f)
+        self.main_btn = self._button(g, "Rencanakan", self.main_action,
+                                     "Tombol utama: hitung rute, jalankan, atau jeda. Pintasan putar/jeda: Spasi.", f, "Main.TButton", 13)
+        self._button(g, "Ulangi", self.restart, "Mulai lagi dari lokasi awal dengan rencana pertama. Rintangan baru dihapus. "
+                     "Pintasan: R.", f, pad=(0, 14))
+        self.v_speed = tk.DoubleVar(self.root, self.prm.u_default)
+        self._label(g, "Kecepatan", f)
+        self._slider(g, self.v_speed, self.prm.u_min, self.P.vehicle.u_max, 0.1, 1, "m/s", f,
+                     "Laju kendaraan di animasi (u). Tidak mengubah jalur maupun metrik rencana awal.")
+        self.v_speed.trace_add("write", lambda *_: self.set_speed(self.v_speed.get()))
+        self._label(g, "Faktor putar", f, (6, 4))
+        self.v_factor = tk.StringVar(self.root)
+        self.factor_btns = {}
+        for k in self.prm.factors:
+            b = tk.Radiobutton(g, text=f"{k:g}×".replace(".", ","), value=str(k), variable=self.v_factor, indicatoron=False, bd=0,
+                               command=lambda k=k: self.set_factor(k), bg=GREEN_L, fg=GREEN_D, selectcolor="#8fd3b0",
+                               activebackground="#c3dfd2", font=f(9), padx=8, pady=4, takefocus=0, highlightthickness=0)
+            b.pack(side="left", padx=(0, 2))
+            Tip(b, f"Animasi berjalan {k:g} kali waktu nyata.".replace(".", ",", 1) if k != 1 else "Animasi berjalan sesuai waktu nyata.", f)
+            self.factor_btns[k] = b
+        self.v_limit = tk.BooleanVar(self.root, True)
+        c = tk.Checkbutton(g, text="Batasi sesuai kemampuan kendaraan", variable=self.v_limit, takefocus=0, command=self._set_limit,
+                           bg=SOFT, activebackground=SOFT, fg=INK_2, font=f(9), bd=0, highlightthickness=0, padx=2, pady=2)
+        c.pack(side="left", padx=(12, 0))
+        Tip(c, "Kendaraan melambat bila belokan menuntut bodi berputar lebih dari 0,6 rad/s atau roda lebih dari 45°/s, "
+            "dengan aturan yang sama seperti pemeriksaan kelayakan.", f)
+        g = self._group(rows[1], "RINTANGAN", f)
+        self.v_radius = tk.DoubleVar(self.root, 0.6)
+        self._label(g, "Jari-jari", f)
+        self._slider(g, self.v_radius, 0.2, 2.0, 0.1, 1, "m", f, "Ukuran rintangan yang ditambahkan dengan klik di peta.", 80)
+        self.adv_btn = ttk.Button(rows[1], text="Lanjutan ▸", command=lambda: self.set_advanced(not self.advanced),
+                                  style="Soft.TButton", takefocus=0, width=12)
+        self.adv_btn.pack(side="right", anchor="s")
+        self.ctl = ctl
+        Tip(self.adv_btn, "Pengaturan untuk pengujian: bobot, angka acak, dan perencanaan ulang.", f)
+
+        g = self._group(self.adv_row, "LANJUTAN", f)
+        wname = next((n for n in T.WEIGHTS if weight_set(n) == dict(self.P.pso.weights)), "W1")
+        self.v_weights = _KeyVar(self.root, T.WEIGHTS, wname)
+        self._label(g, "Bobot biaya", f)
+        self._combo(g, self.v_weights.var, list(T.WEIGHTS.values()), f, "Bobot panjang, kelengkungan, kehalusan, dan jarak aman di fungsi biaya.")
+        self._label(g, "Angka acak", f)
+        self.v_seed = tk.StringVar(self.root, str(seed))
+        sp = ttk.Spinbox(g, from_=0, to=9999, textvariable=self.v_seed, width=6, font=f(9))
+        sp.pack(side="left", padx=(0, 12))
+        Tip(sp, "Simbol: seed. Angka yang sama memberi hasil PSO yang sama.", f)
+        self._label(g, "Perencanaan ulang", f)
+        self.v_strategy = _KeyVar(self.root, T.STRATEGIES, "RP2")
+        self._combo(g, self.v_strategy.var, list(T.STRATEGIES.values()), f, "Cara menanggapi rintangan baru.")
+        self._label(g, "Batas waktu hitung", f)
+        self.v_budget = tk.DoubleVar(self.root, self.P.replan.t_bud)
+        self._slider(g, self.v_budget, 0.2, self.P.replan.t_bud, 0.1, 1, "s", f, "Simbol: t_bud. Paling lama 1,0 s, karena titik awal "
+                     "perbaikan di jalur selalu dihitung dengan 1,0 s.", 80)
+        self.advanced = False
+        self.set_factor(self.prm.factor_default)
+
+    def _fit_controls(self, _e=None):
+        """Mode Penuh memakai satu baris kontrol bila jendelanya cukup lebar."""
+        if not self.is_full:
+            return
+        one = self._sim_w + self.view_box.winfo_reqwidth() + 60 <= self.ctl.winfo_width()
+        if one and self.rows[0].winfo_manager():
+            self.view_box.pack(in_=self.rows[1], side="left", anchor="n")
+            self.rows[0].pack_forget()
+        elif not one and not self.rows[0].winfo_manager():
+            self.rows[0].pack(fill="x", padx=12, pady=(6, 3), before=self.rows[1])
+            self.view_box.pack(in_=self.rows[0], side="left", padx=(0, 18), anchor="n")
+
+    def _fit_side(self, e):
+        """Di layar pendek metrik dan grafik biaya bergantian, supaya legenda tetap terbaca."""
+        compact = e.height < self.metrics.frame.winfo_reqheight() + self.chart.H + 110
+        if compact != self.compact:
+            self.compact = compact
+            self._side_layout()
+
+    def _side_layout(self):
+        shown = [self.chart.frame, self.metrics.frame]
+        if self.compact:
+            shown = [self.pages, self.chart.frame if self.v_page.get() == "grafik" else self.metrics.frame]
+        for w in (self.pages, self.chart.frame, self.metrics.frame, self.legend.frame):
+            w.pack_forget()
+        for k, w in enumerate(shown):
+            w.pack(side="top", fill="x", pady=(6 if k else 0, 0))
+        self.legend.frame.pack(side="top", fill="both", expand=True, pady=(6, 0))
+
+    def set_page(self, key):
+        if key != self.v_page.get():
+            self.v_page.set(key)
+            self._side_layout()
+
+    # ------------------------------------------------------------------ tampilan
+    def set_advanced(self, on):
+        self.advanced = bool(on)
+        self.adv_btn.config(text="Lanjutan ▾" if on else "Lanjutan ▸")
+        if on and not self.is_full:
+            self.adv_row.pack(fill="x", padx=12, pady=(0, 7))
         else:
-            self.img.set_data(data)
-            self.img.set_extent(ext)
+            self.adv_row.pack_forget()
 
-    def _fit_view(self, pts, pad=8.0):
-        pts = np.asarray(pts)
-        x0, y0 = pts.min(axis=0) - pad
-        x1, y1 = pts.max(axis=0) + pad
-        self.ax.set_xlim(x0, x1)
-        self.ax.set_ylim(y0, y1)
-        self.view = (x0, x1, y0, y1)
+    def set_full(self, on):
+        if bool(on) == self.is_full:
+            return
+        self.is_full = bool(on)
+        self.root.attributes("-fullscreen", self.is_full)
+        self.full_btn.config(style="On.TButton" if on else "Soft.TButton")
+        if on:
+            self.side.pack_forget()
+            self.legend_btn.pack(side="left", padx=(6, 0))
+            for w in (self.route_box, self.method_box, self.adv_btn, self.adv_row):
+                w.pack_forget()
+            self.root.update_idletasks()
+            self._fit_controls()
+        else:
+            self.rows[0].pack(fill="x", padx=12, pady=(6, 3), before=self.rows[1])
+            for w in (self.route_box, self.method_box, self.view_box):
+                w.pack(in_=self.rows[0], side="left", padx=(0, 18), anchor="n")
+            self.adv_btn.pack(side="right", anchor="s")
+            self.set_advanced(self.advanced)
+            self.full_side.pack_forget()
+            self.legend_btn.pack_forget()
+            self.side.pack(side="right", fill="y", padx=(8, 0), before=self.view.widget.master)
+        self._layers_dirty = True
+        self._show_full_legend()
 
-    # ------------------------------------------------------------------- aksi
-    def plan(self):
+    def toggle_legend(self):
+        self.legend_open = not self.legend_open
+        self._show_full_legend()
+
+    def _show_full_legend(self):
+        self.legend_btn.config(text="Tutup legenda" if self.legend_open else "Buka legenda")
+        if self.is_full and self.legend_open:
+            self.full_side.pack(side="right", fill="y", padx=(8, 0), before=self.view.widget.master)
+        else:
+            self.full_side.pack_forget()
+
+    def toggle_follow(self):
+        if self.pb is None:
+            return
+        self.view.set_follow(not self.view.follow)
+        self.follow_btn.config(style="On.TButton" if self.view.follow else "Soft.TButton")
+
+    def fit(self):
+        if self.view.follow:
+            self.toggle_follow()
+        self.view.fit()
+
+    def _layers_changed(self):
+        self._layers_dirty = True
+
+    def _say(self, text, seconds=5.0):
+        self._message, self._message_until = text, time.perf_counter() + seconds
+
+    # ------------------------------------------------------------------ keadaan
+    def inputs(self):
         try:
-            a, b = int(self.v_start.get()), int(self.v_goal.get())
-            A, B = self.cps[a], self.cps[b]
-        except (ValueError, IndexError, KeyError):
-            self._set_status("Gagal")
-            self.hint.config(text="ID checkpoint tidak valid.")
-            return
-        if self.worker.busy:
-            return
-        method, seed = self.v_method.get(), int(self.v_seed.get())
-        weights = weight_set(self.v_w.get())
-        P, full = self.P, self.full
-        self._init_axes()
-        self.playing, self.path, self.sim, self.lr, self.obstacles = False, None, None, None, []
-        self.hist, self.iter_total, self.trace, self.J_ps = [], 0, [], None
-        for v in self.metric_vars.values():
-            v.set("–")
-        self._update_sub(f"{A.name} → {B.name}")
-        self._set_status("Mencari")
-        self.t0 = time.perf_counter()
+            seed = int(self.v_seed.get())
+        except ValueError:
+            seed = 0
+        method = next(k for k, v in T.METHODS.items() if v == self.v_method.get())
+        return dict(start=self.places.index(self.v_start.get()), goal=self.places.index(self.v_goal.get()), method=method,
+                    weights=self.v_weights.get(), seed=seed)
 
-        def job(emit):
-            gm, ep, region = plan_region(full, P, (A.x, A.y), (B.x, B.y), 30.0)
-            if ep is None:
-                emit({"type": "error", "text": f"Tidak ada pose layak / checkpoint tidak terhubung ({region})."})
-                return
-            s, g, hh = ep
-            emit({"type": "map", "gm": gm, "start": s, "goal": g})
-            opt = None
-            for ev in plan_iter(P, gm, s, g, method=method, seed=seed, weights=weights, heuristic=hh,
-                                progress_every=250):
-                if ev["type"] == "pso_start":
-                    opt = ev["pso"]
-                    emit({"type": "pso_start", "J_ps": None, "ps": ev["ps"],
-                          "K": P.pso.K_max * len(opt.windows)})
-                elif ev["type"] == "pso":
-                    xs, ys, nx, ny = [], [], [], []
-                    for j, blk in enumerate(opt.blocks):
-                        if opt.optimizable[j]:
-                            X = ev["X"] if j == ev["block"] else opt.X[j]
-                            x, y, _, _ = (v[0] for v in opt.curve(j, X[None], ds=0.2))
-                            nd = opt.nodes(j, X[None])[0]
-                            nx += list(nd[:, 0])
-                            ny += list(nd[:, 1])
-                        else:
-                            a_, b_ = blk.p0_slice
-                            x, y = opt.p0.x[a_:b_ + 1], opt.p0.y[a_:b_ + 1]
-                        xs += list(x) + [np.nan]
-                        ys += list(y) + [np.nan]
-                    ev = {k: v for k, v in ev.items() if k not in ("X", "nodes")}
-                    ev.update(xy=(np.array(xs), np.array(ys)), nodes=(np.array(nx), np.array(ny)))
-                    emit(ev)
-                else:
-                    emit(ev)
-        self.worker.run(job)
+    def state(self):
+        if self.dead:
+            return "Gagal"
+        if not self.proc.ready:
+            return "Menyiapkan"
+        if self.planning:
+            return "Menghitung"
+        if self.failed:
+            return "Gagal"
+        if self.pb is None:
+            return "Siap"
+        if self.pb.holding or self.pb.phase == HELD:
+            return "HOLD"
+        if self.clock.pending or self._standing:
+            return "Merencanakan ulang"
+        if self.pb.phase == ARRIVED:
+            return "Tiba"
+        if self.playing:
+            return "Berhenti" if self.pb.phase == TURN else "Berjalan"
+        return "Siap" if self.pb.travelled == 0 else "Berhenti"
 
-    def replay(self):
-        if self.path is None:
-            return
-        self.sim = VehicleSim(self.P, self.path)
-        self.trace = []
-        self.playing = True
-        self.buttons["Jeda"].config(text="Jeda")
-        self._set_status("Berjalan")
+    def _main_text(self):
+        if self.dead:
+            return "Berhenti…"
+        if self.planning or not self.proc.ready:
+            return "Menghitung…" if self.planning else "Menyiapkan…"
+        if self.playing:
+            return "Jeda"
+        return "Rencanakan" if self.pb is None or self.inputs() != self.planned else "Putar"
+
+    def _hint_text(self):
+        if time.perf_counter() < self._message_until:
+            return self._message
+        if self.planning:
+            return "Rute sedang dihitung…"
+        if self.pb is None or (not self.playing and self.inputs() != self.planned):
+            return "Pilih lokasi awal dan tujuan, lalu tekan Rencanakan"
+        if self._stuck:
+            return "Kendaraan tertahan dan tidak ada rute baru. Tekan Ulangi untuk mulai lagi"
+        if self.pb.phase == ARRIVED:
+            return "Kendaraan sampai di tujuan. Tekan Putar untuk melihat lagi"
+        if not self.playing:
+            return "Tekan Putar untuk menjalankan kendaraan. " + T.HINT
+        return T.HINT + ". Putar roda mouse untuk zoom, seret untuk menggeser"
+
+    def _refresh(self):
+        """Teks dan legenda diperbarui 10 kali per detik, terpisah dari animasi."""
+        text = self._main_text()
+        if self.main_btn.cget("text") != text:
+            self.main_btn.config(text=text)
+        self.main_btn.state(["disabled" if text.endswith("…") or (text == "Putar" and self._stuck) else "!disabled"])
+        hint = self._hint_text()
+        if self.hint.cget("text") != hint:
+            self.hint.config(text=hint)
+        state, pb = self.state(), self.pb
+        if pb is None:
+            self.status.set(state)
+        else:
+            why = "memutar roda" if pb.phase == TURN and self.playing else pb.reason() if self.playing else None
+            u = pb.u if self.playing else 0.0
+            self.status.set(state, T.num(u, 2, "m/s") + (f" ({why})" if why else ""), f"{T.num(pb.travelled, 1)} / {T.num(pb.total, 1, 'm')}",
+                            T.num(self.clock.t, 1, "s"), pb.travelled / max(pb.total, 1e-9))
+        if self._layers_dirty:
+            self._layers_dirty = False
+            (self.full_legend if self.is_full else self.legend).refresh()
+
+    # ------------------------------------------------------------------ aksi
+    def _shortcut(self, e, fn):
+        if e.widget.winfo_class() not in ("TEntry", "Entry", "TSpinbox"):
+            fn()
+
+    def main_action(self):
+        text = self._main_text()
+        if text == "Rencanakan":
+            self.plan()
+        elif text in ("Putar", "Jeda"):
+            self.toggle_play()
 
     def toggle_play(self):
-        if self.sim is None:
+        if self.pb is None or self.planning or self._stuck:
+            return
+        if self.pb.phase == ARRIVED:
+            self.restart()
             return
         self.playing = not self.playing
-        self.buttons["Jeda"].config(text="Jeda" if self.playing else "Lanjut")
 
-    def reset(self):
-        """Hapus rintangan tambahan dan rencanakan ulang rute yang sama."""
-        self.plan()
+    def set_speed(self, u):
+        if abs(self.v_speed.get() - u) > 1e-9:
+            self.v_speed.set(u)
+        if self.pb is not None:
+            self.pb.u_set = float(u)
+
+    def set_factor(self, k):
+        self.clock.factor = float(k)
+        self.v_factor.set(str(float(k)))
+
+    def _set_limit(self):
+        if self.pb is not None:
+            self.pb.limit = bool(self.v_limit.get())
+
+    def plan(self):
+        if not self.proc.ready or self.planning:
+            return
+        self.planned = self.inputs()
+        self.pb = self.path0 = None
+        self.playing, self.planning, self.failed = False, True, False
+        self._reset_run()
+        self.view.clear()
+        self.chart.clear()
+        self.metrics.clear()
+        self.set_page("grafik")                                      # layar pendek: lihat PSO bekerja, lalu metriknya
+        A, B = self.cps[self.planned["start"]], self.cps[self.planned["goal"]]
+        self.sub.config(text=self.f.text(f"Kampus Indralaya • konfigurasi {planner_name()} • {A.name} → {B.name}"))
+        self.proc.send("plan", **self.planned)
+
+    def _reset_run(self):
+        self.clock.finish()
+        self.clock.t = 0.0
+        self._result = self._check = None
+        self._stuck = self._standing = False
+
+    def restart(self):
+        """Ulangi: kembali ke awal dengan rencana pertama, tanpa rintangan baru dan tanpa menghitung ulang."""
+        if self.path0 is None or self.planning:
+            return
+        self.proc.send("reset")
+        self._reset_run()
+        self.view.clear_obstacles()
+        self.view.set_segment([], [])
+        self._load_route()
+        self.playing = True
+
+    def _load_route(self):
+        p = self.path0
+        self.pb = Playback(self.P, p, self.prm, u_set=self.v_speed.get(), limit=bool(self.v_limit.get()))
+        self.view.set_vehicle(self.pb)
+        self._path_metrics(p)
+        self.metrics.set("periksa", T.check_text(self._first_check))
+        self.metrics.set("jarak", T.clearance(self._first_check))
+        self.metrics.set("replan", "–")
+        self.metrics.set("t_ulang", "–")
 
     def random_pair(self):
-        ids = list(range(len(self.cps)))
-        for _ in range(200):
-            a, b = self.rng.choice(ids, 2, replace=False)
-            d = math.hypot(self.cps[a].x - self.cps[b].x, self.cps[a].y - self.cps[b].y)
-            if 20.0 <= d <= 80.0:
-                self.v_start.set(str(a))
-                self.v_goal.set(str(b))
+        if self.planning:
+            return
+        for _ in range(300):
+            a, b = (int(v) for v in self.rng.choice(len(self.cps), 2, replace=False))
+            if 20.0 <= math.hypot(self.cps[a].x - self.cps[b].x, self.cps[a].y - self.cps[b].y) <= 80.0:
+                self.v_start.set(self.places[a])
+                self.v_goal.set(self.places[b])
                 self.plan()
                 return
 
     def save(self):
         out = Path("out/live")
         out.mkdir(parents=True, exist_ok=True)
-        name = f"{self.v_start.get()}_{self.v_goal.get()}_{self.v_method.get()}_s{self.v_seed.get()}"
-        self.fig.savefig(out / f"{name}_peta.png", dpi=150)
-        self.fig2.savefig(out / f"{name}_konvergensi.png", dpi=150)
-        if self.path is not None:
-            self.path.to_csv(out / f"{name}.csv")
-            self.path.to_json(out / f"{name}.json")
-        self.hint.config(text=f"Tersimpan di {out / name}_*")
+        q = self.planned or self.inputs()
+        name = f"{q['start']}_{q['goal']}_{q['method']}_s{q['seed']}"
+        self.view.fig.savefig(out / f"{name}_peta.png", dpi=150)
+        self.chart.fig.savefig(out / f"{name}_biaya.png", dpi=150)
+        if self.pb is not None:
+            self.pb.path.to_csv(out / f"{name}.csv")
+            self.pb.path.to_json(out / f"{name}.json")
+        self._say(f"Tersimpan di {out.resolve()}", 8.0)
 
-    def toggle_follow(self):
-        self.follow = not self.follow
-        self.buttons["Perbesar"].config(text="Perkecil" if self.follow else "Perbesar")
-        if not self.follow and hasattr(self, "view"):
-            self.ax.set_xlim(*self.view[:2])
-            self.ax.set_ylim(*self.view[2:])
-            self._redraw()
-
-    def toggle_circles(self):
-        self.show_circles = not self.show_circles
-
-    def toggle_full(self):
-        self.root.attributes("-fullscreen", not bool(self.root.attributes("-fullscreen")))
-
-    # ------------------------------------------------------- rintangan + replan
-    def _on_click(self, e):
-        if e.inaxes is not self.ax or e.button != 1 or self.lr is None or self.worker.busy:
+    # ------------------------------------------------------------------ rintangan dan perencanaan ulang
+    def add_obstacle(self, x, y):
+        """Klik peta: rintangan baru O_new. Perhitungan berjalan di proses lain, kendaraan tetap maju di jalur lama."""
+        pb = self.pb
+        if pb is None or self.planning:
+            self._say("Rencanakan rute dulu, baru tambahkan rintangan")
             return
-        if self.ax.get_navigate_mode() is not None:
+        if self.clock.pending or self.proc.busy or self._standing:
+            self._say("Tunggu perencanaan ulang selesai")
             return
-        self.add_obstacle(e.xdata, e.ydata, float(self.v_rad.get()))
+        if pb.phase in (ARRIVED, HELD) or pb.holding:
+            self._say("Kendaraan sudah berhenti. Tekan Ulangi untuk mulai lagi")
+            return
+        r = float(self.v_radius.get())
+        cx, cy, _ = pb.pose()
+        if math.hypot(x - cx, y - cy) < r + abs(self.P.body_rear_x) + 0.3:
+            self._say("Terlalu dekat dengan kendaraan. Klik lebih jauh")
+            return
+        self.view.add_obstacle(x, y, r)
+        self._standing = pb.travelled == 0 and pb.u == 0 and not self.playing
+        vehicle = self._snapshot()
+        if not self._standing:
+            self.playing = True                                      # rintangan muncul saat kendaraan berjalan
+            self.clock.begin(time.perf_counter())
+        self.metrics.set("replan", "Menghitung…")
+        self.proc.send("obstacle", obstacles=[(x, y, r)], vehicle=vehicle, strategy=self.v_strategy.get(),
+                       budget=float(self.v_budget.get()), seed=self.planned["seed"])
 
-    def add_obstacle(self, x, y, r):
-        ob = (float(x), float(y), r)
-        self.obstacles.append(ob)
-        c = Circle(ob[:2], r, fc="#c0392b", ec="#7b1d14", alpha=0.85, zorder=4)
-        ring = Circle(ob[:2], r + self.P.env.rho + self.P.env.d_margin, fc="none", ec="#c0392b", ls=":",
-                      lw=0.8, zorder=4)
-        self.ax.add_patch(c)
-        self.ax.add_patch(ring)
-        self._set_status("Perencanaan ulang")
-        lr, sim = self.lr, self.sim
-        lr.strategy = self.v_rp.get()
-        lr.budget = float(self.v_bud.get())
-        lr.seed = int(self.v_seed.get())
+    def _snapshot(self):
+        """Keadaan kendaraan untuk perencana, yang memajukannya sendiri selama perhitungan."""
+        import copy
+        pb = copy.copy(self.pb)
+        pb._delta = pb._delta.copy()
+        if self._standing:
+            pb.u_set = 0.0
+        return pb
 
-        def job(emit):
-            out = lr.on_obstacles([ob], sim.pose if sim else (lambda: (self.path.x[0], self.path.y[0], 0)))
-            emit({"type": "replan", "out": out})
-        self.worker.run(job)
+    def _apply_result(self):
+        ev, pb = self._result, self.pb
+        self._result = None
+        self.applied_at = self.clock.t
+        self.clock.finish()
+        self._standing = False
+        self.last_t_rep = ev["t_rep"]
+        self.metrics.set("t_ulang", T.num(ev["t_rep"], 3, "s"))
+        text = T.replan_text(ev["action"])
+        self.metrics.set("replan", text)
+        if ev["status"] == OK:
+            if ev["path"] is not None:
+                pb.set_path(ev["path"], offset=ev["offset"] if ev["type"] == "replan" else pb.s)
+                self.view.dim_p0()
+                self.view.set_segment(*(ev.get("segment") or ([], [])))
+                self._path_metrics(ev["path"])
+                if self._check:
+                    self._show_check(self._check)
+            self._say(text)
+        elif ev["type"] == "replan":
+            pb.hold()
+            self._say(text, 8.0)
+        else:
+            self._stuck, self.playing, self._message_until = True, False, 0.0
 
     def _recover(self):
-        lr, sim, method = self.lr, self.sim, self.v_method.get()
-        self._set_status("Pemulihan R8")
+        """R8: setelah berhenti, cari rute dari posisi berhenti ke tujuan pada peta terbaru."""
+        self.clock.begin(time.perf_counter())
+        self._say("Kendaraan berhenti. Mencari rute baru dari posisi ini…", 60.0)
+        self.proc.send("recover", pose=self.pb.pose(), method=self.planned["method"])
 
-        def job(emit):
-            t = time.perf_counter()
-            out = lr.recover(sim.pose(), method=None if method == "P" else method)      # P: ikuti config (replan.r8)
-            emit({"type": "recover", "out": out, "t": time.perf_counter() - t})
-        self.worker.run(job)
+    def _path_metrics(self, path):
+        st = np.flatnonzero(path.stop)
+        self.view.set_stops(path.x[st], path.y[st])
+        first = self.path0.length
+        same = path is self.path0
+        self.metrics.set("panjang", T.num(first if same else self.pb.total, 2, "m") + ("" if same else f" (semula {T.num(first, 2, 'm')})"))
+        self.metrics.set("lengkung", T.curvature(float(np.abs(path.kappa).max())))
+        self.metrics.set("henti", str(len(st)))
 
-    # ------------------------------------------------------------- event loop
-    def _poll(self):
-        dirty = False
-        try:
-            for _ in range(200):
-                ev = self.worker.q.get_nowait()
-                self._handle(ev)
-                dirty = True
-        except queue.Empty:
-            pass
-        if dirty:
-            self._redraw()
-            self.canvas2.draw_idle()
-        self.root.after(40, self._poll)
+    def _show_check(self, check):
+        self.metrics.set("periksa", T.check_text(check))
+        self.metrics.set("jarak", T.clearance(check))
 
+    # ------------------------------------------------------------------ kejadian dari proses perencana
     def _handle(self, ev):
         t = ev["type"]
-        P = self.P
         if t == "map":
-            self.gm, self.start_pose, self.goal_pose = ev["gm"], ev["start"], ev["goal"]
-            self._show_map(self.gm)
-            self.l_start.set_data([ev["start"][0]], [ev["start"][1]])
-            self.l_goal.set_data([ev["goal"][0]], [ev["goal"][1]])
-            self._fit_view([ev["start"][:2], ev["goal"][:2]], pad=25.0)
+            self.view.set_route(ev["start"], ev["goal"])
+            self.view.fit(25.0)
         elif t == "progress":
-            pts = ev["explored"]
-            if len(pts):
-                x, y = self.l_exp.get_data()
-                self.l_exp.set_data(np.r_[x, pts[:, 0]], np.r_[y, pts[:, 1]])
-            self._iter_text(ev["expansions"], P.search.N_max, "Ekspansi")
+            if len(ev["explored"]):
+                self.view.add_search(ev["explored"])
         elif t == "p0":
-            p0 = ev["path"]
-            self.p0 = p0
-            self.l_p0.set_data(p0.x, p0.y)
-            self._fit_view(np.c_[p0.x, p0.y])
-            self._metric("Ekspansi Hybrid A*", f"{ev['search'].expansions} ({ev['search'].reason})")
-            if self.v_method.get() != "B0":
-                self._set_status("Optimasi PSO")
+            self.view.set_p0(ev["path"].x, ev["path"].y)
+            if not self.view.follow:
+                self.view.fit()
         elif t == "pso_start":
-            self.K_total = ev["K"]
-            self.l_g.set_data(ev["ps"].x, ev["ps"].y)
+            self.view.set_g(*ev["xy"])
         elif t == "pso":
-            self.iter_total += 1
-            self.hist.append((self.iter_total, ev["J"] if ev["feasible"] else np.nan, ev["feasible"]))
-            self.l_g.set_data(*ev["xy"])
-            self.l_nodes.set_data(*ev["nodes"])
-            h = np.array(self.hist, dtype=float)
-            self.l_J.set_data(h[:, 0], h[:, 1])
-            bad = h[:, 2] == 0
-            fin = h[~bad, 1]
-            top = np.nanmax(fin) if len(fin) else 1.0
-            self.l_inf.set_data(h[bad, 0], np.full(bad.sum(), top))
-            self._conv_limits()
-            self._iter_text(self.iter_total, self.K_total)
-            self.status.config(text=f" Optimasi PSO • jendela {ev['window'] + 1}/{ev['n_windows']} ")
+            self.view.set_g(*ev["xy"])
+            self.view.set_nodes(*ev["nodes"])
+            self.chart.add(ev["J"] if ev["feasible"] else np.nan, ev["feasible"])
         elif t == "done":
-            self._on_plan_done(ev["result"])
-        elif t == "replan":
-            self._on_replan(ev["out"])
-        elif t == "recover":
-            out = ev["out"]
-            self._metric("Perencanaan ulang", f"R8: {out.action}{' lewat ' + out.r8 if out.r8 else ''} ({ev['t']:.2f} s)".replace(".", ","))
-            if out.status == OK:
-                self._replace_route(out.path)
-                self.sim.resume(out.path)
-                self.playing = True
-                self._set_status("Berjalan")
+            self._planned(ev)
+        elif t in ("replan", "recover"):
+            self._result, self._check = ev, None
+            if self._standing:
+                self._apply_result()
             else:
-                self._set_status("HOLD")
-        elif t == "error":
-            self._set_status("Gagal")
-            self.hint.config(text=ev["text"])
+                self.clock.result(ev["t_rep"])
+        elif t == "check":
+            self._check = ev["check"]
+            if self._result is None:                                 # jalurnya sudah dipakai
+                self._show_check(ev["check"])
+        elif t in ("error", "fatal"):
+            self.failed, self.planning, self.playing = self.pb is None, False, self.playing and self.pb is not None
+            self.clock.finish()
+            self._standing = False
+            self.dead = self.dead or t == "fatal"
+            self._say(ev["text"], math.inf if self.dead else 15.0)
+        elif t == "idle":
+            self.planning = False
 
-    def _set_path(self, path):
-        self.path = path
-        self.l_path.set_data(path.x, path.y)
-        st = np.flatnonzero(path.stop)
-        self.l_stop.set_data(path.x[st], path.y[st])
-        self._metric("Panjang jalur", f"{path.length:.2f} m".replace(".", ","))
-        self._metric("κ maks", f"{np.abs(path.kappa).max():.3f} 1/m".replace(".", ","))
-        self._metric("Tanda henti", f"{len(st)}")
-
-    def _replace_route(self, path):
-        """Jalur baru dari R6/R8: rencana awal (P0, G) diredupkan, validator dibaca ulang pada peta terbaru."""
-        self.l_g.set_data([], [])
-        self.l_nodes.set_data([], [])
-        self.l_p0.set_alpha(0.35)
-        self._set_path(path)
-        v = validate(path, self.P, self.gm)
-        self._metric("Validator", "lolos" if v.ok else ", ".join(v.kinds()))
-        self._metric("Clearance min d_k", self._clear_text(v))
-
-    @staticmethod
-    def _clear_text(v):
-        d = v.d_min_poly if math.isfinite(v.d_min_poly) else float(np.min(v.d_circle))
-        src = "poligon" if math.isfinite(v.d_min_poly) else "lingkaran"
-        return f"{d:.3f} m ({src})".replace(".", ",", 1)
-
-    def _conv_limits(self):
-        """Skala sumbu J mengikuti J(G) dan J(Ps); J(P0) ditulis di legenda bila di luar skala."""
-        vals = [h[1] for h in self.hist if np.isfinite(h[1])]
-        if self.J_ps is not None and np.isfinite(self.J_ps):
-            vals.append(self.J_ps)
-        if not vals:
+    def _planned(self, ev):
+        J = ev["J"]
+        self.metrics.set("t_cari", f"{T.num(ev['t_search'], 3, 's')} ({ev['expansions']} titik)")
+        self.metrics.set("t_opt", T.num(ev["t_pso"], 3, "s"))
+        self.metrics.set("t_total", T.num(ev["t_total"], 3, "s"))
+        if "G" in J:
+            self.metrics.set("biaya", T.cost(J["P0"], J["G"]))
+            self.metrics.set("deviasi", T.num(ev["deviation"], 3, "m"))
+        elif "P0" in J:
+            self.metrics.set("biaya", T.num(J["P0"], 4))
+        self.chart.finish(J.get("P0"), J.get("P_s"))
+        self.set_page("metrik")
+        self.view.set_g([], [])
+        self.view.set_nodes([], [])
+        if ev["status"] != OK:
+            self.failed = True
+            self.metrics.set("jalur", "Tidak ada yang layak")
+            self._say("Tidak ada jalur yang lolos pemeriksaan untuk rute ini", 15.0)
             return
-        lo, hi = min(vals), max(vals)
-        pad = max(0.02 * hi, 0.1 * (hi - lo), 1e-3)
-        self.ax2.set_ylim(lo - pad, hi + pad)
-        self.ax2.set_xlim(0, max(self.iter_total, 1) + 1)
+        self.metrics.set("jalur", T.candidate(ev["chosen"], ev["failsafe"]))
+        self.path0, self._first_check = ev["path"], ev["check"]
+        self._load_route()
+        if getattr(self, "autoplay", False):
+            self.playing = True
 
-    def _on_plan_done(self, res):
-        P = self.P
-        t = res.t_total
-        J = res.J
-        f = lambda k: f"{J[k]:.4f}".replace(".", ",") if k in J else "–"  # noqa: E731
-        self._metric("J(P0) / J(Ps) / J(G)", f"{f('P0')} / {f('P_s')} / {f('G')}")
-        self._metric("t_search / t_PSO / t_global",
-                     f"{res.t_search:.2f} / {res.t_pso:.2f} / {t:.2f} s".replace(".", ","))
-        if res.search is not None:
-            self._metric("Ekspansi Hybrid A*", f"{res.search.expansions} ({res.search.reason})")
-        if not math.isnan(res.deviation_ps_p0):
-            self._metric("Deviasi Ps ke P0", f"{res.deviation_ps_p0:.3f} m".replace(".", ","))
-        if "P0" in J:
-            self.h_p0.set_ydata([J["P0"]] * 2)
-            self.h_p0.set_label(f"J(P0) = {J['P0']:.4f}".replace(".", ","))
-        if "P_s" in J:
-            self.J_ps = J["P_s"]
-            self.h_ps.set_ydata([J["P_s"]] * 2)
-            self.h_ps.set_label(f"J(Ps) = {J['P_s']:.4f}".replace(".", ","))
-        self._conv_limits()
-        self.ax2.legend(fontsize=7.5, loc="upper right")
-        if res.status != OK:
-            self._set_status("HOLD")
-            self._metric("Kandidat terkirim", f"tidak ada ({res.reason})")
-            return
-        v = res.validation[res.chosen]
-        self._metric("Kandidat terkirim", res.chosen + (" (fail-safe)" if res.failsafe else ""))
-        self._metric("Validator", "lolos" if v.ok else ", ".join(v.kinds()))
-        self._metric("Clearance min d_k", self._clear_text(v))
-        self._set_path(res.path)
-        self.l_nodes.set_data([], [])
-        self.lr = LocalReplanner(P, self.gm, res.path, self.goal_pose, self.v_rp.get(), int(self.v_seed.get()),
-                                 budget=float(self.v_bud.get()))
-        self._set_status("OK")
-        self.root.after(600, self.replay)
+    # ------------------------------------------------------------------ putaran utama
+    def _advance(self, dt, now):
+        pb, clock = self.pb, self.clock
+        want = min(dt, self.prm.dt_max)
+        got = clock.grant(want, now)
+        pb.advance(got)
+        if clock.due():
+            self._apply_result()
+            if self.playing:                                         # sisa interval frame ini di jalur baru
+                pb.advance(clock.grant(max(want - got / clock.factor, 0.0), now))
+        if pb.phase == HELD and not clock.pending and not self._stuck:
+            self._recover()
+        if pb.phase == ARRIVED and not clock.pending:
+            self.playing = False
 
-    def _on_replan(self, out):
-        self._metric("t_rep terakhir", f"{out.t_rep:.3f} s".replace(".", ","))
-        self._metric("Perencanaan ulang", out.action)
-        if out.status == OK:
-            if out.path is not None:
-                self._replace_route(out.path)
-                self.sim.resume(out.path)
-                if out.segment is not None:
-                    self.ax.plot(out.segment.x, out.segment.y, c="#2f6db5", lw=1.4, zorder=3)
-            self._set_status("Berjalan" if self.playing else "OK")
-        else:
-            self._set_status("HOLD")
-            if self.sim is not None:
-                self.sim.hold()
-        self._show_map(self.gm)
-
-    # ------------------------------------------------------------- animasi
     def _tick(self):
-        dt = 0.05
-        sim = self.sim
-        if sim is not None and self.playing and not sim.stopped:
-            sim.advance(dt * float(self.v_speed.get()))
-            if sim.stopped:
-                if self.lr is not None and self.lr.status != OK:
-                    self._recover()
-                else:
-                    end = (self.path.x[-1], self.path.y[-1])
-                    if math.hypot(end[0] - self.goal_pose[0], end[1] - self.goal_pose[1]) < 0.5:
-                        self._set_status("Tercapai")
-        if sim is not None:
-            self._draw_vehicle()
-            self._redraw()
-        self.root.after(int(dt * 1000), self._tick)
+        """Satu frame. Galat dilaporkan dan animasi dijeda, tetapi antarmuka tetap hidup."""
+        if self.closed:
+            return
+        now = time.perf_counter()
+        busy = False
+        try:
+            busy = self._frame(now)
+        except Exception as exc:
+            traceback.print_exc()
+            self.playing = False
+            self._say(f"Galat: {exc}. Tekan Ulangi atau Rencanakan", 30.0)
+        spent = (time.perf_counter() - now) * 1e3
+        self._jobs = self.root.after(max(1, int((self.prm.frame_ms if busy else 40) - spent)), self._tick)
 
-    def _draw_vehicle(self):
-        sim, P = self.sim, self.P
-        x, y, th = sim.pose()
-        k = min(sim.index(), len(sim.path) - 1)
-        polys = footprint_polygons(x, y, th, sim.path.delta[k], P.vehicle)
-        for patch, poly in zip(self.body, polys):
-            patch.set_xy(np.asarray(poly.exterior.coords))
-            patch.set_visible(True)
-        for c, (cx, cy) in zip(self.circles, circle_centers(x, y, th, P.env.circle_x).reshape(-1, 2)):
-            c.center = (cx, cy)
-            c.set_visible(self.show_circles)
-        self.trace.append((x, y))
-        tr = np.array(self.trace)
-        self.l_trace.set_data(tr[:, 0], tr[:, 1])
-        if self.follow:
-            self.ax.set_xlim(x - 12, x + 12)
-            self.ax.set_ylim(y - 9, y + 9)
-        if self.playing and not sim.stopped and self.status.cget("text").strip() == "OK":
-            self._set_status("Berjalan")
-        s_tot = sim.path.s[-1]
-        self.iter_lbl.config(text=f"s {sim.s:.1f} / {s_tot:.1f} m • u {sim.speed:.1f} m/s".replace(".", ","))
+    def _frame(self, now):
+        dt, self._last = now - self._last, now
+        for ev in self.proc.poll():
+            self._handle(ev)
+        moving = self.playing and self.pb is not None
+        if moving:
+            self._advance(dt, now)
+        if moving or self.view.due:
+            self.view.tick()
+            if self.on_frame:
+                self.on_frame(now)
+        if now - self._last_ui >= 0.1:
+            self._last_ui = now
+            self._refresh()
+        return moving or self.view.due
+
+    def close(self):
+        if self.closed:
+            return
+        self.closed = True
+        self.root.after_cancel(self._jobs)
+        self.proc.close()
+        self.root.destroy()
+
+
+class _KeyVar:
+    """Pilihan yang tampil sebagai kalimat tetapi dibaca sebagai kode (mis. "RP2")."""
+
+    def __init__(self, root, names, key):
+        self.names, self.var = names, tk.StringVar(root, names[key])
+
+    def get(self):
+        return next(k for k, v in self.names.items() if v == self.var.get())
+
+    def set(self, key):
+        self.var.set(self.names[key])
 
 
 def main(argv=None):
     import argparse
-    ap = argparse.ArgumentParser(description="Antarmuka live perencana Hybrid A*-PSO")
+    import os
+    ap = argparse.ArgumentParser(description="Antarmuka simulasi perencana Hybrid A*-PSO")
     ap.add_argument("--start", type=int, default=45)
     ap.add_argument("--goal", type=int, default=23)
-    ap.add_argument("--method", choices=["P", "B3", "B0"], default="P")
+    ap.add_argument("--method", choices=list(T.METHODS), default="P")
     ap.add_argument("--seed", type=int, default=1)
-    ap.add_argument("--auto", action="store_true", help="langsung rencanakan saat dibuka")
-    ap.add_argument("--snapshot", default=None,
-                    help="(uji) rencanakan, tambah satu rintangan, simpan tangkapan jendela lalu tutup")
+    ap.add_argument("--auto", action="store_true", help="langsung rencanakan dan jalankan saat dibuka")
     ap.add_argument("--config", default=None, help="final (default, metode yang dievaluasi), tuned (default lama), atau rev14 (angka naskah)")
+    ap.add_argument("--snapshot", default=None, help="jalankan contoh tanpa interaksi dan simpan tiga tangkapan layar ke berkas PNG ini")
     a = ap.parse_args(argv)
     if a.config:
-        import os
         os.environ["HAPSO_PLANNER"] = a.config
     root = tk.Tk()
     app = LiveApp(root, a.start, a.goal, a.method, a.seed)
-    if a.auto or a.snapshot:
-        root.after(300, app.plan)
     if a.snapshot:
-        _snapshot_script(root, app, a.snapshot)
+        root.after(200, _snapshot, root, app, a.snapshot)
+    if a.auto or a.snapshot:
+        app.autoplay = True
+
+        def begin():
+            if app.proc.ready:
+                app.plan()
+            else:
+                root.after(100, begin)
+        root.after(100, begin)
     root.mainloop()
 
 
-def _snapshot_script(root, app, path):
-    """Uji tanpa interaksi: tunggu jalur, biarkan kendaraan jalan, klik rintangan di depan, tangkap layar."""
-    state = {"phase": 0, "t": time.perf_counter()}
+def _snapshot(root, app, path, phase=0):
+    """Contoh tanpa interaksi: rute 45-23 berjalan, rintangan baru 14 m di depan, lalu sampai tujuan."""
+    from PIL import ImageGrab
 
     def grab(name):
-        from PIL import ImageGrab
-        root.update_idletasks()
+        root.update()
         x, y = root.winfo_rootx(), root.winfo_rooty()
-        img = ImageGrab.grab(bbox=(x, y, x + root.winfo_width(), y + root.winfo_height()))
-        img.save(name)
-        print("tangkapan:", name, flush=True)
+        file = path.replace(".png", f"_{name}.png")
+        ImageGrab.grab(bbox=(x, y, x + root.winfo_width(), y + root.winfo_height())).save(file)
+        print("tangkapan:", file, flush=True)
 
-    def step():
-        ph = state["phase"]
-        if ph == 0 and app.sim is not None and app.sim.s > 4.0:
-            grab(path.replace(".png", "_1_rencana.png"))
-            p = app.path
-            k = int(np.searchsorted(p.s, app.sim.s + 14.0))
-            app.add_obstacle(p.x[k] + 0.5 * math.cos(p.theta[k] + math.pi / 2),
-                             p.y[k] + 0.5 * math.sin(p.theta[k] + math.pi / 2), 0.5)
-            state.update(phase=1, t=time.perf_counter())
-        elif ph == 1 and not app.worker.busy and time.perf_counter() - state["t"] > 3.0:
-            grab(path.replace(".png", "_2_replan.png"))
-            state.update(phase=2, t=time.perf_counter())
-        elif ph == 2 and (time.perf_counter() - state["t"] > 25.0 or
-                          (app.sim is not None and app.sim.stopped and not app.worker.busy)):
-            grab(path.replace(".png", "_3_akhir.png"))
-            root.destroy()
-            return
-        if time.perf_counter() - state["t"] > 300:
-            grab(path.replace(".png", "_timeout.png"))
-            root.destroy()
-            return
-        root.after(200, step)
-    root.after(1000, step)
+    pb = app.pb
+    if phase == 0 and pb is not None and pb.s > 4.0:
+        grab("1_rencana")
+        k = int(np.searchsorted(pb.path.s, pb.s + 14.0))
+        app.v_radius.set(0.5)
+        app.add_obstacle(pb.path.x[k] - 0.5 * math.sin(pb.path.theta[k]), pb.path.y[k] + 0.5 * math.cos(pb.path.theta[k]))
+        phase = 1
+    elif phase == 1 and not app.clock.pending and not app.proc.busy and app.clock.t > app.applied_at + 1.0:
+        grab("2_replan")
+        app.set_factor(max(app.prm.factors))
+        phase = 2
+    elif phase == 2 and (pb.phase == ARRIVED or app._stuck):
+        grab("3_akhir")
+        app.close()
+        return
+    root.after(200, _snapshot, root, app, path, phase)
 
 
 if __name__ == "__main__":

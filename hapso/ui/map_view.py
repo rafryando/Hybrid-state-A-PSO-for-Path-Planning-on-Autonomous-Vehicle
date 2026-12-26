@@ -83,7 +83,7 @@ class MapView:
         nodes = line(2.2, "o", ms=4, mfc="white", mec="#f08a24")
         exp = line(1.0, ".", ms=2.5, c="#8fb8de", alpha=0.8)
         start = line(4.0, "s", ms=10, c="#2f6db5")
-        goal = line(4.0, "*", ms=19, c="#c0392b")
+        goal = line(4.0, "*", ms=15, c="#c0392b")
         stop = line(4.5, "o", ms=6.5, mfc="white", mec="#c0392b", mew=1.8)
         body = Polygon(np.zeros((4, 2)), closed=True, fc="#2e8b57", ec="#163f30", lw=1.4, alpha=0.75, zorder=6)
         wheels = [Polygon(np.zeros((4, 2)), closed=True, fc="#1b1b1b", ec="#000000", lw=0.6, zorder=6.1) for _ in range(4)]
@@ -229,7 +229,11 @@ class MapView:
             a.set_xy(np.column_stack(to_world(pts[:, 0], pts[:, 1], x, y, th)))
         for c, xy in zip(self.layers["lingkaran"].artists, circle_centers(x, y, th, self.P.env.circle_x).reshape(-1, 2)):
             c.center = tuple(xy)
-        self.layers["dilalui"].artists[0].set_data(*pb.trail())
+        done = self.layers["dilalui"]
+        before = done.has_data()
+        done.artists[0].set_data(*(pb.trail() if pb.travelled > 0 else ([], [])))
+        if done.has_data() != before:
+            self.on_layers()
         self.layers["jalur"].artists[0].set_data(*pb.ahead())
 
     # ------------------------------------------------------------ pandangan

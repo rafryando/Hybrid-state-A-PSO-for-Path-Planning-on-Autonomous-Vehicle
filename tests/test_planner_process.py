@@ -123,3 +123,18 @@ def test_proses_terpisah_mengabaikan_hasil_tugas_lama():
 def test_proses_perencana_tidak_memuat_tkinter():
     code = "import sys, hapso.ui.planner_process; print(any(m in sys.modules for m in ('tkinter', 'matplotlib')))"
     assert subprocess.run([sys.executable, "-c", code], capture_output=True, text=True).stdout.strip() == "False"
+
+
+def test_proses_yang_mati_dilaporkan():
+    p = PlannerProcess()
+    try:
+        p.send("plan", **ROUTE)
+        p._proc.kill()
+        p._proc.join(5)
+        events, t0 = [], time.perf_counter()
+        while not any(e["type"] == "fatal" for e in events) and time.perf_counter() - t0 < 3:
+            events += p.poll()
+        assert [e["type"] for e in events].count("fatal") == 1 and not p.busy
+        assert p.poll() == []                                                           # dilaporkan sekali saja
+    finally:
+        p.close()
