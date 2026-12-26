@@ -6,6 +6,7 @@ import numpy as np
 import pytest
 
 tk = pytest.importorskip("tkinter")
+from _tkinter import DONT_WAIT  # noqa: E402
 
 from hapso.sim.playback import ARRIVED, DRIVE  # noqa: E402
 
@@ -30,11 +31,20 @@ def app():
         a.close()
 
 
+def step(root, limit=0.05):
+    """Proses kejadian satu per satu seperti mainloop. root.update() baru kembali bila tidak ada lagi yang menunggu;
+    di komputer yang butuh lebih dari 16 ms per bingkai, ia baru kembali setelah kendaraan tiba di tujuan."""
+    t0 = time.perf_counter()
+    while root.tk.dooneevent(DONT_WAIT) and time.perf_counter() - t0 < limit:
+        pass
+    root.update_idletasks()
+
+
 def wait(a, cond, timeout=20.0, each=None):
     t0 = time.perf_counter()
     while not cond():
         assert time.perf_counter() - t0 < timeout, f"terlalu lama; keadaan: {a.state()}"
-        a.root.update()
+        step(a.root)
         if each:
             each()
         time.sleep(0.001)
@@ -43,7 +53,7 @@ def wait(a, cond, timeout=20.0, each=None):
 def spin(a, seconds, each=None):
     t0 = time.perf_counter()
     while time.perf_counter() - t0 < seconds:
-        a.root.update()
+        step(a.root)
         if each:
             each()
         time.sleep(0.0005)
@@ -309,7 +319,7 @@ def test_legenda_tidak_membuat_ulang_baris_yang_sama(app):
     fresh(app)
 
     def seen():
-        app.root.update()
+        step(app.root)
         rows = sorted((w for w in app.legend.inner.winfo_children() if w.winfo_ismapped()), key=lambda w: w.winfo_y())
         return rows, [r.winfo_children()[1].cget("text") for r in rows]
 
