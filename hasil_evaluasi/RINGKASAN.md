@@ -27,20 +27,36 @@ dan analisisnya dikunci di [`docs/rencana_evaluasi_akhir.md`](../docs/rencana_ev
 Metode final memakai pencarian, PSO, bobot W2, dan ε yang sama dengan evaluasi global, jadi hasil 182 instans G tetap berlaku (seed 0 metode P dijalankan
 ulang pada 98 instans G1, G3, G5: 98 identik).
 
+**L3–L5 berasal dari ulangan (`akhir/runs_r7.csv`, 5.796 run).** Evaluasi pertama memajukan k_b 2 m pada R7, sedangkan naskah sejauh s_rejoin sampai tujuan.
+Kode disamakan dengan naskah, lalu L3–L5 diulang untuk kelima strategi. L1 dan L2 tidak diulang karena tidak ada run yang mencapai R7. Aturan ulangan di-commit
+sebelum run pertama (`6924061`), tetapi **setelah** hasil pertama terlihat, jadi ini koreksi, bukan uji konfirmasi baru.
+
+| Dampak ulangan | Sebelum | Sesudah |
+|---|---|---|
+| Delapan klaim | terbukti semua | terbukti semua |
+| HOLD di L3, RP2 final / RP2 versi naskah (630 run) | 19 / 115 | 12 / 91 |
+| SR akhir L1–L4, RP2 final / RP2 versi naskah (126 instans) | 126 / 110 | 126 / 110 |
+| J_smooth RP2 versi naskah (1/m³) | 2,32 | 4,10 |
+| t_rep L5, RP2 final (median) | 0,055 s | 0,020 s |
+| p95 t_rep RP2 final | 0,981 s | 0,992 s |
+
+Kenaikan p95 **bukan** akibat R7: 607 run RP2 di L3 yang tidak memakai R7 di kedua berkas menjalankan kode yang sama, dan p95-nya juga naik dari 0,999 ke 1,009 s.
+Itu variasi waktu mesin.
+
 | Kriteria naskah | Hasil metode final | Status |
 |---|---|---|
 | 1. Nol pelanggaran kinematika | 0 dari 10.708 run yang mengirim jalur (L); 0 pada G | terpenuhi |
 | 2. d_min ≥ 0,3 m | minimum 0,346 m (L), 0,300 m (G) | terpenuhi |
 | 3. Median J P < B0 dan B1 | 0,225 vs 0,631 dan 0,615, p < 0,001 (G) | terpenuhi |
-| 4. p95 t_rep ≤ 1,0 s | 0,981 s pada run yang menghitung perbaikan | terpenuhi di container; belum diukur di laptop pengendali |
+| 4. p95 t_rep ≤ 1,0 s | 0,992 s [0,973; 1,004] pada run yang menghitung perbaikan | terpenuhi tipis di container; selang 95% melewati 1,0 s; belum diukur di laptop pengendali |
 | 5. Tidak mengirim jalur yang belum lolos | 0 jalur; 0 di L5 | terpenuhi |
 
 | Klaim terkunci | Hasil | Status |
 |---|---|---|
 | H1. Bagian jalur yang diganti lebih kecil | 50% vs RP0 dan RP1 94% (p < 0,001) | terbukti |
-| H2. Laju mundur lebih kecil daripada RP2 naskah | 20% vs 100% run (p < 0,001) | terbukti |
+| H2. Laju mundur lebih kecil daripada RP2 naskah | 21% vs 100% run (p < 0,001) | terbukti |
 | H3. SR akhir L1–L4 lebih tinggi | 126/126 vs RP0 113, RP1 113, RP2 naskah 110 (p < 0,001) | terbukti |
-| H4. t_rep lebih kecil daripada RP1 | 0,877 vs 0,968 s (p < 0,001) | terbukti |
+| H4. t_rep lebih kecil daripada RP1 | 0,888 vs 0,964 s (p < 0,001) | terbukti |
 
 ### Cara membaca klaim itu
 
@@ -49,16 +65,17 @@ ulang pada 98 instans G1, G3, G5: 98 identik).
 2. **H3 seluruhnya berasal dari L4 (13 dari 13 instans), jadi dari R8, bukan dari perbaikan segmen.** Di L1–L3 SR tanpa HOLD RP0, RP1, dan RP2 sama
    (84 dari 84 instans).
 3. **H4 kecil dan dipengaruhi tenggat.** RP1 dan RP2 memakai sisa t_bud untuk PSO, jadi keduanya menumpuk di dekat 1,0 s. RP0 tanpa PSO selesai dalam 0,098 s.
-   Yang lebih berarti: p95 RP1 1,021 s melewati target, p95 RP2 0,981 s tidak (eksploratif, Tabel 7).
-4. **Kriteria 4 tipis.** L3 sendiri melewati target: p95 1,008 s. Laptop yang sedikit lebih lambat bisa menggagalkannya.
+   Yang lebih berarti: p95 RP1 1,021 s melewati target, p95 RP2 0,992 s tidak (eksploratif, Tabel 7).
+4. **Kriteria 4 belum kokoh.** L3 sendiri melewati target: p95 1,014 s [1,002; 1,023]. Dua pengukuran dengan kode yang sama berbeda sekitar 0,01 s, sebesar
+   sisa margin. Laptop yang sedikit lebih lambat bisa menggagalkannya.
 
 ### Di mana RP2 kalah
 
 | Ukuran (median, L1 10/15 m, L2, L3) | RP2 final | RP1 | RP3 Field D* + DWA |
 |---|---|---|---|
-| Run dengan mundur | 20% | **7%** | **0%** |
-| Tambahan panjang (m) | 0,76 | **0,57** | **0,37** |
-| J_smooth (1/m³) | 1,39 | **0,14** | **0,78** |
+| Run dengan mundur | 21% | **7%** | **0%** |
+| Tambahan panjang (m) | 0,77 | **0,58** | **0,37** |
+| J_smooth (1/m³) | 1,42 | **0,13** | **0,78** |
 | Tanda henti | 1 | **0** | **0** |
 | Deviasi lateral maks (m) | **2,09** | 2,22 | 2,22 (tidak signifikan) |
 | % jalur diganti | **50** | 94 | 94 |
@@ -298,7 +315,8 @@ python -m scripts.setel_pembanding --jobs 4
 for f in inflasi global replan waktu heading; do python -m scripts.eval_pembanding --fase $f; done
 python -m scripts.analisis_pembanding && python -m scripts.grafik_pembanding
 # evaluasi akhir dengan metode final
-python -m scripts.evaluasi_akhir --fase jalan --jobs 3 && python -m scripts.evaluasi_akhir --fase analisis
+# runs.csv dibuat di commit d29fb97 (R7 maju 2 m); runs_r7.csv dengan kode sekarang
+python -m scripts.evaluasi_akhir --fase r7 --jobs 3 && python -m scripts.evaluasi_akhir --fase analisis
 # uji R8 pada instans baru
 python -m scripts.uji_r8 --fase jalan --jobs 4 && python -m scripts.uji_r8 --fase analisis && python -m scripts.grafik_uji_r8
 ```

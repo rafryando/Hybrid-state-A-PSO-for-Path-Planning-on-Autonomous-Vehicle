@@ -90,7 +90,8 @@ Default aplikasi sekarang `configs/planner_final.yaml` (bobot W2), sama dengan c
 
 Dibaca saat menyusun draf Subbab 3.2.2.6. Drafnya berupa berkas Word dengan perubahan terlacak dan tidak disimpan di repo ini.
 
-- **R7:** kode memajukan k_b 2 m per percobaan, naskah sejauh s_rejoin sampai tujuan. Hasil akhir sama (lihat ASSUMPTIONS); kode belum disamakan.
+- **R7:** kode semula memajukan k_b 2 m per percobaan, naskah sejauh s_rejoin sampai tujuan. Kode sudah disamakan dan L3–L5 diulang (`hasil_evaluasi/akhir/runs_r7.csv`);
+  semua klaim tetap terbukti. Tulis di Bab 4 bahwa ulangan ini koreksi setelah hasil terlihat.
 - **R8 dan [18]:** Subbab 3.3 menulis DWA tidak dibandingkan karena keluarannya perintah kecepatan. Alasan itu gugur bila Field D* + DWA dipakai sebagai cadangan
   R8. Di L4 Hybrid A* gagal dalam 10.000 ekspansi pada 21 dari 21 instans, jadi seluruh keberhasilan L4 berasal dari metode [18], bukan dari Hybrid A*-PSO.
 - **R3:** manuver S 1,5 m membutuhkan 4,5 m, bukan 4,0 m, bila laju kemudi 45°/s pada u_ref ikut dihitung.

@@ -65,3 +65,6 @@ Ditulis dan di-commit sebelum ulangan dijalankan. Ini **bukan** bagian rancangan
 - **Klaim** dan uji statistik tidak berubah. Klaim yang gugur dilaporkan gugur. RP2N sekarang mengikuti R7 naskah, jadi menjadi lawan yang lebih kuat.
 - **Kontrol.** RP0, RP1, dan RP3 tidak memakai R7. Selisih t_rep mereka antara kedua berkas menunjukkan beda kecepatan mesin.
 - **Tidak buta.** Uji pendahuluan (`hasil_evaluasi/tambahan/r7_naskah/`) sudah memperlihatkan arah hasil: di L3, HOLD RP2 14 vs 19 dari 630 run.
+
+**Hasil ulangan (ditulis sesudahnya).** Delapan klaim tetap terbukti; ringkasannya di `hasil_evaluasi/RINGKASAN.md`. RP1 ternyata kontrol waktu yang lemah karena t_rep-nya
+dibatasi tenggat. Sebagai gantinya dipakai run RP2 yang tidak mencapai R7 di kedua berkas (607 di L3); pemilihan kontrol ini eksploratif.
