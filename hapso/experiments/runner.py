@@ -201,7 +201,8 @@ def run_local(sc, prep, method, seed, P, audit=False, inst=None, cache=None, b5=
             if at_stop is not None:
                 at_stop(lr, sim.pose())
                 break
-            get, info = _r8_cache(cache if old is path0 and P.replan.r8_n_max is None else None, f"{sc['id']}_{sim.s:.1f}")
+            cap = P.replan.r8_n_max if ">" in lr.r8 else None          # pencarian berbatas punya kunci cache sendiri
+            get, info = _r8_cache(cache if old is path0 else None, f"{sc['id']}_{sim.s:.1f}" + (f"_n{cap}" if cap else ""))
             t0 = time.perf_counter()
             r8 = lr.recover(sim.pose(), get_search=get)
             t_r8 = time.perf_counter() - t0 + info["cached"]

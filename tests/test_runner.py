@@ -1,5 +1,6 @@
 """Fase 8: satu instans kecil per jenis, semua metode; hasil bisa dilanjutkan tanpa duplikasi."""
 import csv
+import pickle
 
 import pytest
 
@@ -60,3 +61,16 @@ def test_varian_strategi_dalam_satu_berkas(tmp_path, P):
     assert set(rows) == {"RP0", "N", "A"}
     assert float(rows["A"]["pct_ganti"]) > float(rows["N"]["pct_ganti"]) and float(rows["RP0"]["pct_ganti"]) > float(rows["A"]["pct_ganti"])
     assert float(rows["N"]["galat_pos"]) <= P.env.r_m + 1e-6                # diukur ke titik sambung, bukan ke tujuan
+
+
+def test_cache_r8_berbatas_terpisah_dari_pencarian_penuh(tmp_path):
+    """Pencarian R8 berbatas ekspansi disimpan dengan kunci sendiri, dipakai ulang antar seed, dan waktunya tetap dihitung."""
+    Q = R.params("tuned", {"replan": {"r8_n_max": 2000}})
+    sc = next(s for s in S.load(groups=["L4"], split="tuning"))
+    prep = R.prepare_local(sc, Q)
+    a = R.run_local(sc, prep, "RP2", 0, Q, cache=tmp_path)
+    f = list(tmp_path.glob("r8_*"))
+    assert len(f) == 1 and f[0].stem.endswith("_n2000")
+    b = R.run_local(sc, prep, "RP2", 1, Q, cache=tmp_path)
+    t = pickle.loads(f[0].read_bytes()).time
+    assert a["status_akhir"] == b["status_akhir"] == "OK" and min(a["t_r8"], b["t_r8"]) > t > 0

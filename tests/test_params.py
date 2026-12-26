@@ -69,3 +69,12 @@ def test_config_aktif_rp2b_dan_config_eksperimen_tetap():
     assert v["tuned"].s_rejoin == 6.0 and v["evaluasi_sr10"].s_rejoin == 10.0
     assert all(v[n].replan.r8 == "P" and v[n].replan.s_rejoin_ref == "awal" and v[n].replan.b5 == {} for n in ("rev14", "evaluasi", "evaluasi_sr10"))
     assert v["evaluasi_sr10"].search == v["evaluasi"].search and v["evaluasi_sr10"].pso == v["evaluasi"].pso
+
+
+def test_config_final_gabungan_config_evaluasi_dan_replan_aktif():
+    """Metode final: pencarian, PSO, bobot, dan epsilon dari config evaluasi terkunci; perencanaan ulang sama dengan config aktif."""
+    from hapso.experiments.runner import baseline_config
+    from hapso.params import load_params, planner_config_path
+    f, e, t = (load_params(planner_yaml=planner_config_path(n)) for n in ("final", "evaluasi", "tuned"))
+    assert (f.env, f.search, f.pso, f.vehicle) == (e.env, e.search, e.pso, e.vehicle) and f.replan == t.replan
+    assert baseline_config("final") == baseline_config("pembanding")
