@@ -3,7 +3,8 @@
     python -m scripts.evaluasi_akhir --fase global     # pemeriksaan: perencanaan global identik dengan hasil_evaluasi/global
     python -m scripts.evaluasi_akhir --fase buat       # 147 instans baru (data/scenarios_akhir)
     python -m scripts.evaluasi_akhir --fase jalan      # 13.524 eksekusi, bisa dilanjutkan
-    python -m scripts.evaluasi_akhir --fase analisis   # tabel, uji, status klaim, grafik
+    python -m scripts.evaluasi_akhir --fase r7         # ulangan L3-L5 setelah langkah R7 disamakan dengan naskah (runs_r7.csv)
+    python -m scripts.evaluasi_akhir --fase analisis   # tabel, uji, status klaim, grafik (L3-L5 dari runs_r7.csv bila ada)
 """
 import argparse
 from pathlib import Path
@@ -20,11 +21,18 @@ SEED_AKHIR = 20261228
 FOLDER = S.ROOT / "data" / "scenarios_akhir"
 AKTIF = [("L1", "10 m"), ("L1", "15 m"), ("L2", "koridor"), ("L3", "dua")]          # run yang menghitung perbaikan
 VARIASI = [("L1", "5 m", 21), *((g, v, 21) for g, v in AKTIF), ("L4", "alternatif", 21), ("L5", "tertutup", 21)]
-VARIAN = {"RP2N": ("RP2", {"replan": {"s_rejoin_ref": "awal", "s_rejoin_min": 3.0, "rejoin_ke_tujuan": False, "r8": "P", "r8_n_max": None}})}
+VARIAN = {"RP2N": ("RP2", {"replan": {"s_rejoin_ref": "awal", "s_rejoin_min": 3.0, "rejoin_ke_tujuan": True, "r8": "P", "r8_n_max": None}})}
 LAWAN = ["RP0", "RP1", "RP2N", "RP3"]
 METODE = ["RP2", *LAWAN]
 NAMA = {"RP2": "RP2 final", "RP2N": "RP2 versi naskah", "RP0": "RP0 ulang penuh", "RP1": "RP1 ulang penuh + PSO", "RP3": "RP3 Field D* + DWA"}
 METRIK = {**REP, "laju_mundur": ("Laju mundur (%)", -1)}
+
+
+def gabung(lama, baru):
+    """Ganti semua run kelompok yang diulang (L3-L5) dengan ulangannya; ulangan harus lengkap."""
+    k, ganti = ["id", "method", "seed"], lama.group.isin(baru.group.unique())
+    assert set(map(tuple, lama.loc[ganti, k].to_numpy())) == set(map(tuple, baru[k].to_numpy())), "ulangan belum lengkap"
+    return pd.concat([lama[~ganti], baru], ignore_index=True)
 
 
 def siapkan(d):
@@ -103,7 +111,9 @@ def tambahan(d, t_bud, out, n=2000):
 def analisis(f, out, P):
     from scripts.grafik_evaluasi import NAMES, ecdf, pct_bars
     out.mkdir(parents=True, exist_ok=True)
-    d = pd.read_csv(f, low_memory=False)
+    d, r7 = pd.read_csv(f, low_memory=False), f.with_name("runs_r7.csv")
+    if r7.exists():
+        d = gabung(d, pd.read_csv(r7, low_memory=False))
     assert not d.duplicated(["id", "method", "seed"]).any() and set(d.method) == set(METODE)
     d = siapkan(d)
     C, X = uji(d)
@@ -174,7 +184,7 @@ def cek_global():
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--fase", required=True, choices=["global", "buat", "jalan", "analisis"])
+    ap.add_argument("--fase", required=True, choices=["global", "buat", "jalan", "r7", "analisis"])
     ap.add_argument("--jobs", type=int, default=3)
     ap.add_argument("--out", default="hasil_evaluasi/akhir")
     a = ap.parse_args()
@@ -183,8 +193,11 @@ def main():
         cek_global()
     elif a.fase == "buat":
         S.save(S.generate(SEED_AKHIR, VARIASI, prefix="akhir-", split="akhir"), FOLDER)
-    elif a.fase == "jalan":
-        R.execute(S.load(FOLDER), METODE, range(30), f, cfg=CFG, jobs=a.jobs, cache=Path("out/eval_cache/akhir"), variants=VARIAN, log=lambda *m: print(*m, flush=True))
+    elif a.fase in ("jalan", "r7"):
+        scs = S.load(FOLDER)
+        if a.fase == "r7":
+            scs, f = [s for s in scs if s["group"] in ("L3", "L4", "L5")], f.with_name("runs_r7.csv")
+        R.execute(scs, METODE, range(30), f, cfg=CFG, jobs=a.jobs, cache=Path("out/eval_cache/akhir"), variants=VARIAN, log=lambda *m: print(*m, flush=True))
     else:
         print("\n".join(analisis(f, f.parent / "tabel", R.params(CFG))))
 

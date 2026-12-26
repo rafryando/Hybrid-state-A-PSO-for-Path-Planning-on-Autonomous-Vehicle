@@ -133,7 +133,7 @@ class ReplanParams:
     s_rejoin_min: float
     eps_theta: float
     s_rejoin_ref: str = "awal"      # "awal": dari k_hit (naskah R3); "akhir": dari akhir ruas tertutup
-    rejoin_ke_tujuan: bool = False  # True: bila s_rejoin melewati ujung jalur, tujuan dicoba sebagai k_b sebelum HOLD
+    rejoin_ke_tujuan: bool = True   # bila s_rejoin melewati ujung jalur, tujuan dicoba sebagai k_b (naskah R7); False: langsung HOLD (uji sebelum 2026-12-26)
     r8: str = "P"                   # metode pemulihan R8 untuk RP2; rantai cadangan dipisah ">", mis. "P>B5"
     r8_n_max: int | None = None     # batas ekspansi Hybrid A* di R8 bila masih ada metode cadangan sesudahnya
     b5: dict = field(default_factory=dict)   # parameter Field D* + DWA untuk R8 (kunci DWAParams/B5Params); kosong = bawaan kode

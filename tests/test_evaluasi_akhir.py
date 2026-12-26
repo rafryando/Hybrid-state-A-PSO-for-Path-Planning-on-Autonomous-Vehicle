@@ -1,6 +1,7 @@
 """Penilaian klaim evaluasi akhir (data buatan)."""
 import numpy as np
 import pandas as pd
+import pytest
 
 from scripts import evaluasi_akhir as E
 
@@ -47,3 +48,14 @@ def test_klaim_gugur_satu_per_satu():
     d = data()
     d.loc[d.index[(d.method == "RP2") & (d.group == "L5")][0], "d_min_poly"] = 0.5
     assert not nilai(d)["A3"]
+
+
+def test_gabung_mengganti_seluruh_kelompok_yang_diulang():
+    """Run L3-L5 diganti utuh oleh ulangan R7; L1 dan L2 tidak tersentuh. Ulangan yang belum lengkap ditolak."""
+    lama = data().drop(columns=["var", "ok_rep", "ok_akhir", "aktif", "mundur", "laju_mundur"]).assign(t_rep=1.0)
+    baru = lama[lama.group.isin(["L3", "L4", "L5"])].assign(t_rep=2.0)
+    g = E.gabung(lama, baru)
+    assert len(g) == len(lama) and not g.duplicated(["id", "method", "seed"]).any()
+    assert (g[g.group.isin(["L1", "L2"])].t_rep == 1.0).all() and (g[~g.group.isin(["L1", "L2"])].t_rep == 2.0).all()
+    with pytest.raises(AssertionError):
+        E.gabung(lama, baru.iloc[1:])

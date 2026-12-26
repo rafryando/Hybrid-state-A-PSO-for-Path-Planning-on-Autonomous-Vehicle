@@ -52,3 +52,16 @@ A1–A3 diperiksa pada semua strategi. Semua metrik Tabel 3.10 dilaporkan untuk 
 - H3 menguji **sistem** RP2 + R8 baru. RP0 dan RP1 memakai R8 naskah, jadi keunggulan di L4 berasal dari R8, bukan dari perbaikan segmen.
 - Dari hasil sebelumnya diperkirakan RP2 kalah dari RP3 pada gerak mundur, tambahan panjang, J_smooth, dan tanda henti, dan kalah dari RP0 pada
   t_rep. Perkiraan ini ditulis di muka supaya tidak disembunyikan bila benar.
+
+## Perubahan setelah data terlihat: langkah R7 (2026-12-26)
+
+Ditulis dan di-commit sebelum ulangan dijalankan. Ini **bukan** bagian rancangan semula.
+
+- **Alasan.** Evaluasi pertama memakai kode yang memajukan k_b 2 m per kegagalan, dan RP2N tidak mencoba tujuan. Naskah pascasempro (R7) memajukan
+  k_b sejauh s_rejoin dan mencoba tujuan sebelum rute dinyatakan tertutup. Kode disamakan dengan naskah, bukan disetel ke hasil.
+- **Cakupan.** Di L1 dan L2 tidak ada run RP2 maupun RP2N yang mencapai R7, jadi 7.728 run itu tetap berlaku. L3, L4, dan L5 diulang untuk
+  **kelima** strategi (63 instans, 5.796 run), supaya waktu semua strategi diukur pada kondisi mesin yang sama. Instans, seed, dan config tidak berubah.
+- **Data.** Run lama tetap di `runs.csv`; ulangan di `runs_r7.csv`. Analisis memakai L1–L2 dari berkas pertama dan L3–L5 dari berkas kedua.
+- **Klaim** dan uji statistik tidak berubah. Klaim yang gugur dilaporkan gugur. RP2N sekarang mengikuti R7 naskah, jadi menjadi lawan yang lebih kuat.
+- **Kontrol.** RP0, RP1, dan RP3 tidak memakai R7. Selisih t_rep mereka antara kedua berkas menunjukkan beda kecepatan mesin.
+- **Tidak buta.** Uji pendahuluan (`hasil_evaluasi/tambahan/r7_naskah/`) sudah memperlihatkan arah hasil: di L3, HOLD RP2 14 vs 19 dari 630 run.

@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 
 from hapso.env.grid_map import OCCUPIED, GridMap
-from hapso.params import load_params
+from hapso.params import load_params, planner_config_path
 from hapso.path.validator import validate
 from hapso.planner import plan
 from hapso.replan.local import HOLD, OK, LocalReplanner
@@ -142,20 +142,31 @@ def test_akhir_ruas_tertutup_digabung_bila_berdekatan(P, road):
 
 
 def test_sambung_ke_tujuan_bila_melewati_ujung(P, road):
-    """Default: k_b melewati ujung jalur -> HOLD (R7 naskah). Opsi rejoin_ke_tujuan: tujuan dicoba sebagai titik sambung."""
+    """Naskah R7: tujuan ikut dicoba sebagai titik sambung sebelum rute dinyatakan tertutup, juga bila s_rejoin sudah melewati ujung jalur."""
     p = road[1]
-    for opsi in (False, True):
-        Q = with_ref(P, "akhir", 60.0)                          # pasti melewati ujung jalur
-        Q = dataclasses.replace(Q, replan=dataclasses.replace(Q.replan, rejoin_ke_tujuan=opsi))
-        lr, sim, clk, ob = setup(Q, road, lateral=1.5, d_hit=15, budget=1e9)
-        out = lr.on_obstacles([ob], sim.pose_fn(clk, 0.0))
-        if opsi:
-            assert out.status == OK and out.k["k_b"] == len(p) - 1 and validate(out.path, P, lr.gm).ok
-        else:
-            assert out.status == HOLD and out.action == "hold_r7_sampai_tujuan" and out.path is None
+    lr, sim, clk, ob = setup(with_ref(P, "akhir", 60.0), road, lateral=1.5, d_hit=15, budget=1e9)    # pasti melewati ujung jalur
+    out = lr.on_obstacles([ob], sim.pose_fn(clk, 0.0))
+    assert out.status == OK and out.k["k_b"] == len(p) - 1 and validate(out.path, P, lr.gm).ok
 
 
-# ------------------------------------------------------------------ RP3: Field D* inkremental + DWA
+def test_tujuan_dicoba_menurut_bawaan():
+    """Config yang tidak menyebut opsi ini (mis. rev14) mengikuti naskah R7."""
+    assert load_params(planner_yaml=planner_config_path("rev14")).replan.rejoin_ke_tujuan
+
+
+@pytest.mark.parametrize("ref, s_min", [("awal", 3.0), ("akhir", 6.0)])
+def test_r7_maju_s_rejoin_sampai_tujuan(P, road, ref, s_min):
+    """Naskah R7: tiap kegagalan memajukan k_b sejauh s_rejoin; percobaan terakhir di tujuan, lalu rute tertutup."""
+    Q, p = with_ref(P, ref, s_min), road[1]
+    lr, sim, clk, _ = setup(Q, road, lateral=0.0, d_hit=15, budget=1e9)
+    out = lr.on_obstacles([__import__("shapely").box(41.0, 0.0, 42.0, 14.0)], sim.pose_fn(clk, 0.0))     # jalan tertutup penuh
+    bad = np.flatnonzero(lr._d(p) < P.env.d_margin)
+    sisa = p.s[-1] - p.s[bad[0] if ref == "awal" else bad[-1]]
+    assert out.status == HOLD and out.action == "hold_r7_sampai_tujuan" and out.path is None
+    assert out.k["k_b"] == len(p) - 1                       # tujuan dicoba
+    assert out.attempts == math.ceil(sisa / Q.s_rejoin)     # satu percobaan per s_rejoin
+
+
 def test_rp3_memakai_ulang_pohon_field_dstar_dan_menyambung_mulus():
     from hapso.experiments import runner as R
     from hapso.experiments import scenarios as S

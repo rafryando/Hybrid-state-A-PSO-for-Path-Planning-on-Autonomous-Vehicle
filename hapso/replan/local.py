@@ -47,11 +47,11 @@ def nearest_index(path, x, y, start=0):
 
 class LocalReplanner:
     def __init__(self, P, gm: GridMap, path, goal, strategy="RP2", seed=0, weights=None, clock=None,
-                 window_margin=8.0, kb_step=2.0, max_restarts=3, budget=None, b5=None):
+                 window_margin=8.0, max_restarts=3, budget=None, b5=None):
         self.P, self.gm, self.path, self.goal = P, gm, path, goal
         self.strategy, self.seed, self.weights = strategy, seed, weights
         self.clock = clock or time.perf_counter
-        self.window_margin, self.kb_step, self.max_restarts = window_margin, kb_step, max_restarts
+        self.window_margin, self.max_restarts = window_margin, max_restarts
         self.budget = P.replan.t_bud if budget is None else budget   # batas waktu R4/R5 (default t_bud)
         self.status = OK
         self.log = []
@@ -186,7 +186,7 @@ class LocalReplanner:
             else:
                 d = self._d(p)
                 cand = np.flatnonzero((p.s >= s_b) & (d >= P.env.d_margin))
-                if len(cand) == 0:                          # R7 sampai tujuan
+                if len(cand) == 0:                          # tidak ada titik sambung bebas sampai tujuan
                     return self._hold(out, t0, "hold_r7_sampai_tujuan")
                 k_b = int(cand[0])
                 qb = (float(p.x[k_b]), float(p.y[k_b]), float(p.theta[k_b]))
@@ -230,10 +230,12 @@ class LocalReplanner:
                 out.action = "kirim_" + ("ulang_penuh" if full else "perbaikan") + ("_r7" if out.attempts > 1 else "")
                 out.t_rep = self.clock() - t0
                 return self._record(out)
-            # R7: majukan k_b
+            # R7: majukan k_b sejauh s_rejoin; tujuan dicoba terakhir, lalu rute tertutup
             if full or self.clock() > deadline:
                 return self._hold(out, t0, "hold_perbaikan_gagal")
-            s_b = p.s[k_b] + self.kb_step
+            if k_b >= len(p) - 1:
+                return self._hold(out, t0, "hold_r7_sampai_tujuan")
+            s_b = min(p.s[k_b] + P.s_rejoin, p.s[-1])
 
     def _blocked_end(self, k_hit):
         """Sampel tabrakan terakhir pada ruas tertutup mulai k_hit; ruas yang berjarak < s_rejoin digabung."""
