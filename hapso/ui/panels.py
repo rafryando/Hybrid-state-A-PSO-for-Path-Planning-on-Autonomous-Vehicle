@@ -140,7 +140,8 @@ class LegendPanel:
         self.inner.bind("<Configure>", lambda e: self.canvas.configure(scrollregion=(0, 0, e.width, e.height)))
         self.canvas.bind("<Configure>", lambda e: self.canvas.itemconfigure(self._win, width=e.width))
         self._wheel(self.canvas)
-        self._sig = None
+        self._made, self._state = {}, {}                             # baris yang pernah dibuat dan keadaan terakhirnya
+        self.inner.columnconfigure(0, weight=1)
 
     def _scrolled(self, lo, hi):
         """Batang gulir hanya tampil bila isinya tidak muat."""
@@ -167,33 +168,40 @@ class LegendPanel:
         self.refresh()
 
     def refresh(self):
-        """Susun ulang hanya bila elemen, keadaannya, atau gayanya berubah."""
-        items = self.view.present()
-        sig = [(k, v.shown, v.artists[0].get_alpha()) for k, v in items]
-        if sig == self._sig:
-            return
-        self._sig = sig
-        for w in self.inner.winfo_children():
-            w.destroy()
-        self._rows = {}
-        for k, lay in items:
-            row = tk.Frame(self.inner, bg="white", cursor="arrow" if lay.locked else "hand2")
-            row.pack(fill="x")
-            style = (k, lay.artists[0].get_alpha())
-            if style not in self._images:
-                self._images[style] = tk.PhotoImage(master=self.canvas, data=sample_png(lay))
-            img = self._images[style]
-            a = tk.Label(row, image=img, bg="white", bd=0)
-            a.pack(side="left")
-            b = tk.Label(row, text=lay.label + ("" if lay.shown else " (disembunyikan)"), bg="white", bd=0,
-                         fg=INK if lay.shown else MUTED, font=self.fonts(9))
-            b.pack(side="left", padx=(6, 0))
-            for w in (row, a, b):
-                self._wheel(w)
-                if not lay.locked:
-                    w.bind("<Button-1>", lambda e, k=k: self.click(k))
-            Tip(b, lay.note + "Selalu ditampilkan." if lay.locked else lay.note + "Klik untuk menyembunyikan atau menampilkan di peta.", self.fonts)
-            self._rows[k] = row
+        """Baris dibuat sekali, lalu hanya ditampilkan, disembunyikan, atau diganti gayanya: membuat ulang semuanya
+        menahan animasi puluhan milidetik."""
+        items = {k: (v, v.shown, v.artists[0].get_alpha()) for k, v in self.view.present()}
+        for k in [k for k in self._rows if k not in items]:
+            self._made[k][0].grid_remove()
+            del self._rows[k]
+        for k, (lay, *state) in items.items():
+            if k not in self._made:
+                self._made[k] = self._row(k, lay)
+            row, img, txt = self._made[k]
+            if k not in self._rows:
+                row.grid()
+            if self._state.get(k) != state:
+                self._state[k] = state
+                style = (k, state[1])
+                if style not in self._images:
+                    self._images[style] = tk.PhotoImage(master=self.canvas, data=sample_png(lay))
+                img.configure(image=self._images[style])
+                txt.configure(text=lay.label + ("" if lay.shown else " (disembunyikan)"), fg=INK if lay.shown else MUTED)
+        self._rows = {k: self._made[k][0] for k in items}
+
+    def _row(self, k, lay):
+        row = tk.Frame(self.inner, bg="white", cursor="arrow" if lay.locked else "hand2")
+        row.grid(row=list(self.view.layers).index(k), sticky="ew")
+        a = tk.Label(row, bg="white", bd=0)
+        a.pack(side="left")
+        b = tk.Label(row, bg="white", bd=0, font=self.fonts(9))
+        b.pack(side="left", padx=(6, 0))
+        for w in (row, a, b):
+            self._wheel(w)
+            if not lay.locked:
+                w.bind("<Button-1>", lambda e: self.click(k))
+        Tip(b, lay.note + "Selalu ditampilkan." if lay.locked else lay.note + "Klik untuk menyembunyikan atau menampilkan di peta.", self.fonts)
+        return row, a, b
 
 
 # ---------------------------------------------------------------- metrik

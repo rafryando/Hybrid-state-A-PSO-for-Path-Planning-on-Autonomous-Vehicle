@@ -303,6 +303,27 @@ def test_menyusun_legenda_tidak_menahan_animasi(app):
     app.view.clear_obstacles()
 
 
+def test_legenda_tidak_membuat_ulang_baris_yang_sama(app):
+    """Membuat ulang semua baris menahan animasi sekitar 50 ms di Windows, tepat saat rintangan muncul."""
+    app.set_full(False)
+    fresh(app)
+
+    def seen():
+        app.root.update()
+        rows = sorted((w for w in app.legend.inner.winfo_children() if w.winfo_ismapped()), key=lambda w: w.winfo_y())
+        return rows, [r.winfo_children()[1].cget("text") for r in rows]
+
+    app.legend.refresh()                                                                  # di aplikasi legenda disegarkan berkala
+    before, names = seen()
+    app.view.add_obstacle(0.0, 0.0, 0.5)
+    app.legend.refresh()
+    rows, more = seen()
+    assert set(before) <= set(rows) and more == [v.label for _, v in app.view.present()] and "Rintangan baru" in more
+    app.view.clear_obstacles()
+    app.legend.refresh()
+    assert seen() == (before, names)
+
+
 def test_sebelum_berangkat_legenda_tidak_memuat_jalur_yang_sudah_dilalui(app):
     app.restart()
     app.playing = False
