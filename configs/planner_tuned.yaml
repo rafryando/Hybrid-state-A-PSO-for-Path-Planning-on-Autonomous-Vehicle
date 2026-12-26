@@ -61,7 +61,7 @@ replan:
   # RP2-B dan rantai R8: PERUBAHAN 2026-12-26 atas keputusan user, belum disetujui pembimbing (docs/ASSUMPTIONS.md)
   s_rejoin_ref: akhir          # naskah: awal (dari k_hit); akhir = dari akhir ruas tertutup
   s_rejoin_min: 6.0            # naskah 3.0 (s_rejoin 5.14 m dari k_hit)
-  rejoin_ke_tujuan: true       # naskah: tidak ada; tujuan dicoba sebagai k_b sebelum HOLD
+  rejoin_ke_tujuan: true       # sesuai R7 naskah: tujuan dicoba sebagai k_b sebelum HOLD
   r8: "P>B5"                   # naskah: P; Hybrid A*-PSO, lalu Field D* + DWA bila gagal
   r8_n_max: 10000              # batas ekspansi Hybrid A* di R8 sebelum pindah (N_max tidak berubah)
   b5: {lookahead: 2.25, w_dist: 0.2}   # Field D* + DWA, sama dengan planner_pembanding.yaml
