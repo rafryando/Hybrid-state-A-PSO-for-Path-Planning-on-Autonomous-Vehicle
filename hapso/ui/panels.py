@@ -192,7 +192,7 @@ class LegendPanel:
                 self._wheel(w)
                 if not lay.locked:
                     w.bind("<Button-1>", lambda e, k=k: self.click(k))
-            Tip(b, "Selalu ditampilkan." if lay.locked else "Klik untuk menyembunyikan atau menampilkan di peta.", self.fonts)
+            Tip(b, lay.note + "Selalu ditampilkan." if lay.locked else lay.note + "Klik untuk menyembunyikan atau menampilkan di peta.", self.fonts)
             self._rows[k] = row
 
 

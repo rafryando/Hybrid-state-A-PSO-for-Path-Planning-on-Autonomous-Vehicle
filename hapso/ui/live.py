@@ -78,16 +78,17 @@ class LiveApp:
         self.view = MapView(mapf, self.P, self.full, self.prm, self.add_obstacle, self._layers_changed)
         self.view.widget.pack(fill="both", expand=True)
         self.pages = tk.Frame(side, bg="white")                     # pemilih metrik/grafik, hanya di layar pendek
-        self.v_page, self.compact = tk.StringVar(r, "metrik"), None
-        for key, name in (("metrik", "Metrik"), ("grafik", "Grafik biaya")):
+        self.v_page, self.compact = tk.StringVar(r, "metrik"), (False, True)
+        for key, name in (("metrik", "Metrik"), ("grafik", "Grafik biaya"), ("legenda", "Legenda")):
             b = tk.Radiobutton(self.pages, text=name, value=key, variable=self.v_page, indicatoron=False, bd=0, bg=GREEN_L, fg=GREEN_D,
                                selectcolor="#8fd3b0", activebackground="#c3dfd2", font=f(9), padx=10, pady=2, takefocus=0,
                                highlightthickness=0, command=self._side_layout)
             b.pack(side="left", padx=(0, 3))
-            Tip(b, f"Tampilkan {name.lower()}. Layar ini tidak cukup tinggi untuk keduanya sekaligus.", f)
+            Tip(b, f"Tampilkan {name.lower()}. Layar ini tidak cukup tinggi untuk semuanya sekaligus.", f)
         self.chart = CostChart(side)
         self.metrics = MetricsPanel(side, f)
         self.legend = LegendPanel(side, self.view, f)
+        self._side_layout()
         side.bind("<Configure>", self._fit_side)
         self.full_side = tk.Frame(body, bg="white", width=300)      # mode Penuh: hanya legenda, bisa ditutup
         self.full_side.pack_propagate(False)
@@ -101,7 +102,7 @@ class LiveApp:
         r.update_idletasks()
         self._sim_w = self.rows[1].winfo_reqwidth()
         self.ctl.bind("<Configure>", self._fit_controls)
-        r.minsize(min(self.ctl.winfo_reqwidth() + 20, sw), 680)
+        r.minsize(min(self.ctl.winfo_reqwidth() + 20, sw), min(640, sh - 80))
         self.view.fit()
 
     def _style(self, f):
@@ -213,30 +214,30 @@ class LiveApp:
         self.v_speed = tk.DoubleVar(self.root, self.prm.u_default)
         self._label(g, "Kecepatan", f)
         self._slider(g, self.v_speed, self.prm.u_min, self.P.vehicle.u_max, 0.1, 1, "m/s", f,
-                     "Laju kendaraan di animasi (u). Tidak mengubah jalur maupun metrik rencana awal.")
+                     "Laju kendaraan di animasi (u). Tidak mengubah jalur maupun metrik rencana awal.", 90)
         self.v_speed.trace_add("write", lambda *_: self.set_speed(self.v_speed.get()))
-        self._label(g, "Faktor putar", f, (6, 4))
+        self._label(g, "Faktor", f, (2, 4))
         self.v_factor = tk.StringVar(self.root)
         self.factor_btns = {}
         for k in self.prm.factors:
             b = tk.Radiobutton(g, text=f"{k:g}×".replace(".", ","), value=str(k), variable=self.v_factor, indicatoron=False, bd=0,
                                command=lambda k=k: self.set_factor(k), bg=GREEN_L, fg=GREEN_D, selectcolor="#8fd3b0",
-                               activebackground="#c3dfd2", font=f(9), padx=8, pady=4, takefocus=0, highlightthickness=0)
+                               activebackground="#c3dfd2", font=f(9), padx=6, pady=4, takefocus=0, highlightthickness=0)
             b.pack(side="left", padx=(0, 2))
             Tip(b, f"Animasi berjalan {k:g} kali waktu nyata.".replace(".", ",", 1) if k != 1 else "Animasi berjalan sesuai waktu nyata.", f)
             self.factor_btns[k] = b
         self.v_limit = tk.BooleanVar(self.root, True)
         c = tk.Checkbutton(g, text="Batasi sesuai kemampuan kendaraan", variable=self.v_limit, takefocus=0, command=self._set_limit,
                            bg=SOFT, activebackground=SOFT, fg=INK_2, font=f(9), bd=0, highlightthickness=0, padx=2, pady=2)
-        c.pack(side="left", padx=(12, 0))
+        c.pack(side="left", padx=(8, 0))
         Tip(c, "Kendaraan melambat bila belokan menuntut bodi berputar lebih dari 0,6 rad/s atau roda lebih dari 45°/s, "
             "dengan aturan yang sama seperti pemeriksaan kelayakan.", f)
         g = self._group(rows[1], "RINTANGAN", f)
         self.v_radius = tk.DoubleVar(self.root, 0.6)
         self._label(g, "Jari-jari", f)
-        self._slider(g, self.v_radius, 0.2, 2.0, 0.1, 1, "m", f, "Ukuran rintangan yang ditambahkan dengan klik di peta.", 80)
+        self._slider(g, self.v_radius, 0.2, 2.0, 0.1, 1, "m", f, "Ukuran rintangan yang ditambahkan dengan klik di peta.", 70)
         self.adv_btn = ttk.Button(rows[1], text="Lanjutan ▸", command=lambda: self.set_advanced(not self.advanced),
-                                  style="Soft.TButton", takefocus=0, width=12)
+                                  style="Soft.TButton", takefocus=0)
         self.adv_btn.pack(side="right", anchor="s")
         self.ctl = ctl
         Tip(self.adv_btn, "Pengaturan untuk pengujian: bobot, angka acak, dan perencanaan ulang.", f)
@@ -274,21 +275,26 @@ class LiveApp:
             self.view_box.pack(in_=self.rows[0], side="left", padx=(0, 18), anchor="n")
 
     def _fit_side(self, e):
-        """Di layar pendek metrik dan grafik biaya bergantian, supaya legenda tetap terbaca."""
-        compact = e.height < self.metrics.frame.winfo_reqheight() + self.chart.H + 110
-        if compact != self.compact:
-            self.compact = compact
+        """Di layar pendek metrik dan grafik biaya bergantian, supaya legenda tetap terbaca. Bila sisa tempat di
+        bawah metrik tidak cukup, legenda hanya ada di halamannya sendiri."""
+        need = self.metrics.frame.winfo_reqheight()
+        fit = (e.height < need + self.chart.H + 110, e.height >= need + 98)             # (bergantian, legenda muat di bawah metrik)
+        if fit != self.compact:
+            self.compact = fit
             self._side_layout()
 
     def _side_layout(self):
-        shown = [self.chart.frame, self.metrics.frame]
-        if self.compact:
-            shown = [self.pages, self.chart.frame if self.v_page.get() == "grafik" else self.metrics.frame]
+        shown, legend = [self.chart.frame, self.metrics.frame], True
+        if self.compact[0]:
+            page = self.v_page.get()
+            shown = [self.pages] + {"grafik": [self.chart.frame], "metrik": [self.metrics.frame], "legenda": []}[page]
+            legend = page != "metrik" or self.compact[1]
         for w in (self.pages, self.chart.frame, self.metrics.frame, self.legend.frame):
             w.pack_forget()
         for k, w in enumerate(shown):
             w.pack(side="top", fill="x", pady=(6 if k else 0, 0))
-        self.legend.frame.pack(side="top", fill="both", expand=True, pady=(6, 0))
+        if legend:
+            self.legend.frame.pack(side="top", fill="both", expand=True, pady=(6, 0))
 
     def set_page(self, key):
         if key != self.v_page.get():
@@ -341,7 +347,7 @@ class LiveApp:
             self.full_side.pack_forget()
 
     def toggle_follow(self):
-        if self.pb is None:
+        if self.pb is None and not self.view.follow:
             return
         self.view.set_follow(not self.view.follow)
         self.follow_btn.config(style="On.TButton" if self.view.follow else "Soft.TButton")
@@ -492,7 +498,8 @@ class LiveApp:
         """Ulangi: kembali ke awal dengan rencana pertama, tanpa rintangan baru dan tanpa menghitung ulang."""
         if self.path0 is None or self.planning:
             return
-        self.proc.send("reset")
+        if not self.dead:
+            self.proc.send("reset")
         self._reset_run()
         self.view.clear_obstacles()
         self.view.set_segment([], [])
@@ -524,8 +531,9 @@ class LiveApp:
         out = Path("out/live")
         out.mkdir(parents=True, exist_ok=True)
         q = self.planned or self.inputs()
-        name = f"{q['start']}_{q['goal']}_{q['method']}_s{q['seed']}"
-        self.view.fig.savefig(out / f"{name}_peta.png", dpi=150)
+        changed = self.pb is not None and self.pb.path is not self.path0
+        name = f"{q['start']}_{q['goal']}_{q['method']}_{q['weights']}_s{q['seed']}" + ("_ulang" if changed else "")
+        self.view.save(out / f"{name}_peta.png")
         self.chart.fig.savefig(out / f"{name}_biaya.png", dpi=150)
         if self.pb is not None:
             self.pb.path.to_csv(out / f"{name}.csv")
@@ -536,6 +544,8 @@ class LiveApp:
     def add_obstacle(self, x, y):
         """Klik peta: rintangan baru O_new. Perhitungan berjalan di proses lain, kendaraan tetap maju di jalur lama."""
         pb = self.pb
+        if self.dead:
+            return
         if pb is None or self.planning:
             self._say("Rencanakan rute dulu, baru tambahkan rintangan")
             return
@@ -575,8 +585,12 @@ class LiveApp:
         self.applied_at = self.clock.t
         self.clock.finish()
         self._standing = False
-        self.last_t_rep = ev["t_rep"]
-        self.metrics.set("t_ulang", T.num(ev["t_rep"], 3, "s"))
+        took = T.num(ev["t_rep"], 3, "s")
+        if ev["type"] == "replan":
+            self.last_t_rep = ev["t_rep"]
+            self.metrics.set("t_ulang", took)
+        else:                                                        # waktu R8 bukan bagian dari t_rep
+            self.metrics.set("t_ulang", f"{T.num(self.last_t_rep, 3, 's')} (rute baru {took})")
         text = T.replan_text(ev["action"])
         self.metrics.set("replan", text)
         if ev["status"] == OK:
@@ -585,18 +599,21 @@ class LiveApp:
                 self.view.dim_p0()
                 self.view.set_segment(*(ev.get("segment") or ([], [])))
                 self._path_metrics(ev["path"])
-                if self._check:
-                    self._show_check(self._check)
             self._say(text)
         elif ev["type"] == "replan":
             pb.hold()
             self._say(text, 8.0)
         else:
             self._stuck, self.playing, self._message_until = True, False, 0.0
+        if self._check:
+            self._show_check(self._check)
 
     def _recover(self):
         """R8: setelah berhenti, cari rute dari posisi berhenti ke tujuan pada peta terbaru."""
-        self.clock.begin(time.perf_counter())
+        if self.pb.travelled == 0:
+            self._standing = True                                    # belum berangkat: hasilnya langsung dipakai
+        else:
+            self.clock.begin(time.perf_counter())
         self._say("Kendaraan berhenti. Mencari rute baru dari posisi ini…", 60.0)
         self.proc.send("recover", pose=self.pb.pose(), method=self.planned["method"])
 
@@ -646,6 +663,10 @@ class LiveApp:
                 self._show_check(ev["check"])
         elif t in ("error", "fatal"):
             self.failed, self.planning, self.playing = self.pb is None, False, self.playing and self.pb is not None
+            if self.pb is not None and (self.clock.pending or self._standing):
+                self._stuck = True                                   # tidak ada jalur tervalidasi: berhenti, jangan teruskan
+                self.pb.hold()
+                self.metrics.set("replan", "Berhenti: perhitungan gagal")
             self.clock.finish()
             self._standing = False
             self.dead = self.dead or t == "fatal"
@@ -675,6 +696,8 @@ class LiveApp:
         self.metrics.set("jalur", T.candidate(ev["chosen"], ev["failsafe"]))
         self.path0, self._first_check = ev["path"], ev["check"]
         self._load_route()
+        if self.view.follow:
+            self.view.set_follow(True)                               # kembali ke skala ikuti setelah seluruh rute ditampilkan
         if getattr(self, "autoplay", False):
             self.playing = True
 
@@ -688,9 +711,7 @@ class LiveApp:
             self._apply_result()
             if self.playing:                                         # sisa interval frame ini di jalur baru
                 pb.advance(clock.grant(max(want - got / clock.factor, 0.0), now))
-        if pb.phase == HELD and not clock.pending and not self._stuck:
-            self._recover()
-        if pb.phase == ARRIVED and not clock.pending:
+        if pb.phase == HELD and self._stuck or pb.phase == ARRIVED and not clock.pending:
             self.playing = False
 
     def _tick(self):
@@ -702,19 +723,27 @@ class LiveApp:
         try:
             busy = self._frame(now)
         except Exception as exc:
-            traceback.print_exc()
-            self.playing = False
-            self._say(f"Galat: {exc}. Tekan Ulangi atau Rencanakan", 30.0)
+            self._broken(exc)
         spent = (time.perf_counter() - now) * 1e3
         self._jobs = self.root.after(max(1, int((self.prm.frame_ms if busy else 40) - spent)), self._tick)
+
+    def _broken(self, exc):
+        traceback.print_exc()
+        self.playing = False
+        self._say(f"Galat: {exc}. Tekan Ulangi atau Rencanakan", 30.0)
 
     def _frame(self, now):
         dt, self._last = now - self._last, now
         for ev in self.proc.poll():
-            self._handle(ev)
+            try:
+                self._handle(ev)
+            except Exception as exc:                                 # kejadian sesudahnya (mis. "idle") tetap harus diproses
+                self._broken(exc)
         moving = self.playing and self.pb is not None
         if moving:
             self._advance(dt, now)
+        if self.pb is not None and self.pb.phase == HELD and not (self.clock.pending or self._standing or self._stuck or self.proc.busy):
+            self._recover()
         if moving or self.view.due:
             self.view.tick()
             if self.on_frame:

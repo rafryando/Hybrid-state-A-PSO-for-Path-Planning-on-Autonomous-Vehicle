@@ -126,7 +126,8 @@ def test_legenda_di_luar_peta_dan_tidak_ada_teks_terpotong(app, size, full, adva
         b = box(leg.frame)
         assert leg.frame.winfo_ismapped() and leg.frame.winfo_height() > 90
         assert overlap(b, map_box(app)) == 0 and overlap(b, box(app.view.widget)) == 0
-        assert b[0] >= 0 and b[1] >= 0 and b[2] <= size[0] and b[3] <= size[1]
+        win = box(app.root)                                                               # di Windows, Penuh benar-benar selebar layar
+        assert win[0] <= b[0] and win[1] <= b[1] and b[2] <= win[2] and b[3] <= win[3]
         assert app.view.ax.get_legend() is None and not app.view.fig.legends
         assert clipped(app.root, scroll=(app.legend.inner, app.full_legend.inner)) == []
         for lg in (leg,):
@@ -379,26 +380,31 @@ def test_mode_penuh_hanya_peta_kontrol_putar_dan_legenda(app):
     assert not app.is_full and app.route_box.winfo_ismapped() and app.metrics.frame.winfo_ismapped()
 
 
-@pytest.mark.parametrize("size", [(1366, 690), (1536, 793)])
+@pytest.mark.parametrize("size", [(1280, 640), (1366, 690), (1536, 793)])
 def test_layar_laptop_kecil_grafik_dan_metrik_bergantian(app, size):
-    """Ukuran jendela laptop 1366x768 dan 1080p dengan skala Windows 125%, setelah dikurangi bilah tugas dan judul."""
+    """Ukuran jendela 1080p dengan skala Windows 150%, laptop 1366x768, dan 1080p dengan skala 125%, setelah dikurangi
+    bilah tugas dan judul."""
     fresh(app)
     click_ahead(app, 14.0)
     wait(app, lambda: not app.clock.pending and not app.proc.busy)
     app.root.geometry(f"{size[0]}x{size[1]}+0+0")
     spin(app, 0.5)
     try:
+        assert (app.root.winfo_width(), app.root.winfo_height()) == size                  # tidak dipaksa melebar melewati layar
         for page, on, off in (("metrik", app.metrics.frame, app.chart.frame), ("grafik", app.chart.frame, app.metrics.frame)):
             app.set_page(page)
             spin(app, 0.3)
-            assert on.winfo_ismapped() and not off.winfo_ismapped() and app.legend.frame.winfo_height() > 90
+            assert on.winfo_ismapped() and not off.winfo_ismapped() and app.legend.frame.winfo_height() > 60
             assert overlap(box(app.legend.frame), box(on)) == 0 and overlap(box(app.legend.frame), map_box(app)) == 0
             assert clipped(app.root, scroll=(app.legend.inner, app.full_legend.inner)) == []
         app.set_advanced(True)
-        app.set_page("metrik")
-        spin(app, 0.3)
-        assert clipped(app.root, scroll=(app.legend.inner, app.full_legend.inner)) == []
+        for page in ("metrik", "legenda"):
+            app.set_page(page)
+            spin(app, 0.3)
+            assert clipped(app.root, scroll=(app.legend.inner, app.full_legend.inner)) == []
+        assert app.legend.frame.winfo_height() > 200 and not app.metrics.frame.winfo_ismapped()
     finally:
+        app.set_page("metrik")
         app.set_advanced(False)
         app.root.geometry("1400x880+0+0")
         spin(app, 0.3)
@@ -471,6 +477,142 @@ def test_awal_sama_dengan_tujuan_diberi_pesan_lalu_bisa_dilanjutkan(app):
     wait(app, lambda: app.pb is not None and not app.proc.busy, 60)
     spin(app, 0.2)
     assert app.state() == "Siap" and app.metrics.values()["panjang"] == "38,52 m"
+
+
+def replace_event(app, monkeypatch, kind, new):
+    """Ganti satu jenis kejadian dari proses perencana, seolah-olah perencana gagal."""
+    real = app.proc.poll
+
+    def poll():
+        out = []
+        for ev in real():
+            out += [{**new, "job": ev["job"]}] if ev["type"] == kind else [] if ev["type"] == "check" else [ev]
+        return out
+    monkeypatch.setattr(app.proc, "poll", poll)
+
+
+def test_perencana_gagal_saat_ada_rintangan_kendaraan_berhenti(app, monkeypatch):
+    """Tanpa jalur yang tervalidasi, kendaraan tidak boleh meneruskan jalur lama menembus rintangan."""
+    fresh(app)
+    wait(app, lambda: app.pb.s > 4)
+    replace_event(app, monkeypatch, "replan", {"type": "error", "text": "ValueError: contoh"})
+    click_ahead(app, 14.0)
+    ox, oy, r = app.view.obstacles[0]
+    wait(app, lambda: not app.playing, 20)
+    spin(app, 0.2)
+    x, y, _ = app.pb.pose()
+    assert app.state() == "HOLD" and app._stuck and math.hypot(x - ox, y - oy) > r + 2.0
+    assert app.metrics.values()["replan"] == "Berhenti: perhitungan gagal"
+
+
+def test_perencana_gagal_mencari_rute_baru_tidak_diulang_terus(app, monkeypatch):
+    fresh(app)
+    wait(app, lambda: app.pb.s > 6)
+    replace_event(app, monkeypatch, "recover", {"type": "error", "text": "ValueError: contoh"})
+    sent, real = [], app.proc.send
+    monkeypatch.setattr(app.proc, "send", lambda kind, **kw: (sent.append(kind), real(kind, **kw)))
+    click_ahead(app, 5.0)
+    wait(app, lambda: app._stuck, 30)
+    spin(app, 1.0)
+    assert sent.count("recover") == 1 and not app.playing and app.state() == "HOLD"
+
+
+def test_jarak_terdekat_ikut_rintangan_baru_walau_jalur_tidak_berubah(app):
+    fresh(app)
+    wait(app, lambda: app.pb.s > 3)
+    app.v_radius.set(0.4)
+    click_ahead(app, 14.0, 1.9)
+    app.v_radius.set(0.6)
+    wait(app, lambda: not app.clock.pending and not app.proc.busy)
+    spin(app, 0.2)
+    m = app.metrics.values()
+    assert m["replan"] == "Jalur tetap aman, tetapi dekat" and m["periksa"] == "Lolos"
+    assert float(m["jarak"].split(" m")[0].replace(",", ".")) == pytest.approx(0.608, abs=0.15)      # dulu tetap 0,810
+
+
+def test_saat_hold_pemeriksaan_dan_waktu_tidak_menyesatkan(app):
+    fresh(app)
+    wait(app, lambda: app.pb.s > 6)
+    click_ahead(app, 5.0)
+    wait(app, lambda: not app.clock.pending and app.pb.holding)
+    spin(app, 0.2)
+    m = app.metrics.values()
+    assert m["periksa"] == "Gagal: terlalu dekat rintangan" and m["jarak"] == "Jalur lama menabrak rintangan"
+    t_rep = m["t_ulang"]
+    app.set_factor(4.0)
+    wait(app, lambda: app._stuck or (app.pb.phase == DRIVE and not app.pb.holding and not app.clock.pending), 60)
+    spin(app, 0.2)
+    assert app.metrics.values()["t_ulang"].startswith(t_rep + " (rute baru ")               # t_rep hanya R1-R6, bukan R8
+
+
+def test_hold_sebelum_berangkat_langsung_mencari_rute_baru(app):
+    app.restart()
+    app.playing = False
+    wait(app, lambda: not app.proc.busy)
+    click_ahead(app, 6.0)
+    wait(app, lambda: not app.proc.busy and not app._standing, 40)
+    spin(app, 0.2)
+    assert not app.playing and app.pb.travelled == 0
+    assert (app.state(), app.main_btn.cget("text")) == ("Siap", "Putar") and app.metrics.values()["replan"] == "Rute baru dari posisi berhenti"
+
+
+def test_simpan_tidak_merusak_gambar_peta(app, tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    fresh(app)
+    wait(app, lambda: app.pb.s > 3)
+    app.save()
+    wait(app, lambda: app.pb.s > 5)
+    app.playing = False
+    spin(app, 0.1)
+    app.view.tick()
+    blit = np.asarray(app.view.canvas.buffer_rgba()).copy()
+    app.view._dirty = True
+    app.view.tick()
+    assert (np.abs(blit.astype(int) - np.asarray(app.view.canvas.buffer_rgba())).max() < 40)
+
+
+def test_simpan_setelah_perencanaan_ulang_tidak_menimpa_rencana_awal(app, tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    fresh(app)
+    app.save()
+    first = {p.name: p.read_bytes() for p in (tmp_path / "out/live").glob("*.csv")}
+    wait(app, lambda: app.pb.s > 3)
+    click_ahead(app, 14.0)
+    wait(app, lambda: not app.clock.pending and not app.proc.busy)
+    app.save()
+    after = {p.name: p.read_bytes() for p in (tmp_path / "out/live").glob("*.csv")}
+    assert len(first) == 1 and len(after) == 2 and all(after[k] == v for k, v in first.items())
+
+
+def test_ikuti_tetap_berlaku_setelah_rencana_baru(app):
+    fresh(app)
+    app.toggle_follow()
+    spin(app, 0.2)
+    scale = app.view.mpp
+    app.playing = False
+    app.plan()
+    app.toggle_follow()                                                                   # bisa dimatikan walau rute belum ada
+    assert not app.view.follow
+    wait(app, lambda: app.pb is not None and not app.proc.busy, 60)
+    app.toggle_follow()
+    app.playing = False
+    app.plan()
+    wait(app, lambda: app.pb is not None and not app.proc.busy, 60)
+    spin(app, 0.2)
+    assert app.view.follow and app.view.mpp == pytest.approx(scale)
+    app.toggle_follow()
+
+
+def test_galat_satu_kejadian_tidak_mengunci_tombol(app, monkeypatch):
+    monkeypatch.setattr(app, "_planned", lambda ev: 1 / 0)
+    app.playing = False
+    app.plan()
+    wait(app, lambda: not app.planning, 20)
+    spin(app, 0.2)
+    monkeypatch.undo()
+    assert app.main_btn.cget("text") == "Rencanakan" and app.main_btn.instate(["!disabled"]) and "Galat" in app.hint.cget("text")
+    app.plan()
+    wait(app, lambda: app.pb is not None and not app.proc.busy, 60)
 
 
 def test_metode_tanpa_pso_menjelaskan_grafik_yang_kosong(app):

@@ -134,7 +134,7 @@ class PlannerService:
         k_c = out.k.get("k_c", 0)
         self.emit({"type": "replan", "status": out.status, "action": out.action, "path": out.path, "t_rep": out.t_rep,
                    "offset": float(old.s[k_c]), "segment": None if out.segment is None else (out.segment.x, out.segment.y)})
-        self._check(out.path)
+        self._check(out.path if out.path is not None else old.slice(k_c, len(old)))  # jalur tetap atau HOLD: sisa jalur lama
 
     def do_recover(self, pose, method):
         t0 = time.perf_counter()

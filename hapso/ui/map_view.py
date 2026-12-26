@@ -26,8 +26,8 @@ FOLLOW_BOX = 0.27                     # peta digeser bila kendaraan lebih jauh d
 class Layer:
     """Satu elemen peta = satu baris legenda."""
 
-    def __init__(self, label, artists=(), locked=False, moving=False):
-        self.label, self.artists, self.locked, self.moving = label, list(artists), locked, moving
+    def __init__(self, label, artists=(), locked=False, moving=False, note=""):
+        self.label, self.artists, self.locked, self.moving, self.note = label, list(artists), locked, moving, note
         self.shown = True
 
     def has_data(self):
@@ -107,7 +107,9 @@ class MapView:
             "awal": Layer("Lokasi awal", [start], moving=True),
             "tujuan": Layer("Lokasi tujuan", [goal], moving=True),
             "rintangan": Layer("Rintangan baru", [], locked=True, moving=True),
-            "aman": Layer("Batas aman rintangan", [], moving=True),
+            "aman": Layer("Batas aman untuk garis jalur", [], moving=True,
+                          note="Garis jalur tidak masuk ke lingkaran ini bila pemeriksaan memakai lingkaran bodi. Bodi kendaraan boleh "
+                               "melewatinya, karena jari-jari lingkaran bodi sudah ikut dihitung. "),
             "p0": Layer("Rute awal (Hybrid A*)", [p0]),
             "g": Layer("Jalur terbaik sementara (PSO)", [g]),
             "simpul": Layer("Titik kendali kurva (PSO)", [nodes]),
@@ -322,6 +324,11 @@ class MapView:
     def due(self):
         """Ada perubahan yang belum tergambar walaupun kendaraan diam."""
         return self._dirty or self._frame_due
+
+    def save(self, file, dpi=150):
+        """Simpan gambar. Menyimpan ikut menimpa latar blit dengan ukuran berkas, jadi peta digambar ulang sesudahnya."""
+        self.fig.savefig(file, dpi=dpi)
+        self._dirty = True
 
     def _on_draw(self, _event):
         self.full_draws += 1

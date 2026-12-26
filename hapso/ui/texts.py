@@ -31,7 +31,8 @@ METRICS = [
         ("t_cari", "Pencarian rute awal", "Simbol: t_search. Lama pencarian Hybrid A*, dan jumlah titik yang diperiksa (ekspansi)."),
         ("t_opt", "Optimasi jalur", "Simbol: t_PSO. Lama optimasi PSO untuk seluruh rute."),
         ("t_total", "Total perencanaan awal", "Simbol: t_global. Pencarian, optimasi, dan pemeriksaan."),
-        ("t_ulang", "Perencanaan ulang", "Simbol: t_rep. Dari rintangan terdeteksi sampai jalur baru atau keputusan berhenti siap. Target 1 s."),
+        ("t_ulang", "Perencanaan ulang", "Simbol: t_rep. Dari rintangan terdeteksi sampai jalur baru atau keputusan berhenti siap. Target 1 s. "
+         "Bila kendaraan berhenti, waktu mencari rute baru ditulis terpisah karena bukan bagian dari t_rep."),
     ]),
 ]
 
@@ -92,4 +93,6 @@ def check_text(check):
 
 
 def clearance(check):
+    if check["clearance"] <= 0:
+        return "Jalur lama menabrak rintangan"
     return num(check["clearance"], 3, "m") + (" (bentuk bodi)" if check["shape"] == "poligon" else " (lingkaran)")
