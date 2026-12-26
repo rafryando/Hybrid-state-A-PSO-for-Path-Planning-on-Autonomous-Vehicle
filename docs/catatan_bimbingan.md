@@ -73,3 +73,12 @@ Pilihan yang bisa dibahas (belum diterapkan):
 - ε, bobot (W2 → W1), dan hasil sempro sudah dihitung ulang di `hasil_sempro_rs4/`. Di 10 rute kampus konfigurasi baru sedikit
   lebih buruk (J bersama +1,5%, J_smooth sekitar 2×, waktu P 5,9 → 8,5 s); keuntungannya di peta sempit.
 - Bila disetujui: tulis di Subbab 3.2.2.3/Tabel 3.5 dan terapkan pada B0, B1, B3, dan P.
+
+## Perlu persetujuan: RP2-B dan rantai R8 (aktif di config default sejak 2026-12-26)
+
+- **R3/R7:** s_rejoin 6 m dihitung dari akhir ruas tertutup, bukan max(3 m, 2 × panjang) = 5,14 m dari k_hit. Tujuan dicoba sebagai titik sambung
+  sebelum HOLD. Pada 126 instans baru laju mundur turun 44,7 poin dibanding s_rejoin 10 m (`docs/rencana_uji_baru.md`).
+- **R8:** Hybrid A*-PSO dibatasi 10.000 ekspansi, lalu Field D* + DWA bila gagal. Pada 40 instans L4 baru rute ditemukan di 40 instans, naskah 9
+  (`docs/rencana_uji_r8.md`).
+- Bila disetujui: tulis di Subbab 3.2.2.6 dan Tabel 3.7, tambahkan Field D* dan DWA ke Bab 2, lalu jalankan satu evaluasi akhir L1–L5 dengan metode final.
+- Bila tidak: `--config rev14` atau kembalikan bagian `replan` di `planner_tuned.yaml`.

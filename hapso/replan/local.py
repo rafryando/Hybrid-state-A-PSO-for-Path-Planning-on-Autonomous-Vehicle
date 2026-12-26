@@ -55,7 +55,8 @@ class LocalReplanner:
         self.budget = P.replan.t_bud if budget is None else budget   # batas waktu R4/R5 (default t_bud)
         self.status = OK
         self.log = []
-        self.fd, self.b5 = None, b5_fd_dwa.config(b5)
+        self.fd, self.b5 = None, b5_fd_dwa.config(b5 or P.replan.b5)
+        self.r8 = {"RP0": "B0", "RP1": "P", "RP3": "B5"}.get(strategy, P.replan.r8)   # hanya RP2 yang mengikuti config
         if strategy == "RP3":                                        # pohon pencarian sudah ada sejak rute awal diminta
             start = (float(path.x[0]), float(path.y[0]), float(path.theta[0]))
             self.fd = b5_fd_dwa.global_layer(P, gm, start, goal, self.b5)[0]
@@ -261,9 +262,9 @@ class LocalReplanner:
     # -------------------------------------------------------------------- R8
     def recover(self, stop_pose, method=None, max_expansions=None, get_search=None):
         """R8: setelah berhenti, rencanakan rute dari pose henti ke tujuan pada peta terbaru.
-        method (default P.replan.r8): satu metode atau rantai "P>B5"; metode berikutnya dipakai bila sebelumnya gagal.
+        method (default self.r8): satu metode atau rantai "P>B5"; metode berikutnya dipakai bila sebelumnya gagal.
         get_search(fn): kait cache pencarian deterministik (eksperimen); fn() menjalankan pencarian."""
-        chain = (method or self.P.replan.r8).split(">")
+        chain = (method or self.r8).split(">")
         for i, m in enumerate(chain):
             cap = self.P.replan.r8_n_max if max_expansions is None and i < len(chain) - 1 else max_expansions
             out = self._recover(stop_pose, m, cap, get_search)

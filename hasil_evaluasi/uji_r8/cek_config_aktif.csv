@@ -1,0 +1,352 @@
+id,group,variation,split,method,seed,status_rep,status_akhir,action,t_rep,t_rep_2,used_pso,attempts,valid,n_viol_kin,d_min_poly,dev_lateral,pct_ganti,galat_pos,galat_heading_deg,tambah_panjang,ganti_mode,henti,J_smooth,hold,aman_berhenti,r8_action,t_r8,t_pulih,audit_d_min,t_fd
+L1-5m-12,L1,5 m,tuning,sebelum,0,HOLD,OK,hold_jarak_kurang,0.0005,nan,False,0,True,0,inf,,,,,,,,,True,True,r8_rute_baru,1.4671,3.7671,0.86863,nan
+L1-5m-12,L1,5 m,tuning,sebelum,1,HOLD,OK,hold_jarak_kurang,0.00037,nan,False,0,True,0,inf,,,,,,,,,True,True,r8_rute_baru,1.33946,3.63946,,nan
+L1-5m-12,L1,5 m,tuning,sebelum,2,HOLD,OK,hold_jarak_kurang,0.00032,nan,False,0,True,0,inf,,,,,,,,,True,True,r8_rute_baru,1.36507,3.66507,,nan
+L1-5m-01,L1,5 m,tuning,sebelum,0,HOLD,OK,hold_jarak_kurang,0.0007,nan,False,0,True,0,inf,,,,,,,,,True,True,r8_rute_baru,1.40814,3.70814,0.86163,nan
+L1-5m-01,L1,5 m,tuning,sebelum,1,HOLD,OK,hold_jarak_kurang,0.00038,nan,False,0,True,0,inf,,,,,,,,,True,True,r8_rute_baru,1.29823,3.59823,,nan
+L1-5m-01,L1,5 m,tuning,sebelum,2,HOLD,OK,hold_jarak_kurang,0.0004,nan,False,0,True,0,inf,,,,,,,,,True,True,r8_rute_baru,1.50196,3.80196,,nan
+L1-5m-01,L1,5 m,tuning,aktif,0,HOLD,OK,hold_jarak_kurang,0.00043,nan,False,0,True,0,inf,,,,,,,,,True,True,r8_rute_baru,1.43802,3.73802,0.86163,nan
+L1-5m-01,L1,5 m,tuning,aktif,1,HOLD,OK,hold_jarak_kurang,0.00037,nan,False,0,True,0,inf,,,,,,,,,True,True,r8_rute_baru,1.84177,4.14177,,nan
+L1-5m-01,L1,5 m,tuning,aktif,2,HOLD,OK,hold_jarak_kurang,0.00051,nan,False,0,True,0,inf,,,,,,,,,True,True,r8_rute_baru,2.29753,4.59753,,nan
+L1-5m-12,L1,5 m,tuning,aktif,0,HOLD,OK,hold_jarak_kurang,0.0005,nan,False,0,True,0,inf,,,,,,,,,True,True,r8_rute_baru,1.4925,3.7925,0.86863,nan
+L1-5m-12,L1,5 m,tuning,aktif,1,HOLD,OK,hold_jarak_kurang,0.0004,nan,False,0,True,0,inf,,,,,,,,,True,True,r8_rute_baru,1.51964,3.81964,,nan
+L1-5m-12,L1,5 m,tuning,aktif,2,HOLD,OK,hold_jarak_kurang,0.00059,nan,False,0,True,0,inf,,,,,,,,,True,True,r8_rute_baru,1.56819,3.86819,,nan
+L1-5m-13,L1,5 m,tuning,sebelum,0,HOLD,OK,hold_jarak_kurang,0.00033,nan,False,0,True,0,inf,,,,,,,,,True,True,r8_rute_baru,1.47568,3.77568,0.87418,nan
+L1-5m-13,L1,5 m,tuning,sebelum,1,HOLD,OK,hold_jarak_kurang,0.0004,nan,False,0,True,0,inf,,,,,,,,,True,True,r8_rute_baru,1.58514,3.88514,,nan
+L1-5m-13,L1,5 m,tuning,sebelum,2,HOLD,OK,hold_jarak_kurang,0.00046,nan,False,0,True,0,inf,,,,,,,,,True,True,r8_rute_baru,1.52149,3.82149,,nan
+L1-5m-13,L1,5 m,tuning,aktif,0,HOLD,OK,hold_jarak_kurang,0.00061,nan,False,0,True,0,inf,,,,,,,,,True,True,r8_rute_baru,2.27306,4.57306,0.87418,nan
+L1-5m-13,L1,5 m,tuning,aktif,1,HOLD,OK,hold_jarak_kurang,0.00055,nan,False,0,True,0,inf,,,,,,,,,True,True,r8_rute_baru,2.39379,4.69379,,nan
+L1-5m-13,L1,5 m,tuning,aktif,2,HOLD,OK,hold_jarak_kurang,0.0005,nan,False,0,True,0,inf,,,,,,,,,True,True,r8_rute_baru,2.20319,4.50319,,nan
+L1-5m-14,L1,5 m,tuning,aktif,0,HOLD,OK,hold_jarak_kurang,0.00032,nan,False,0,True,0,inf,,,,,,,,,True,True,r8_rute_baru,1.44089,3.74089,0.91557,nan
+L1-5m-14,L1,5 m,tuning,aktif,1,HOLD,OK,hold_jarak_kurang,0.00058,nan,False,0,True,0,inf,,,,,,,,,True,True,r8_rute_baru,2.27081,4.57081,,nan
+L1-5m-14,L1,5 m,tuning,aktif,2,HOLD,OK,hold_jarak_kurang,0.00072,nan,False,0,True,0,inf,,,,,,,,,True,True,r8_rute_baru,1.64286,3.94286,,nan
+L1-5m-14,L1,5 m,tuning,sebelum,0,HOLD,OK,hold_jarak_kurang,0.00045,nan,False,0,True,0,inf,,,,,,,,,True,True,r8_rute_baru,1.65199,3.95199,0.91557,nan
+L1-5m-14,L1,5 m,tuning,sebelum,1,HOLD,OK,hold_jarak_kurang,0.00062,nan,False,0,True,0,inf,,,,,,,,,True,True,r8_rute_baru,2.25049,4.55049,,nan
+L1-5m-14,L1,5 m,tuning,sebelum,2,HOLD,OK,hold_jarak_kurang,0.00078,nan,False,0,True,0,inf,,,,,,,,,True,True,r8_rute_baru,1.63655,3.93655,,nan
+L1-5m-19,L1,5 m,tuning,sebelum,0,HOLD,OK,hold_jarak_kurang,0.00058,nan,False,0,True,0,0.48883,,,,,,,,,True,True,r8_rute_baru,3.47546,5.77546,0.48883,nan
+L1-5m-19,L1,5 m,tuning,sebelum,1,HOLD,OK,hold_jarak_kurang,0.00055,nan,False,0,True,0,0.51502,,,,,,,,,True,True,r8_rute_baru,2.19648,4.49648,,nan
+L1-5m-19,L1,5 m,tuning,sebelum,2,HOLD,OK,hold_jarak_kurang,0.00035,nan,False,0,True,0,0.5012,,,,,,,,,True,True,r8_rute_baru,1.58823,3.88823,,nan
+L1-5m-20,L1,5 m,tuning,sebelum,0,HOLD,OK,hold_jarak_kurang,0.00053,nan,False,0,True,0,0.40722,,,,,,,,,True,True,r8_rute_baru,2.09653,4.39653,0.40722,nan
+L1-5m-20,L1,5 m,tuning,sebelum,1,HOLD,OK,hold_jarak_kurang,0.00065,nan,False,0,True,0,0.41068,,,,,,,,,True,True,r8_rute_baru,1.54436,3.84436,,nan
+L1-5m-20,L1,5 m,tuning,sebelum,2,HOLD,OK,hold_jarak_kurang,0.0006,nan,False,0,True,0,0.52484,,,,,,,,,True,True,r8_rute_baru,3.31277,5.61277,,nan
+L1-5m-20,L1,5 m,tuning,aktif,0,HOLD,OK,hold_jarak_kurang,0.00037,nan,False,0,True,0,0.40722,,,,,,,,,True,True,r8_rute_baru,1.25914,3.55914,0.40722,nan
+L1-5m-20,L1,5 m,tuning,aktif,1,HOLD,OK,hold_jarak_kurang,0.00035,nan,False,0,True,0,0.41068,,,,,,,,,True,True,r8_rute_baru,0.91294,3.21294,,nan
+L1-5m-20,L1,5 m,tuning,aktif,2,HOLD,OK,hold_jarak_kurang,0.00034,nan,False,0,True,0,0.52484,,,,,,,,,True,True,r8_rute_baru,2.05255,4.35255,,nan
+L1-5m-19,L1,5 m,tuning,aktif,0,HOLD,OK,hold_jarak_kurang,0.00078,nan,False,0,True,0,0.48883,,,,,,,,,True,True,r8_rute_baru,3.59359,5.89359,0.48883,nan
+L1-5m-19,L1,5 m,tuning,aktif,1,HOLD,OK,hold_jarak_kurang,0.00077,nan,False,0,True,0,0.51502,,,,,,,,,True,True,r8_rute_baru,2.98087,5.28087,,nan
+L1-5m-19,L1,5 m,tuning,aktif,2,HOLD,OK,hold_jarak_kurang,0.00056,nan,False,0,True,0,0.5012,,,,,,,,,True,True,r8_rute_baru,2.12364,4.42364,,nan
+L1-5m-22,L1,5 m,tuning,aktif,0,HOLD,OK,hold_jarak_kurang,0.00036,nan,False,0,True,0,inf,,,,,,,,,True,True,r8_rute_baru,1.19523,3.49523,0.97199,nan
+L1-5m-22,L1,5 m,tuning,aktif,1,HOLD,OK,hold_jarak_kurang,0.0004,nan,False,0,True,0,inf,,,,,,,,,True,True,r8_rute_baru,0.8413,3.1413,,nan
+L1-5m-22,L1,5 m,tuning,aktif,2,HOLD,OK,hold_jarak_kurang,0.00032,nan,False,0,True,0,inf,,,,,,,,,True,True,r8_rute_baru,1.15165,3.45165,,nan
+L1-5m-22,L1,5 m,tuning,sebelum,0,HOLD,OK,hold_jarak_kurang,0.00065,nan,False,0,True,0,inf,,,,,,,,,True,True,r8_rute_baru,1.80739,4.10739,0.97199,nan
+L1-5m-22,L1,5 m,tuning,sebelum,1,HOLD,OK,hold_jarak_kurang,0.0006,nan,False,0,True,0,inf,,,,,,,,,True,True,r8_rute_baru,1.27962,3.57962,,nan
+L1-5m-22,L1,5 m,tuning,sebelum,2,HOLD,OK,hold_jarak_kurang,0.00067,nan,False,0,True,0,inf,,,,,,,,,True,True,r8_rute_baru,1.72669,4.02669,,nan
+L1-5m-25,L1,5 m,tuning,sebelum,0,HOLD,OK,hold_jarak_kurang,0.00054,nan,False,0,True,0,inf,,,,,,,,,True,True,r8_rute_baru,2.28087,4.58087,0.87189,nan
+L1-5m-25,L1,5 m,tuning,sebelum,1,HOLD,OK,hold_jarak_kurang,0.00072,nan,False,0,True,0,inf,,,,,,,,,True,True,r8_rute_baru,2.28707,4.58707,,nan
+L1-5m-25,L1,5 m,tuning,sebelum,2,HOLD,OK,hold_jarak_kurang,0.00066,nan,False,0,True,0,inf,,,,,,,,,True,True,r8_rute_baru,2.79927,5.09927,,nan
+L1-5m-25,L1,5 m,tuning,aktif,0,HOLD,OK,hold_jarak_kurang,0.00035,nan,False,0,True,0,inf,,,,,,,,,True,True,r8_rute_baru,1.40588,3.70588,0.87189,nan
+L1-5m-25,L1,5 m,tuning,aktif,1,HOLD,OK,hold_jarak_kurang,0.00035,nan,False,0,True,0,inf,,,,,,,,,True,True,r8_rute_baru,1.59237,3.89237,,nan
+L1-5m-25,L1,5 m,tuning,aktif,2,HOLD,OK,hold_jarak_kurang,0.00036,nan,False,0,True,0,inf,,,,,,,,,True,True,r8_rute_baru,1.84875,4.14875,,nan
+L1-5m-29,L1,5 m,tuning,sebelum,0,HOLD,OK,hold_jarak_kurang,0.00065,nan,False,0,True,0,inf,,,,,,,,,True,True,r8_rute_baru,1.78046,4.08046,0.6758,nan
+L1-5m-29,L1,5 m,tuning,sebelum,1,HOLD,OK,hold_jarak_kurang,0.0007,nan,False,0,True,0,inf,,,,,,,,,True,True,r8_rute_baru,1.88482,4.18482,,nan
+L1-5m-29,L1,5 m,tuning,sebelum,2,HOLD,OK,hold_jarak_kurang,0.00073,nan,False,0,True,0,inf,,,,,,,,,True,True,r8_rute_baru,1.98542,4.28542,,nan
+L1-10m-02,L1,10 m,tuning,sebelum,0,OK,OK,kirim_perbaikan,0.51847,nan,True,1,True,0,inf,1.10861,43.08842,0.0,0.0,0.17502,0,0,0.32746,False,True,,,,1.02252,nan
+L1-10m-02,L1,10 m,tuning,sebelum,1,OK,OK,kirim_perbaikan,0.48827,nan,True,1,True,0,inf,1.13868,43.08842,0.0,0.0,0.18486,0,0,0.33125,False,True,,,,,nan
+L1-10m-02,L1,10 m,tuning,sebelum,2,OK,OK,kirim_perbaikan,0.49159,nan,True,1,True,0,inf,1.11656,43.08842,0.0,0.0,0.1794,0,0,0.25254,False,True,,,,,nan
+L1-10m-04,L1,10 m,tuning,sebelum,0,OK,OK,kirim_perbaikan,0.21889,nan,True,1,True,0,inf,3.34425,40.56273,0.0,0.0,1.93326,2,3,3.25575,False,True,,,,0.6785,nan
+L1-10m-04,L1,10 m,tuning,sebelum,1,OK,OK,kirim_perbaikan,0.2288,nan,True,1,True,0,inf,3.3469,40.56273,0.0,0.0,1.8171,2,3,2.7049,False,True,,,,,nan
+L1-10m-04,L1,10 m,tuning,sebelum,2,OK,OK,kirim_perbaikan,0.24969,nan,True,1,True,0,inf,3.34536,40.56273,0.0,0.0,1.71407,2,4,4.55476,False,True,,,,,nan
+L1-10m-02,L1,10 m,tuning,aktif,0,OK,OK,kirim_perbaikan,0.95134,nan,True,1,True,0,inf,1.1302,43.83562,0.0,0.0,0.17827,0,0,0.28489,False,True,,,,1.04371,nan
+L1-10m-02,L1,10 m,tuning,aktif,1,OK,OK,kirim_perbaikan,0.77438,nan,True,1,True,0,inf,1.13123,43.83562,0.0,0.0,0.17922,0,0,0.23115,False,True,,,,,nan
+L1-10m-02,L1,10 m,tuning,aktif,2,OK,OK,kirim_perbaikan,0.54569,nan,True,1,True,0,inf,1.13149,43.83562,0.0,0.0,0.17949,0,0,0.22993,False,True,,,,,nan
+L1-10m-04,L1,10 m,tuning,aktif,0,OK,OK,kirim_perbaikan,0.71354,nan,True,1,True,0,inf,3.18064,42.43846,0.0,0.0,1.30495,0,1,1.83344,False,True,,,,0.96635,nan
+L1-10m-04,L1,10 m,tuning,aktif,1,OK,OK,kirim_perbaikan,0.7154,nan,True,1,True,0,inf,3.13971,42.43846,0.0,0.0,1.26506,0,1,1.55606,False,True,,,,,nan
+L1-10m-04,L1,10 m,tuning,aktif,2,OK,OK,kirim_perbaikan,0.70363,nan,True,1,True,0,inf,3.18343,42.43846,0.0,0.0,1.30245,0,1,1.65523,False,True,,,,,nan
+L1-5m-29,L1,5 m,tuning,aktif,0,HOLD,OK,hold_jarak_kurang,0.00068,nan,False,0,True,0,inf,,,,,,,,,True,True,r8_rute_baru,1.77481,4.07481,0.6758,nan
+L1-5m-29,L1,5 m,tuning,aktif,1,HOLD,OK,hold_jarak_kurang,0.00065,nan,False,0,True,0,inf,,,,,,,,,True,True,r8_rute_baru,1.77888,4.07888,,nan
+L1-5m-29,L1,5 m,tuning,aktif,2,HOLD,OK,hold_jarak_kurang,0.00044,nan,False,0,True,0,inf,,,,,,,,,True,True,r8_rute_baru,1.76454,4.06454,,nan
+L1-10m-07,L1,10 m,tuning,sebelum,0,OK,OK,kirim_perbaikan,0.46742,nan,True,1,True,0,inf,0.98185,41.93939,0.0,0.0,0.3386,0,0,0.2422,False,True,,,,0.98018,nan
+L1-10m-07,L1,10 m,tuning,sebelum,1,OK,OK,kirim_perbaikan,0.39182,nan,True,1,True,0,inf,0.98243,41.93939,0.0,0.0,0.33753,0,0,0.21519,False,True,,,,,nan
+L1-10m-07,L1,10 m,tuning,sebelum,2,OK,OK,kirim_perbaikan,0.45809,nan,True,1,True,0,inf,1.01515,41.93939,0.0,0.0,0.3564,0,0,0.24584,False,True,,,,,nan
+L1-10m-07,L1,10 m,tuning,aktif,0,OK,OK,kirim_perbaikan,0.53792,nan,True,1,True,0,inf,0.98505,41.69697,0.0,0.0,0.33495,0,0,0.2026,False,True,,,,0.9727,nan
+L1-10m-07,L1,10 m,tuning,aktif,1,OK,OK,kirim_perbaikan,0.642,nan,True,1,True,0,inf,1.02521,41.69697,0.0,0.0,0.35508,0,0,0.251,False,True,,,,,nan
+L1-10m-07,L1,10 m,tuning,aktif,2,OK,OK,kirim_perbaikan,0.61118,nan,True,1,True,0,inf,1.0349,41.69697,0.0,0.0,0.35855,0,0,0.28916,False,True,,,,,nan
+L1-10m-08,L1,10 m,tuning,sebelum,0,OK,OK,kirim_perbaikan,0.63553,nan,True,1,True,0,0.44365,3.28484,43.4128,0.0,0.0,2.94866,2,3,3.17058,False,True,,,,0.44365,nan
+L1-10m-08,L1,10 m,tuning,sebelum,1,OK,OK,kirim_perbaikan,0.48283,nan,True,1,True,0,0.66671,3.29071,43.4128,0.0,0.0,2.90418,2,3,2.83991,False,True,,,,,nan
+L1-10m-08,L1,10 m,tuning,sebelum,2,OK,OK,kirim_perbaikan,0.54104,nan,True,1,True,0,0.6901,3.28657,43.4128,0.0,0.0,2.63973,2,3,2.79056,False,True,,,,,nan
+L1-10m-10,L1,10 m,tuning,sebelum,0,OK,OK,kirim_perbaikan,0.3287,nan,True,1,True,0,0.57193,2.16083,43.03483,0.0,0.0,1.07797,2,3,2.92335,False,True,,,,0.57193,nan
+L1-10m-10,L1,10 m,tuning,sebelum,1,OK,OK,kirim_perbaikan,0.23872,nan,True,1,True,0,0.57308,2.16097,43.03483,0.0,0.0,0.93614,2,3,2.42012,False,True,,,,,nan
+L1-10m-10,L1,10 m,tuning,sebelum,2,OK,OK,kirim_perbaikan,0.32455,nan,True,1,True,0,0.47257,2.1609,43.03483,0.0,0.0,1.07521,2,3,2.88765,False,True,,,,,nan
+L1-10m-08,L1,10 m,tuning,aktif,0,OK,OK,kirim_perbaikan,0.85743,nan,True,1,True,0,inf,3.21245,49.18444,0.0,0.0,2.10408,0,0,0.7714,False,True,,,,0.8154,nan
+L1-10m-08,L1,10 m,tuning,aktif,1,OK,OK,kirim_perbaikan,0.85879,nan,True,1,True,0,inf,3.2637,49.18444,0.0,0.0,2.16851,0,1,1.45917,False,True,,,,,nan
+L1-10m-08,L1,10 m,tuning,aktif,2,OK,OK,kirim_perbaikan,0.86567,nan,True,1,True,0,inf,3.33802,49.18444,0.0,0.0,2.23868,0,1,1.65543,False,True,,,,,nan
+L1-10m-10,L1,10 m,tuning,aktif,0,OK,OK,kirim_perbaikan,0.82688,nan,True,1,True,0,inf,1.84447,47.51244,0.0,0.0,0.44625,0,0,0.8886,False,True,,,,0.98687,nan
+L1-10m-10,L1,10 m,tuning,aktif,1,OK,OK,kirim_perbaikan,0.72152,nan,True,1,True,0,inf,1.80289,47.51244,0.0,0.0,0.42712,0,0,0.86982,False,True,,,,,nan
+L1-10m-10,L1,10 m,tuning,aktif,2,OK,OK,kirim_perbaikan,0.62505,nan,True,1,True,0,inf,1.8909,47.51244,0.0,0.0,0.46586,0,0,0.9393,False,True,,,,,nan
+L1-10m-15,L1,10 m,tuning,sebelum,0,OK,OK,kirim_perbaikan,0.67195,nan,True,1,True,0,inf,2.29704,40.75383,0.0,0.0,0.96954,0,1,2.09638,False,True,,,,0.89727,nan
+L1-10m-15,L1,10 m,tuning,sebelum,1,OK,OK,kirim_perbaikan,0.65155,nan,True,1,True,0,inf,2.27355,40.75383,0.0,0.0,0.95746,0,1,1.81993,False,True,,,,,nan
+L1-10m-15,L1,10 m,tuning,sebelum,2,OK,OK,kirim_perbaikan,0.67227,nan,True,1,True,0,inf,2.26547,40.75383,0.0,0.0,0.94547,0,1,1.67569,False,True,,,,,nan
+L1-10m-15,L1,10 m,tuning,aktif,0,OK,OK,kirim_perbaikan,0.69788,nan,True,1,True,0,inf,2.3115,43.34511,0.0,0.0,0.92105,0,0,0.88862,False,True,,,,0.90194,nan
+L1-10m-15,L1,10 m,tuning,aktif,1,OK,OK,kirim_perbaikan,0.69277,nan,True,1,True,0,inf,2.28396,43.34511,0.0,0.0,0.88252,0,1,1.51013,False,True,,,,,nan
+L1-10m-15,L1,10 m,tuning,aktif,2,OK,OK,kirim_perbaikan,0.694,nan,True,1,True,0,inf,2.38909,43.34511,0.0,0.0,0.96007,0,1,1.26715,False,True,,,,,nan
+L1-10m-16,L1,10 m,tuning,sebelum,0,OK,OK,kirim_perbaikan,0.5274,nan,True,1,True,0,0.51055,2.89644,44.41593,0.0,0.0,1.63986,2,3,3.1045,False,True,,,,0.51055,nan
+L1-10m-16,L1,10 m,tuning,sebelum,1,OK,OK,kirim_perbaikan,0.38336,nan,True,1,True,0,0.47987,2.93973,44.41593,0.0,0.0,1.74449,2,3,2.90873,False,True,,,,,nan
+L1-10m-16,L1,10 m,tuning,sebelum,2,OK,OK,kirim_perbaikan,0.31283,nan,True,1,True,0,0.49882,2.92301,44.41593,0.0,0.0,1.75325,2,3,2.67701,False,True,,,,,nan
+L1-10m-16,L1,10 m,tuning,aktif,0,OK,OK,kirim_perbaikan,0.73267,nan,True,1,True,0,inf,2.72915,47.88191,0.0,0.0,1.42134,0,0,0.85247,False,True,,,,0.83584,nan
+L1-10m-16,L1,10 m,tuning,aktif,1,OK,OK,kirim_perbaikan,0.73259,nan,True,1,True,0,inf,2.81059,47.88191,0.0,0.0,1.49307,0,0,0.95388,False,True,,,,,nan
+L1-10m-16,L1,10 m,tuning,aktif,2,OK,OK,kirim_perbaikan,0.73239,nan,True,1,True,0,inf,2.78668,47.88191,0.0,0.0,1.47138,0,0,0.89919,False,True,,,,,nan
+L1-10m-26,L1,10 m,tuning,sebelum,0,OK,OK,kirim_perbaikan,0.52566,nan,True,1,True,0,inf,1.20203,37.9386,0.0,0.0,0.30579,0,0,0.25309,False,True,,,,0.92572,nan
+L1-10m-26,L1,10 m,tuning,sebelum,1,OK,OK,kirim_perbaikan,0.62833,nan,True,1,True,0,inf,1.20913,37.9386,0.0,0.0,0.31148,0,0,0.20737,False,True,,,,,nan
+L1-10m-26,L1,10 m,tuning,sebelum,2,OK,OK,kirim_perbaikan,0.52305,nan,True,1,True,0,inf,1.19525,37.9386,0.0,0.0,0.30275,0,0,0.23406,False,True,,,,,nan
+L1-10m-26,L1,10 m,tuning,aktif,0,OK,OK,kirim_perbaikan,0.73166,nan,True,1,True,0,inf,1.23027,39.14474,0.0,0.0,0.30911,0,0,0.27407,False,True,,,,0.92572,nan
+L1-10m-26,L1,10 m,tuning,aktif,1,OK,OK,kirim_perbaikan,0.79776,nan,True,1,True,0,inf,1.21794,39.14474,0.0,0.0,0.30355,0,0,0.19794,False,True,,,,,nan
+L1-10m-26,L1,10 m,tuning,aktif,2,OK,OK,kirim_perbaikan,0.9352,nan,True,1,True,0,inf,1.20986,39.14474,0.0,0.0,0.30811,0,0,0.19546,False,True,,,,,nan
+L1-10m-28,L1,10 m,tuning,aktif,0,OK,OK,kirim_perbaikan,0.33054,nan,True,1,True,0,inf,1.38,45.20548,0.0,0.0,0.27768,0,0,0.27571,False,True,,,,0.95682,nan
+L1-10m-28,L1,10 m,tuning,aktif,1,OK,OK,kirim_perbaikan,0.61589,nan,True,1,True,0,inf,1.29083,45.20548,0.0,0.0,0.24029,0,0,0.31397,False,True,,,,,nan
+L1-10m-28,L1,10 m,tuning,aktif,2,OK,OK,kirim_perbaikan,0.56024,nan,True,1,True,0,inf,1.29625,45.20548,0.0,0.0,0.24051,0,0,0.3354,False,True,,,,,nan
+L1-10m-28,L1,10 m,tuning,sebelum,0,OK,OK,kirim_perbaikan,0.63488,nan,True,1,True,0,inf,1.22991,43.08842,0.0,0.0,0.23865,0,0,0.43926,False,True,,,,0.95682,nan
+L1-10m-28,L1,10 m,tuning,sebelum,1,OK,OK,kirim_perbaikan,0.6346,nan,True,1,True,0,inf,1.23688,43.08842,0.0,0.0,0.24074,0,0,0.51423,False,True,,,,,nan
+L1-10m-28,L1,10 m,tuning,sebelum,2,OK,OK,kirim_perbaikan,0.62771,nan,True,1,True,0,inf,1.23236,43.08842,0.0,0.0,0.24028,0,0,0.42505,False,True,,,,,nan
+L1-15m-00,L1,15 m,tuning,sebelum,0,OK,OK,kirim_perbaikan,0.39677,nan,True,1,True,0,0.45056,1.62545,47.44681,0.0,0.0,0.55879,2,3,2.26722,False,True,,,,0.45056,nan
+L1-15m-00,L1,15 m,tuning,sebelum,1,OK,OK,kirim_perbaikan,0.38278,nan,True,1,True,0,0.45056,1.62618,47.44681,0.0,0.0,0.56006,2,3,2.19442,False,True,,,,,nan
+L1-15m-00,L1,15 m,tuning,sebelum,2,OK,OK,kirim_perbaikan,0.37933,nan,True,1,True,0,0.45056,1.62648,47.44681,0.0,0.0,0.56364,2,3,1.85282,False,True,,,,,nan
+L1-15m-00,L1,15 m,tuning,aktif,0,OK,OK,kirim_perbaikan,0.83183,nan,True,1,True,0,inf,1.27333,49.04256,0.0,0.0,0.23681,0,0,0.2686,False,True,,,,1.00891,nan
+L1-15m-00,L1,15 m,tuning,aktif,1,OK,OK,kirim_perbaikan,0.86576,nan,True,1,True,0,inf,1.32599,49.04256,0.0,0.0,0.20886,0,0,0.3305,False,True,,,,,nan
+L1-15m-00,L1,15 m,tuning,aktif,2,OK,OK,kirim_perbaikan,0.8688,nan,True,1,True,0,inf,1.31096,49.04256,0.0,0.0,0.27917,0,0,0.38169,False,True,,,,,nan
+L1-15m-06,L1,15 m,tuning,sebelum,0,OK,OK,kirim_perbaikan,0.96441,nan,True,1,True,0,inf,2.26168,46.84874,0.0,0.0,0.68138,0,1,1.85068,False,True,,,,1.0112,nan
+L1-15m-06,L1,15 m,tuning,sebelum,1,OK,OK,kirim_perbaikan,0.98187,nan,True,1,True,0,inf,2.27029,46.84874,0.0,0.0,0.70594,0,1,1.85937,False,True,,,,,nan
+L1-15m-06,L1,15 m,tuning,sebelum,2,OK,OK,kirim_perbaikan,0.97574,nan,True,1,True,0,inf,2.2353,46.84874,0.0,0.0,0.69308,0,1,1.77006,False,True,,,,,nan
+L1-15m-06,L1,15 m,tuning,aktif,0,OK,OK,kirim_perbaikan,0.97089,nan,True,1,True,0,inf,2.10095,49.78992,0.0,0.0,0.49744,0,1,2.04617,False,True,,,,0.8862,nan
+L1-15m-06,L1,15 m,tuning,aktif,1,OK,OK,kirim_perbaikan,0.97479,nan,True,1,True,0,inf,2.17372,49.78992,0.0,0.0,0.60697,0,1,2.12752,False,True,,,,,nan
+L1-15m-06,L1,15 m,tuning,aktif,2,OK,OK,kirim_perbaikan,0.97944,nan,True,1,True,0,inf,2.16356,49.78992,0.0,0.0,0.67832,0,1,2.16376,False,True,,,,,nan
+L1-15m-11,L1,15 m,tuning,sebelum,0,OK,OK,kirim_perbaikan,0.77688,nan,True,1,True,0,inf,1.54198,47.85408,0.0,0.0,0.3452,0,0,0.35612,False,True,,,,0.99563,nan
+L1-15m-11,L1,15 m,tuning,sebelum,1,OK,OK,kirim_perbaikan,0.72581,nan,True,1,True,0,inf,1.56326,47.85408,0.0,0.0,0.34995,0,0,0.47771,False,True,,,,,nan
+L1-15m-11,L1,15 m,tuning,sebelum,2,OK,OK,kirim_perbaikan,0.70239,nan,True,1,True,0,inf,1.53774,47.85408,0.0,0.0,0.33752,0,0,0.40595,False,True,,,,,nan
+L1-15m-12,L1,15 m,tuning,sebelum,0,OK,OK,kirim_perbaikan,0.406,nan,True,1,True,0,0.67529,3.03972,47.09609,0.0,0.0,2.05583,2,3,2.85526,False,True,,,,0.67487,nan
+L1-15m-12,L1,15 m,tuning,sebelum,1,OK,OK,kirim_perbaikan,0.62088,nan,True,1,True,0,0.6801,3.03909,47.09609,0.0,0.0,1.9079,2,3,2.66318,False,True,,,,,nan
+L1-15m-12,L1,15 m,tuning,sebelum,2,OK,OK,kirim_perbaikan,0.66413,nan,True,1,True,0,0.60074,3.03916,47.09609,0.0,0.0,1.74102,2,3,2.8501,False,True,,,,,nan
+L1-15m-11,L1,15 m,tuning,aktif,0,OK,OK,kirim_perbaikan,0.86192,nan,True,1,True,0,inf,1.5484,49.78541,0.0,0.0,0.3415,0,0,0.2739,False,True,,,,1.00478,nan
+L1-15m-11,L1,15 m,tuning,aktif,1,OK,OK,kirim_perbaikan,0.94574,nan,True,1,True,0,inf,1.55819,49.78541,0.0,0.0,0.34478,0,0,0.32578,False,True,,,,,nan
+L1-15m-11,L1,15 m,tuning,aktif,2,OK,OK,kirim_perbaikan,0.87961,nan,True,1,True,0,inf,1.54269,49.78541,0.0,0.0,0.3394,0,0,0.21295,False,True,,,,,nan
+L1-15m-12,L1,15 m,tuning,aktif,0,OK,OK,kirim_perbaikan,0.77535,nan,True,1,True,0,inf,3.07682,51.74235,0.0,0.0,1.20349,0,1,2.31935,False,True,,,,0.79595,nan
+L1-15m-12,L1,15 m,tuning,aktif,1,OK,OK,kirim_perbaikan,0.88021,nan,True,1,True,0,inf,3.0224,51.74235,0.0,0.0,1.04468,0,1,2.33148,False,True,,,,,nan
+L1-15m-12,L1,15 m,tuning,aktif,2,OK,OK,kirim_perbaikan,0.76914,nan,True,1,True,0,inf,3.04313,51.74235,0.0,0.0,1.31672,0,1,2.61335,False,True,,,,,nan
+L1-15m-15,L1,15 m,tuning,sebelum,0,OK,OK,kirim_perbaikan,0.90938,nan,True,1,True,0,inf,1.74454,44.95968,0.0,0.0,0.5051,0,0,0.64944,False,True,,,,0.9183,nan
+L1-15m-15,L1,15 m,tuning,sebelum,1,OK,OK,kirim_perbaikan,0.91099,nan,True,1,True,0,inf,1.78349,44.95968,0.0,0.0,0.43508,0,0,0.50507,False,True,,,,,nan
+L1-15m-15,L1,15 m,tuning,sebelum,2,OK,OK,kirim_perbaikan,0.92337,nan,True,1,True,0,inf,1.75639,44.95968,0.0,0.0,0.48667,0,0,0.69528,False,True,,,,,nan
+L1-15m-15,L1,15 m,tuning,aktif,0,OK,OK,kirim_perbaikan,0.88512,nan,True,1,True,0,inf,1.76858,47.17742,0.0,0.0,0.39077,0,0,0.43349,False,True,,,,0.928,nan
+L1-15m-15,L1,15 m,tuning,aktif,1,OK,OK,kirim_perbaikan,0.88261,nan,True,1,True,0,inf,1.80167,47.17742,0.0,0.0,0.39193,0,0,0.51994,False,True,,,,,nan
+L1-15m-15,L1,15 m,tuning,aktif,2,OK,OK,kirim_perbaikan,0.904,nan,True,1,True,0,inf,1.7981,47.17742,0.0,0.0,0.38396,0,0,0.54818,False,True,,,,,nan
+L1-15m-16,L1,15 m,tuning,sebelum,0,OK,OK,kirim_perbaikan,0.48614,nan,True,1,True,0,inf,1.2155,45.27919,0.0,0.0,0.35785,0,0,0.59066,False,True,,,,0.75094,nan
+L1-15m-16,L1,15 m,tuning,sebelum,1,OK,OK,kirim_perbaikan,0.72825,nan,True,1,True,0,inf,1.45648,45.27919,0.0,0.0,0.34306,0,0,0.83083,False,True,,,,,nan
+L1-15m-16,L1,15 m,tuning,sebelum,2,OK,OK,kirim_perbaikan,0.58777,nan,True,1,True,0,0.61783,1.14808,45.27919,0.0,0.0,0.23746,0,0,0.52976,False,True,,,,,nan
+L1-15m-17,L1,15 m,tuning,sebelum,0,OK,OK,kirim_perbaikan,0.8727,nan,True,1,True,0,inf,3.15718,45.41751,0.0,0.0,1.99,0,1,1.92211,False,True,,,,0.89643,nan
+L1-15m-17,L1,15 m,tuning,sebelum,1,OK,OK,kirim_perbaikan,0.85914,nan,True,1,True,0,inf,3.11658,45.41751,0.0,0.0,1.95858,0,1,2.12744,False,True,,,,,nan
+L1-15m-17,L1,15 m,tuning,sebelum,2,OK,OK,kirim_perbaikan,0.86806,nan,True,1,True,0,inf,3.17142,45.41751,0.0,0.0,1.99807,0,1,1.95713,False,True,,,,,nan
+L1-15m-16,L1,15 m,tuning,aktif,0,OK,OK,kirim_perbaikan,0.96193,nan,True,1,True,0,inf,1.43994,46.90355,0.0,0.0,0.49005,0,0,0.29107,False,True,,,,0.8902,nan
+L1-15m-16,L1,15 m,tuning,aktif,1,OK,OK,kirim_perbaikan,0.96423,nan,True,1,True,0,inf,1.38717,46.90355,0.0,0.0,0.39613,0,0,0.3367,False,True,,,,,nan
+L1-15m-16,L1,15 m,tuning,aktif,2,OK,OK,kirim_perbaikan,0.97027,nan,True,1,True,0,inf,1.44926,46.90355,0.0,0.0,0.24338,0,0,0.39224,False,True,,,,,nan
+L1-15m-17,L1,15 m,tuning,aktif,0,OK,OK,kirim_perbaikan,0.98103,nan,True,1,True,0,inf,3.19174,47.45417,0.0,0.0,1.99093,0,1,2.13758,False,True,,,,0.90246,nan
+L1-15m-17,L1,15 m,tuning,aktif,1,OK,OK,kirim_perbaikan,0.97618,nan,True,1,True,0,inf,3.19108,47.45417,0.0,0.0,2.01963,0,1,2.13091,False,True,,,,,nan
+L1-15m-17,L1,15 m,tuning,aktif,2,OK,OK,kirim_perbaikan,0.97284,nan,True,1,True,0,inf,3.20586,47.45417,0.0,0.0,2.00571,0,1,2.13179,False,True,,,,,nan
+L1-15m-20,L1,15 m,tuning,sebelum,0,OK,OK,kirim_perbaikan,0.81436,nan,True,1,True,0,inf,1.7502,47.04641,0.0,0.0,0.53601,0,0,0.70985,False,True,,,,0.91446,nan
+L1-15m-20,L1,15 m,tuning,sebelum,1,OK,OK,kirim_perbaikan,0.82345,nan,True,1,True,0,inf,1.78115,47.04641,0.0,0.0,0.53124,0,0,0.58179,False,True,,,,,nan
+L1-15m-20,L1,15 m,tuning,sebelum,2,OK,OK,kirim_perbaikan,0.8176,nan,True,1,True,0,inf,1.75286,47.04641,0.0,0.0,0.5328,0,0,0.8761,False,True,,,,,nan
+L1-15m-20,L1,15 m,tuning,aktif,0,OK,OK,kirim_perbaikan,0.99325,nan,True,1,True,0,inf,1.90056,50.63291,0.0,0.0,0.51395,0,0,0.55985,False,True,,,,1.01372,nan
+L1-15m-20,L1,15 m,tuning,aktif,1,OK,OK,kirim_perbaikan,0.9676,nan,True,1,True,0,inf,1.82817,50.63291,0.0,0.0,0.54076,0,0,0.40841,False,True,,,,,nan
+L1-15m-20,L1,15 m,tuning,aktif,2,OK,OK,kirim_perbaikan,0.98349,nan,True,1,True,0,inf,1.844,50.63291,0.0,0.0,0.5023,0,0,0.42549,False,True,,,,,nan
+L1-15m-24,L1,15 m,tuning,sebelum,0,OK,OK,kirim_perbaikan,0.94505,nan,True,1,True,0,inf,2.42417,44.42231,0.0,0.0,0.65862,0,1,1.7594,False,True,,,,0.96176,nan
+L1-15m-24,L1,15 m,tuning,sebelum,1,OK,OK,kirim_perbaikan,0.95958,nan,True,1,True,0,inf,2.47039,44.42231,0.0,0.0,0.7695,0,1,1.89174,False,True,,,,,nan
+L1-15m-24,L1,15 m,tuning,sebelum,2,OK,OK,kirim_perbaikan,0.94431,nan,True,1,True,0,inf,2.42038,44.42231,0.0,0.0,0.72923,0,1,1.85408,False,True,,,,,nan
+L1-15m-24,L1,15 m,tuning,aktif,0,OK,OK,kirim_perbaikan,0.95877,nan,True,1,True,0,inf,2.32676,48.40637,0.0,0.0,0.56439,0,0,0.54559,False,True,,,,0.85925,nan
+L1-15m-24,L1,15 m,tuning,aktif,1,OK,OK,kirim_perbaikan,0.94719,nan,True,1,True,0,inf,2.41396,48.40637,0.0,0.0,0.58132,0,0,0.43969,False,True,,,,,nan
+L1-15m-24,L1,15 m,tuning,aktif,2,OK,OK,kirim_perbaikan,0.95477,nan,True,1,True,0,inf,2.3995,48.40637,0.0,0.0,0.6044,0,0,0.3726,False,True,,,,,nan
+L2-koridor-00,L2,koridor,tuning,sebelum,0,OK,OK,kirim_perbaikan,0.7952,nan,True,1,True,0,0.39361,1.93325,37.35741,0.0,0.0,3.08531,2,2,0.5313,False,True,,,,0.39361,nan
+L2-koridor-00,L2,koridor,tuning,sebelum,1,OK,OK,kirim_perbaikan,0.75053,nan,True,1,True,0,0.39913,1.94904,37.35741,0.0,0.0,3.12605,2,3,17.47516,False,True,,,,,nan
+L2-koridor-00,L2,koridor,tuning,sebelum,2,OK,OK,kirim_perbaikan,0.78038,nan,True,1,True,0,0.39913,1.94904,37.35741,0.0,0.0,3.12605,2,3,17.47516,False,True,,,,,nan
+L2-koridor-00,L2,koridor,tuning,aktif,0,OK,OK,kirim_perbaikan,0.68426,nan,True,1,True,0,0.40147,1.94904,48.6692,0.0,0.0,2.90483,4,5,15.65207,False,True,,,,0.40147,nan
+L2-koridor-00,L2,koridor,tuning,aktif,1,OK,OK,kirim_perbaikan,0.73122,nan,True,1,True,0,0.40147,1.94904,48.6692,0.0,0.0,2.90483,4,5,15.65207,False,True,,,,,nan
+L2-koridor-00,L2,koridor,tuning,aktif,2,OK,OK,kirim_perbaikan,0.71481,nan,True,1,True,0,0.40147,1.94904,48.6692,0.0,0.0,2.90483,4,5,15.65207,False,True,,,,,nan
+L2-koridor-06,L2,koridor,tuning,sebelum,0,OK,OK,kirim_perbaikan,0.79939,nan,True,1,True,0,0.61732,2.08391,36.02866,0.0,0.0,1.71629,2,2,0.38559,False,True,,,,0.61477,nan
+L2-koridor-06,L2,koridor,tuning,sebelum,1,OK,OK,kirim_perbaikan,0.79255,nan,True,1,True,0,0.61982,2.06743,36.02866,0.0,0.0,1.70732,2,2,0.32887,False,True,,,,,nan
+L2-koridor-06,L2,koridor,tuning,sebelum,2,OK,OK,kirim_perbaikan,0.8022,nan,True,1,True,0,0.58923,2.07662,36.02866,0.0,0.0,1.69589,2,2,0.35453,False,True,,,,,nan
+L2-koridor-06,L2,koridor,tuning,aktif,0,OK,OK,kirim_perbaikan,0.82068,nan,True,1,True,0,inf,2.0423,46.77584,0.0,0.0,0.4528,0,0,0.42183,False,True,,,,0.71442,nan
+L2-koridor-06,L2,koridor,tuning,aktif,1,OK,OK,kirim_perbaikan,0.83315,nan,True,1,True,0,inf,2.061,46.77584,0.0,0.0,0.46079,0,0,0.30607,False,True,,,,,nan
+L2-koridor-06,L2,koridor,tuning,aktif,2,OK,OK,kirim_perbaikan,0.75631,nan,True,1,True,0,inf,2.057,46.77584,0.0,0.0,0.46342,0,0,0.49392,False,True,,,,,nan
+L2-koridor-11,L2,koridor,tuning,sebelum,0,OK,OK,kirim_perbaikan,0.89641,nan,True,1,True,0,0.40467,2.03901,39.98035,0.0,0.0,2.95622,2,3,16.62115,False,True,,,,0.40467,nan
+L2-koridor-11,L2,koridor,tuning,sebelum,1,OK,OK,kirim_perbaikan,0.90038,nan,True,1,True,0,0.39605,2.02953,39.98035,0.0,0.0,2.75985,2,2,0.28394,False,True,,,,,nan
+L2-koridor-11,L2,koridor,tuning,sebelum,2,OK,OK,kirim_perbaikan,0.85706,nan,True,1,True,0,0.39225,2.04958,39.98035,0.0,0.0,2.88707,2,2,0.28062,False,True,,,,,nan
+L2-koridor-11,L2,koridor,tuning,aktif,0,OK,OK,kirim_perbaikan,0.82295,nan,True,1,True,0,0.6812,1.86724,51.66994,0.0,0.0,0.39699,0,1,1.39493,False,True,,,,0.64635,nan
+L2-koridor-11,L2,koridor,tuning,aktif,1,OK,OK,kirim_perbaikan,0.82134,nan,True,1,True,0,inf,1.85946,51.66994,0.0,0.0,0.39901,0,1,1.36274,False,True,,,,,nan
+L2-koridor-11,L2,koridor,tuning,aktif,2,OK,OK,kirim_perbaikan,0.80777,nan,True,1,True,0,0.68048,1.86642,51.66994,0.0,0.0,0.39428,0,1,1.35615,False,True,,,,,nan
+L2-koridor-12,L2,koridor,tuning,sebelum,0,OK,OK,kirim_perbaikan,0.82221,nan,True,1,True,0,0.47259,1.94274,42.11027,0.0,0.0,2.21511,2,2,0.25127,False,True,,,,0.47259,nan
+L2-koridor-12,L2,koridor,tuning,sebelum,1,OK,OK,kirim_perbaikan,0.78154,nan,True,1,True,0,0.47563,1.88052,42.11027,0.0,0.0,2.16916,2,2,0.23081,False,True,,,,,nan
+L2-koridor-12,L2,koridor,tuning,sebelum,2,OK,OK,kirim_perbaikan,0.76127,nan,True,1,True,0,0.47808,1.93942,42.11027,0.0,0.0,2.1875,2,2,0.35516,False,True,,,,,nan
+L2-koridor-12,L2,koridor,tuning,aktif,0,OK,OK,kirim_perbaikan,0.73726,nan,True,1,True,0,0.5891,1.95321,52.85171,0.0,0.0,0.43055,0,1,1.06052,False,True,,,,0.5891,nan
+L2-koridor-12,L2,koridor,tuning,aktif,1,OK,OK,kirim_perbaikan,0.71744,nan,True,1,True,0,0.58624,1.8889,52.85171,0.0,0.0,0.58145,0,1,1.21072,False,True,,,,,nan
+L2-koridor-12,L2,koridor,tuning,aktif,2,OK,OK,kirim_perbaikan,0.84493,nan,True,1,True,0,0.58438,1.88063,52.85171,0.0,0.0,0.38068,0,1,1.06517,False,True,,,,,nan
+L2-koridor-13,L2,koridor,tuning,sebelum,0,OK,OK,kirim_perbaikan,0.88211,nan,True,1,True,0,0.38058,1.97823,36.59696,0.0,0.0,3.70387,2,2,0.30443,False,True,,,,0.38058,nan
+L2-koridor-13,L2,koridor,tuning,sebelum,1,OK,OK,kirim_perbaikan,0.3109,nan,False,1,True,0,0.4183,2.01951,36.59696,0.0,0.0,3.81219,2,3,16.31995,False,True,,,,,nan
+L2-koridor-13,L2,koridor,tuning,sebelum,2,OK,OK,kirim_perbaikan,0.89061,nan,True,1,True,0,0.39974,1.96851,36.59696,0.0,0.0,3.73452,2,2,0.33663,False,True,,,,,nan
+L2-koridor-13,L2,koridor,tuning,aktif,0,OK,OK,kirim_perbaikan,0.8076,nan,True,1,True,0,0.49492,2.00243,47.90875,0.0,0.0,0.3972,0,1,2.12126,False,True,,,,0.49492,nan
+L2-koridor-13,L2,koridor,tuning,aktif,1,OK,OK,kirim_perbaikan,0.88574,nan,True,1,True,0,0.54079,1.92826,47.90875,0.0,0.0,0.39775,0,1,1.93115,False,True,,,,,nan
+L2-koridor-13,L2,koridor,tuning,aktif,2,OK,OK,kirim_perbaikan,0.89004,nan,True,1,True,0,0.53544,1.9217,47.90875,0.0,0.0,0.39679,0,1,1.93027,False,True,,,,,nan
+L2-koridor-16,L2,koridor,tuning,sebelum,0,OK,OK,kirim_perbaikan,0.87551,nan,True,1,True,0,0.40069,2.05214,37.80488,0.0,0.0,3.03976,2,3,17.07607,False,True,,,,0.40069,nan
+L2-koridor-16,L2,koridor,tuning,sebelum,1,OK,OK,kirim_perbaikan,0.8799,nan,True,1,True,0,0.40069,2.05214,37.80488,0.0,0.0,3.03976,2,3,17.07607,False,True,,,,,nan
+L2-koridor-16,L2,koridor,tuning,sebelum,2,OK,OK,kirim_perbaikan,0.68696,nan,True,1,True,0,0.40069,2.05214,37.80488,0.0,0.0,3.03976,2,3,17.07607,False,True,,,,,nan
+L2-koridor-16,L2,koridor,tuning,aktif,0,OK,OK,kirim_perbaikan,0.83761,nan,True,1,True,0,0.40069,2.05214,48.96811,0.0,0.0,3.4007,2,4,14.72227,False,True,,,,0.40069,nan
+L2-koridor-16,L2,koridor,tuning,aktif,1,OK,OK,kirim_perbaikan,0.84605,nan,True,1,True,0,0.40069,2.05214,48.96811,0.0,0.0,3.4007,2,4,14.72227,False,True,,,,,nan
+L2-koridor-16,L2,koridor,tuning,aktif,2,OK,OK,kirim_perbaikan,0.80614,nan,True,1,True,0,0.44209,2.04668,48.96811,0.0,0.0,2.97316,2,3,1.61642,False,True,,,,,nan
+L2-koridor-24,L2,koridor,tuning,sebelum,0,OK,OK,kirim_perbaikan,0.8736,nan,True,1,True,0,0.4093,2.2627,40.41549,0.0,0.0,3.25338,2,2,0.31907,False,True,,,,0.4093,nan
+L2-koridor-24,L2,koridor,tuning,sebelum,1,OK,OK,kirim_perbaikan,0.88644,nan,True,1,True,0,0.39041,2.24298,40.41549,0.0,0.0,3.28988,2,2,0.35419,False,True,,,,,nan
+L2-koridor-24,L2,koridor,tuning,sebelum,2,OK,OK,kirim_perbaikan,0.86859,nan,True,1,True,0,0.45823,2.24617,40.41549,0.0,0.0,3.09226,2,2,0.8577,False,True,,,,,nan
+L2-koridor-24,L2,koridor,tuning,aktif,0,OK,OK,kirim_perbaikan,0.78016,nan,True,1,True,0,0.58716,2.14547,51.6525,0.0,0.0,2.68993,2,2,0.56696,False,True,,,,0.58716,nan
+L2-koridor-24,L2,koridor,tuning,aktif,1,OK,OK,kirim_perbaikan,0.79646,nan,True,1,True,0,0.38729,2.26637,51.6525,0.0,0.0,3.31028,2,3,14.29268,False,True,,,,,nan
+L2-koridor-24,L2,koridor,tuning,aktif,2,OK,OK,kirim_perbaikan,0.78518,nan,True,1,True,0,0.38729,2.26637,51.6525,0.0,0.0,3.31028,2,3,14.29268,False,True,,,,,nan
+L2-koridor-25,L2,koridor,tuning,sebelum,0,OK,OK,kirim_perbaikan,0.82465,nan,True,1,True,0,0.57391,1.77923,38.75256,0.0,0.0,2.68334,2,2,0.16115,False,True,,,,0.57381,nan
+L2-koridor-25,L2,koridor,tuning,sebelum,1,OK,OK,kirim_perbaikan,0.83019,nan,True,1,True,0,0.57368,1.81588,38.75256,0.0,0.0,2.6916,2,2,0.14711,False,True,,,,,nan
+L2-koridor-25,L2,koridor,tuning,sebelum,2,OK,OK,kirim_perbaikan,0.82509,nan,True,1,True,0,0.57335,1.81002,38.75256,0.0,0.0,2.68211,2,2,0.29877,False,True,,,,,nan
+L2-koridor-25,L2,koridor,tuning,aktif,0,OK,OK,kirim_perbaikan,0.82356,nan,True,1,True,0,0.43619,1.95786,50.92025,0.0,0.0,3.24858,2,2,1.02212,False,True,,,,0.43619,nan
+L2-koridor-25,L2,koridor,tuning,aktif,1,OK,OK,kirim_perbaikan,0.79465,nan,True,1,True,0,0.51616,1.93414,50.92025,0.0,0.0,2.96731,2,2,0.74139,False,True,,,,,nan
+L2-koridor-25,L2,koridor,tuning,aktif,2,OK,OK,kirim_perbaikan,0.82995,nan,True,1,True,0,0.44291,1.99189,50.92025,0.0,0.0,3.12988,2,2,0.33323,False,True,,,,,nan
+L2-koridor-28,L2,koridor,tuning,sebelum,0,OK,OK,kirim_perbaikan,0.80166,nan,True,1,True,0,0.56134,1.60733,42.11957,0.0,0.0,2.78683,4,4,0.05268,False,True,,,,0.56134,nan
+L2-koridor-28,L2,koridor,tuning,sebelum,1,OK,OK,kirim_perbaikan,0.75362,nan,True,1,True,0,0.56402,1.5933,42.11957,0.0,0.0,2.88702,4,4,0.05364,False,True,,,,,nan
+L2-koridor-28,L2,koridor,tuning,sebelum,2,OK,OK,kirim_perbaikan,0.79631,nan,True,1,True,0,0.56319,1.63514,42.11957,0.0,0.0,2.77958,4,4,0.03962,False,True,,,,,nan
+L2-koridor-28,L2,koridor,tuning,aktif,0,OK,OK,kirim_perbaikan,0.79678,nan,True,1,True,0,0.67203,1.61175,52.89855,0.0,0.0,0.27126,0,0,0.95104,False,True,,,,0.67113,nan
+L2-koridor-28,L2,koridor,tuning,aktif,1,OK,OK,kirim_perbaikan,0.79178,nan,True,1,True,0,inf,1.64128,52.89855,0.0,0.0,0.35616,0,1,1.01202,False,True,,,,,nan
+L2-koridor-28,L2,koridor,tuning,aktif,2,OK,OK,kirim_perbaikan,0.79159,nan,True,1,True,0,inf,1.62114,52.89855,0.0,0.0,0.24699,0,1,0.98085,False,True,,,,,nan
+L3-dua-06,L3,dua,tuning,sebelum,0,OK,OK,kirim_perbaikan|kirim_perbaikan,0.52058,0.52058,True,2,True,0,0.51953,2.96264,75.11598,0.0,0.0,2.42476,2,5,6.49738,False,True,,,,0.51953,nan
+L3-dua-06,L3,dua,tuning,sebelum,1,OK,OK,kirim_perbaikan|kirim_perbaikan,0.53852,0.53852,True,2,True,0,0.53613,3.14711,75.12884,0.0,0.0,2.5143,2,4,4.11613,False,True,,,,,nan
+L3-dua-06,L3,dua,tuning,sebelum,2,OK,OK,kirim_perbaikan|kirim_perbaikan,0.56843,0.56843,True,2,True,0,0.54847,2.9922,75.12818,0.0,0.0,2.33451,2,4,4.49687,False,True,,,,,nan
+L3-dua-03,L3,dua,tuning,sebelum,0,OK,OK,kirim_perbaikan|kirim_perbaikan,0.74962,0.52541,True,2,True,0,inf,2.84217,72.89296,0.0,0.0,1.23051,0,2,3.60233,False,True,,,,0.82743,nan
+L3-dua-03,L3,dua,tuning,sebelum,1,OK,OK,kirim_perbaikan|kirim_perbaikan,0.74793,0.56256,True,2,True,0,inf,2.94321,72.88799,0.0,0.0,1.32655,0,2,4.74276,False,True,,,,,nan
+L3-dua-03,L3,dua,tuning,sebelum,2,OK,OK,kirim_perbaikan|kirim_perbaikan,0.73959,0.44195,True,2,True,0,inf,2.82778,72.88813,0.0,0.0,1.22457,0,2,3.98697,False,True,,,,,nan
+L3-dua-03,L3,dua,tuning,aktif,0,OK,OK,kirim_perbaikan|kirim_perbaikan,0.96965,0.57281,True,2,True,0,inf,3.02439,75.44908,0.0,0.0,1.24879,0,2,3.9025,False,True,,,,0.9372,nan
+L3-dua-03,L3,dua,tuning,aktif,1,OK,OK,kirim_perbaikan|kirim_perbaikan,0.95638,0.68499,True,2,True,0,inf,3.16222,75.44362,0.0,0.0,1.3633,0,2,3.92858,False,True,,,,,nan
+L3-dua-03,L3,dua,tuning,aktif,2,OK,OK,kirim_perbaikan|kirim_perbaikan,0.96383,0.60658,True,2,True,0,inf,3.07075,75.45252,0.0,0.0,1.2833,0,2,4.22553,False,True,,,,,nan
+L3-dua-09,L3,dua,tuning,sebelum,0,OK,OK,kirim_perbaikan|kirim_perbaikan,0.72343,0.69651,True,2,True,0,inf,2.85213,84.71992,0.0,0.0,1.25177,0,1,2.80526,False,True,,,,0.94325,nan
+L3-dua-09,L3,dua,tuning,sebelum,1,OK,OK,kirim_perbaikan|kirim_perbaikan,0.72914,0.69948,True,2,True,0,inf,2.83335,84.72078,0.0,0.0,1.23506,0,1,2.91944,False,True,,,,,nan
+L3-dua-09,L3,dua,tuning,sebelum,2,OK,OK,kirim_perbaikan|kirim_perbaikan,0.78211,0.78211,True,2,True,0,inf,2.83273,84.71999,0.0,0.0,1.24165,0,1,2.8849,False,True,,,,,nan
+L3-dua-06,L3,dua,tuning,aktif,0,OK,OK,kirim_perbaikan|kirim_perbaikan,0.81758,0.69136,True,2,True,0,inf,3.19353,77.01866,0.0,0.0,1.65371,0,1,1.92836,False,True,,,,0.89639,nan
+L3-dua-06,L3,dua,tuning,aktif,1,OK,OK,kirim_perbaikan|kirim_perbaikan,0.81313,0.74989,True,2,True,0,inf,3.32778,77.01197,0.0,0.0,2.00494,0,2,3.87376,False,True,,,,,nan
+L3-dua-06,L3,dua,tuning,aktif,2,OK,OK,kirim_perbaikan|kirim_perbaikan,0.81327,0.74009,True,2,True,0,inf,3.13314,77.01174,0.0,0.0,1.71688,0,1,1.57389,False,True,,,,,nan
+L3-dua-09,L3,dua,tuning,aktif,0,OK,OK,kirim_perbaikan|kirim_perbaikan,0.78281,0.75444,True,2,True,0,inf,2.85864,87.99182,0.0,0.0,1.27308,0,0,0.58901,False,True,,,,0.93183,nan
+L3-dua-09,L3,dua,tuning,aktif,1,OK,OK,kirim_perbaikan|kirim_perbaikan,0.79907,0.76492,True,2,True,0,inf,2.85491,87.99623,0.0,0.0,1.29229,0,0,0.65598,False,True,,,,,nan
+L3-dua-09,L3,dua,tuning,aktif,2,OK,OK,kirim_perbaikan|kirim_perbaikan,0.7939,0.76241,True,2,True,0,inf,2.85589,87.99471,0.0,0.0,1.24959,0,0,0.63902,False,True,,,,,nan
+L3-dua-13,L3,dua,tuning,sebelum,0,OK,OK,kirim_perbaikan|kirim_perbaikan,0.63082,0.63082,True,2,True,0,inf,2.322,87.0237,0.0,0.0,0.92078,0,2,2.74209,False,True,,,,0.94283,nan
+L3-dua-13,L3,dua,tuning,sebelum,1,OK,OK,kirim_perbaikan|kirim_perbaikan,0.59047,0.59047,True,2,True,0,inf,2.32372,87.02316,0.0,0.0,0.92735,0,2,2.61559,False,True,,,,,nan
+L3-dua-13,L3,dua,tuning,sebelum,2,OK,OK,kirim_perbaikan|kirim_perbaikan,0.65958,0.65958,True,2,True,0,inf,2.30503,87.02506,0.0,0.0,0.92536,0,2,2.77801,False,True,,,,,nan
+L3-dua-13,L3,dua,tuning,aktif,0,OK,OK,kirim_perbaikan|kirim_perbaikan,0.70637,0.70637,True,2,True,0,inf,2.31376,87.6923,0.0,0.0,0.86103,0,0,1.22993,False,True,,,,0.96556,nan
+L3-dua-13,L3,dua,tuning,aktif,1,OK,OK,kirim_perbaikan|kirim_perbaikan,0.72688,0.70925,True,2,True,0,inf,2.34664,87.70676,0.0,0.0,0.88143,0,0,1.55134,False,True,,,,,nan
+L3-dua-13,L3,dua,tuning,aktif,2,OK,OK,kirim_perbaikan|kirim_perbaikan,0.73343,0.70747,True,2,True,0,inf,2.28773,87.69846,0.0,0.0,0.85703,0,0,1.13807,False,True,,,,,nan
+L3-dua-17,L3,dua,tuning,sebelum,0,OK,OK,kirim_perbaikan|kirim_perbaikan,0.47738,0.41543,True,2,True,0,0.44841,2.65964,63.21357,0.0,0.0,3.69396,4,6,3.63574,False,True,,,,0.44841,nan
+L3-dua-17,L3,dua,tuning,sebelum,1,OK,OK,kirim_perbaikan|kirim_perbaikan,0.49369,0.30631,True,2,True,0,0.48091,2.60253,63.27944,0.0,0.0,3.62945,4,6,4.58253,False,True,,,,,nan
+L3-dua-17,L3,dua,tuning,sebelum,2,OK,OK,kirim_perbaikan|kirim_perbaikan,0.79852,0.35952,True,2,True,0,0.48077,2.52634,63.27998,0.0,0.0,3.4952,4,6,4.03185,False,True,,,,,nan
+L3-dua-17,L3,dua,tuning,aktif,0,OK,OK,kirim_perbaikan|kirim_perbaikan,0.75606,0.75606,True,2,True,0,0.48088,2.81921,70.12219,0.0,0.0,2.66265,2,5,3.34128,False,True,,,,0.48088,nan
+L3-dua-17,L3,dua,tuning,aktif,1,OK,OK,kirim_perbaikan|kirim_perbaikan,0.67058,0.63946,True,2,True,0,0.48082,2.81884,70.12195,0.0,0.0,2.65849,2,3,2.49305,False,True,,,,,nan
+L3-dua-17,L3,dua,tuning,aktif,2,OK,OK,kirim_perbaikan|kirim_perbaikan,0.73828,0.73828,True,2,True,0,0.48088,2.80583,70.17731,0.0,0.0,2.66471,2,5,3.29865,False,True,,,,,nan
+L3-dua-18,L3,dua,tuning,sebelum,0,OK,OK,kirim_perbaikan|kirim_perbaikan,0.93372,0.93372,True,2,True,0,0.47522,3.80687,69.14764,0.0,0.0,1.92196,2,2,0.38534,False,True,,,,0.47522,nan
+L3-dua-18,L3,dua,tuning,sebelum,1,OK,OK,kirim_perbaikan|kirim_perbaikan,0.90373,0.90373,True,2,True,0,0.48415,3.79804,69.09934,0.0,0.0,1.95865,0,1,2.56991,False,True,,,,,nan
+L3-dua-18,L3,dua,tuning,sebelum,2,OK,OK,kirim_perbaikan|kirim_perbaikan,0.91294,0.91294,True,2,True,0,0.46992,3.82257,69.14767,0.0,0.0,2.00498,0,1,2.44349,False,True,,,,,nan
+L3-dua-18,L3,dua,tuning,aktif,0,OK,OK,kirim_perbaikan|kirim_perbaikan,0.91038,0.90699,True,2,True,0,0.5046,3.83915,70.80764,0.0,0.0,1.92937,0,2,3.33516,False,True,,,,0.5046,nan
+L3-dua-18,L3,dua,tuning,aktif,1,OK,OK,kirim_perbaikan|kirim_perbaikan,0.9342,0.9342,True,2,True,0,0.46872,3.82792,70.80726,0.0,0.0,1.88509,0,1,2.40541,False,True,,,,,nan
+L3-dua-18,L3,dua,tuning,aktif,2,OK,OK,kirim_perbaikan|kirim_perbaikan,0.95501,0.95501,True,2,True,0,0.49913,3.78626,70.80752,0.0,0.0,1.92291,0,2,3.38131,False,True,,,,,nan
+L3-dua-26,L3,dua,tuning,sebelum,0,OK,OK,kirim_perbaikan|kirim_perbaikan,0.61726,0.61726,True,2,True,0,0.47431,1.77424,67.09164,0.0,0.0,0.81898,2,3,2.66733,False,True,,,,0.47431,nan
+L3-dua-26,L3,dua,tuning,sebelum,1,OK,OK,kirim_perbaikan|kirim_perbaikan,0.63601,0.63601,True,2,True,0,0.47431,1.76912,67.09512,0.0,0.0,0.81745,2,3,2.73874,False,True,,,,,nan
+L3-dua-26,L3,dua,tuning,sebelum,2,OK,OK,kirim_perbaikan|kirim_perbaikan,0.6291,0.6291,True,2,True,0,0.47431,1.76807,67.09554,0.0,0.0,0.82463,2,3,2.55699,False,True,,,,,nan
+L3-dua-26,L3,dua,tuning,aktif,0,OK,OK,kirim_perbaikan|kirim_perbaikan,0.71629,0.66594,True,2,True,0,inf,1.60813,68.50766,0.0,0.0,0.58216,0,0,0.7936,False,True,,,,1.02526,nan
+L3-dua-26,L3,dua,tuning,aktif,1,OK,OK,kirim_perbaikan|kirim_perbaikan,0.71501,0.60851,True,2,True,0,inf,1.60542,68.50807,0.0,0.0,0.56595,0,0,0.76513,False,True,,,,,nan
+L3-dua-26,L3,dua,tuning,aktif,2,OK,OK,kirim_perbaikan|kirim_perbaikan,0.71488,0.62133,True,2,True,0,inf,1.62726,68.45019,0.0,0.0,0.55832,0,0,0.76491,False,True,,,,,nan
+L3-dua-27,L3,dua,tuning,sebelum,0,OK,OK,kirim_perbaikan|kirim_perbaikan,0.65995,0.55913,True,2,True,0,inf,1.71949,81.44591,0.0,0.0,0.81442,0,0,1.43528,False,True,,,,0.92343,nan
+L3-dua-27,L3,dua,tuning,sebelum,1,OK,OK,kirim_perbaikan|kirim_perbaikan,0.65971,0.21148,True,2,True,0,inf,1.88949,81.40219,0.0,0.0,1.66075,2,3,4.68011,False,True,,,,,nan
+L3-dua-27,L3,dua,tuning,sebelum,2,OK,OK,kirim_perbaikan|kirim_perbaikan,0.9665,0.9665,True,2,True,0,inf,1.74833,81.46235,0.0,0.0,0.84569,0,0,1.75303,False,True,,,,,nan
+L3-dua-27,L3,dua,tuning,aktif,0,OK,OK,kirim_perbaikan|kirim_perbaikan,0.6926,0.6926,True,2,True,0,inf,1.76641,83.42159,0.0,0.0,0.85153,0,0,1.08232,False,True,,,,0.94709,nan
+L3-dua-27,L3,dua,tuning,aktif,1,OK,OK,kirim_perbaikan|kirim_perbaikan,0.6892,0.6892,True,2,True,0,inf,1.88454,83.41324,0.0,0.0,0.96962,0,0,1.07845,False,True,,,,,nan
+L3-dua-27,L3,dua,tuning,aktif,2,OK,OK,kirim_perbaikan|kirim_perbaikan,0.76866,0.76866,True,2,True,0,inf,1.85279,83.41984,0.0,0.0,0.85639,0,0,0.98301,False,True,,,,,nan
+L5-tertutup-03,L5,tertutup,tuning,sebelum,0,HOLD,HOLD,hold_r7_sampai_tujuan,0.04262,nan,False,15,,,,,,,,,,,,True,True,hold_tujuan_tak_tercapai,0.00306,nan,,nan
+L5-tertutup-03,L5,tertutup,tuning,sebelum,1,HOLD,HOLD,hold_r7_sampai_tujuan,0.04169,nan,False,15,,,,,,,,,,,,True,True,hold_tujuan_tak_tercapai,0.0032,nan,,nan
+L5-tertutup-03,L5,tertutup,tuning,sebelum,2,HOLD,HOLD,hold_r7_sampai_tujuan,0.04197,nan,False,15,,,,,,,,,,,,True,True,hold_tujuan_tak_tercapai,0.00305,nan,,nan
+L5-tertutup-03,L5,tertutup,tuning,aktif,0,HOLD,HOLD,hold_r7_sampai_tujuan,0.04002,nan,False,14,,,,,,,,,,,,True,True,hold_r8_gagal:field_dstar:tidak_terhubung,0.14211,nan,,nan
+L5-tertutup-03,L5,tertutup,tuning,aktif,1,HOLD,HOLD,hold_r7_sampai_tujuan,0.0422,nan,False,14,,,,,,,,,,,,True,True,hold_r8_gagal:field_dstar:tidak_terhubung,0.14092,nan,,nan
+L5-tertutup-03,L5,tertutup,tuning,aktif,2,HOLD,HOLD,hold_r7_sampai_tujuan,0.04201,nan,False,14,,,,,,,,,,,,True,True,hold_r8_gagal:field_dstar:tidak_terhubung,0.13802,nan,,nan
+L5-tertutup-12,L5,tertutup,tuning,sebelum,0,HOLD,HOLD,hold_r7_sampai_tujuan,0.03812,nan,False,13,,,,,,,,,,,,True,True,hold_tujuan_tak_tercapai,0.00326,nan,,nan
+L5-tertutup-12,L5,tertutup,tuning,sebelum,1,HOLD,HOLD,hold_r7_sampai_tujuan,0.0369,nan,False,13,,,,,,,,,,,,True,True,hold_tujuan_tak_tercapai,0.0032,nan,,nan
+L5-tertutup-12,L5,tertutup,tuning,sebelum,2,HOLD,HOLD,hold_r7_sampai_tujuan,0.03703,nan,False,13,,,,,,,,,,,,True,True,hold_tujuan_tak_tercapai,0.00318,nan,,nan
+L5-tertutup-12,L5,tertutup,tuning,aktif,0,HOLD,HOLD,hold_r7_sampai_tujuan,0.035,nan,False,12,,,,,,,,,,,,True,True,hold_r8_gagal:field_dstar:tidak_terhubung,0.13999,nan,,nan
+L5-tertutup-12,L5,tertutup,tuning,aktif,1,HOLD,HOLD,hold_r7_sampai_tujuan,0.03638,nan,False,12,,,,,,,,,,,,True,True,hold_r8_gagal:field_dstar:tidak_terhubung,0.14081,nan,,nan
+L5-tertutup-12,L5,tertutup,tuning,aktif,2,HOLD,HOLD,hold_r7_sampai_tujuan,0.0364,nan,False,12,,,,,,,,,,,,True,True,hold_r8_gagal:field_dstar:tidak_terhubung,0.14029,nan,,nan
+L5-tertutup-13,L5,tertutup,tuning,sebelum,0,HOLD,HOLD,hold_r7_sampai_tujuan,0.03678,nan,False,14,,,,,,,,,,,,True,True,hold_tujuan_tak_tercapai,0.00271,nan,,nan
+L5-tertutup-13,L5,tertutup,tuning,sebelum,1,HOLD,HOLD,hold_r7_sampai_tujuan,0.03536,nan,False,14,,,,,,,,,,,,True,True,hold_tujuan_tak_tercapai,0.00254,nan,,nan
+L5-tertutup-13,L5,tertutup,tuning,sebelum,2,HOLD,HOLD,hold_r7_sampai_tujuan,0.03643,nan,False,14,,,,,,,,,,,,True,True,hold_tujuan_tak_tercapai,0.0027,nan,,nan
+L5-tertutup-13,L5,tertutup,tuning,aktif,0,HOLD,HOLD,hold_r7_sampai_tujuan,0.03628,nan,False,14,,,,,,,,,,,,True,True,hold_r8_gagal:field_dstar:tidak_terhubung,0.1158,nan,,nan
+L5-tertutup-13,L5,tertutup,tuning,aktif,1,HOLD,HOLD,hold_r7_sampai_tujuan,0.03673,nan,False,14,,,,,,,,,,,,True,True,hold_r8_gagal:field_dstar:tidak_terhubung,0.14994,nan,,nan
+L5-tertutup-13,L5,tertutup,tuning,aktif,2,HOLD,HOLD,hold_r7_sampai_tujuan,0.05891,nan,False,14,,,,,,,,,,,,True,True,hold_r8_gagal:field_dstar:tidak_terhubung,0.15959,nan,,nan
+L5-tertutup-14,L5,tertutup,tuning,sebelum,0,HOLD,HOLD,hold_r7_sampai_tujuan,0.04818,nan,False,13,,,,,,,,,,,,True,True,hold_tujuan_tak_tercapai,0.00347,nan,,nan
+L5-tertutup-14,L5,tertutup,tuning,sebelum,1,HOLD,HOLD,hold_r7_sampai_tujuan,0.04955,nan,False,13,,,,,,,,,,,,True,True,hold_tujuan_tak_tercapai,0.00432,nan,,nan
+L5-tertutup-14,L5,tertutup,tuning,sebelum,2,HOLD,HOLD,hold_r7_sampai_tujuan,0.04559,nan,False,13,,,,,,,,,,,,True,True,hold_tujuan_tak_tercapai,0.00507,nan,,nan
+L5-tertutup-14,L5,tertutup,tuning,aktif,0,HOLD,HOLD,hold_r7_sampai_tujuan,0.04481,nan,False,12,,,,,,,,,,,,True,True,hold_r8_gagal:field_dstar:tidak_terhubung,0.16036,nan,,nan
+L5-tertutup-14,L5,tertutup,tuning,aktif,1,HOLD,HOLD,hold_r7_sampai_tujuan,0.05273,nan,False,12,,,,,,,,,,,,True,True,hold_r8_gagal:field_dstar:tidak_terhubung,0.18788,nan,,nan
+L5-tertutup-14,L5,tertutup,tuning,aktif,2,HOLD,HOLD,hold_r7_sampai_tujuan,0.05406,nan,False,12,,,,,,,,,,,,True,True,hold_r8_gagal:field_dstar:tidak_terhubung,0.16284,nan,,nan
+L5-tertutup-15,L5,tertutup,tuning,sebelum,0,HOLD,HOLD,hold_r7_sampai_tujuan,0.04554,nan,False,13,,,,,,,,,,,,True,True,hold_tujuan_tak_tercapai,0.00347,nan,,nan
+L5-tertutup-15,L5,tertutup,tuning,sebelum,1,HOLD,HOLD,hold_r7_sampai_tujuan,0.04562,nan,False,13,,,,,,,,,,,,True,True,hold_tujuan_tak_tercapai,0.00362,nan,,nan
+L5-tertutup-15,L5,tertutup,tuning,sebelum,2,HOLD,HOLD,hold_r7_sampai_tujuan,0.05138,nan,False,13,,,,,,,,,,,,True,True,hold_tujuan_tak_tercapai,0.00372,nan,,nan
+L5-tertutup-15,L5,tertutup,tuning,aktif,0,HOLD,HOLD,hold_r7_sampai_tujuan,0.04385,nan,False,13,,,,,,,,,,,,True,True,hold_r8_gagal:field_dstar:tidak_terhubung,0.15573,nan,,nan
+L5-tertutup-15,L5,tertutup,tuning,aktif,1,HOLD,HOLD,hold_r7_sampai_tujuan,0.05134,nan,False,13,,,,,,,,,,,,True,True,hold_r8_gagal:field_dstar:tidak_terhubung,0.18741,nan,,nan
+L5-tertutup-15,L5,tertutup,tuning,aktif,2,HOLD,HOLD,hold_r7_sampai_tujuan,0.04888,nan,False,13,,,,,,,,,,,,True,True,hold_r8_gagal:field_dstar:tidak_terhubung,0.15336,nan,,nan
+L5-tertutup-19,L5,tertutup,tuning,sebelum,0,HOLD,HOLD,hold_r7_sampai_tujuan,0.03932,nan,False,13,,,,,,,,,,,,True,True,hold_tujuan_tak_tercapai,0.00343,nan,,nan
+L5-tertutup-19,L5,tertutup,tuning,sebelum,1,HOLD,HOLD,hold_r7_sampai_tujuan,0.04207,nan,False,13,,,,,,,,,,,,True,True,hold_tujuan_tak_tercapai,0.0031,nan,,nan
+L5-tertutup-19,L5,tertutup,tuning,sebelum,2,HOLD,HOLD,hold_r7_sampai_tujuan,0.03949,nan,False,13,,,,,,,,,,,,True,True,hold_tujuan_tak_tercapai,0.00296,nan,,nan
+L3-dua-29,L3,dua,tuning,sebelum,0,OK,OK,kirim_perbaikan|kirim_perbaikan,0.4462,0.26231,True,2,True,0,0.5227,3.03762,71.48082,0.0,0.0,2.84832,2,4,4.61994,False,True,,,,0.5227,nan
+L3-dua-29,L3,dua,tuning,sebelum,1,HOLD,OK,kirim_perbaikan|hold_perbaikan_gagal,1.03277,1.03277,True,4,True,0,0.43426,2.49555,41.4832,0.0,0.0,1.53083,2,4,12.37398,True,True,r8_rute_baru,2.18896,4.48896,,nan
+L3-dua-29,L3,dua,tuning,sebelum,2,OK,OK,kirim_perbaikan|kirim_perbaikan,0.78215,0.78215,True,2,True,0,0.53826,2.64286,71.48055,0.0,0.0,2.12173,2,5,4.76624,False,True,,,,,nan
+L5-tertutup-23,L5,tertutup,tuning,sebelum,0,HOLD,HOLD,hold_r7_sampai_tujuan,0.03827,nan,False,13,,,,,,,,,,,,True,True,hold_tujuan_tak_tercapai,0.00314,nan,,nan
+L5-tertutup-23,L5,tertutup,tuning,sebelum,1,HOLD,HOLD,hold_r7_sampai_tujuan,0.03752,nan,False,13,,,,,,,,,,,,True,True,hold_tujuan_tak_tercapai,0.00316,nan,,nan
+L5-tertutup-23,L5,tertutup,tuning,sebelum,2,HOLD,HOLD,hold_r7_sampai_tujuan,0.03755,nan,False,13,,,,,,,,,,,,True,True,hold_tujuan_tak_tercapai,0.00315,nan,,nan
+L5-tertutup-19,L5,tertutup,tuning,aktif,0,HOLD,HOLD,hold_r7_sampai_tujuan,0.03619,nan,False,12,,,,,,,,,,,,True,True,hold_r8_gagal:field_dstar:tidak_terhubung,0.14523,nan,,nan
+L5-tertutup-19,L5,tertutup,tuning,aktif,1,HOLD,HOLD,hold_r7_sampai_tujuan,0.05687,nan,False,12,,,,,,,,,,,,True,True,hold_r8_gagal:field_dstar:tidak_terhubung,0.19018,nan,,nan
+L5-tertutup-19,L5,tertutup,tuning,aktif,2,HOLD,HOLD,hold_r7_sampai_tujuan,0.05735,nan,False,12,,,,,,,,,,,,True,True,hold_r8_gagal:field_dstar:tidak_terhubung,0.18837,nan,,nan
+L5-tertutup-26,L5,tertutup,tuning,sebelum,0,HOLD,HOLD,hold_r7_sampai_tujuan,0.05963,nan,False,13,,,,,,,,,,,,True,True,hold_tujuan_tak_tercapai,0.00479,nan,,nan
+L5-tertutup-26,L5,tertutup,tuning,sebelum,1,HOLD,HOLD,hold_r7_sampai_tujuan,0.06225,nan,False,13,,,,,,,,,,,,True,True,hold_tujuan_tak_tercapai,0.00486,nan,,nan
+L5-tertutup-26,L5,tertutup,tuning,sebelum,2,HOLD,HOLD,hold_r7_sampai_tujuan,0.06413,nan,False,13,,,,,,,,,,,,True,True,hold_tujuan_tak_tercapai,0.00524,nan,,nan
+L5-tertutup-23,L5,tertutup,tuning,aktif,0,HOLD,HOLD,hold_r7_sampai_tujuan,0.03538,nan,False,12,,,,,,,,,,,,True,True,hold_r8_gagal:field_dstar:tidak_terhubung,0.12763,nan,,nan
+L5-tertutup-23,L5,tertutup,tuning,aktif,1,HOLD,HOLD,hold_r7_sampai_tujuan,0.03744,nan,False,12,,,,,,,,,,,,True,True,hold_r8_gagal:field_dstar:tidak_terhubung,0.1258,nan,,nan
+L5-tertutup-23,L5,tertutup,tuning,aktif,2,HOLD,HOLD,hold_r7_sampai_tujuan,0.03789,nan,False,12,,,,,,,,,,,,True,True,hold_r8_gagal:field_dstar:tidak_terhubung,0.12556,nan,,nan
+L5-tertutup-28,L5,tertutup,tuning,sebelum,0,HOLD,HOLD,hold_r7_sampai_tujuan,0.04373,nan,False,14,,,,,,,,,,,,True,True,hold_tujuan_tak_tercapai,0.00329,nan,,nan
+L5-tertutup-28,L5,tertutup,tuning,sebelum,1,HOLD,HOLD,hold_r7_sampai_tujuan,0.04244,nan,False,14,,,,,,,,,,,,True,True,hold_tujuan_tak_tercapai,0.00341,nan,,nan
+L5-tertutup-28,L5,tertutup,tuning,sebelum,2,HOLD,HOLD,hold_r7_sampai_tujuan,0.04256,nan,False,14,,,,,,,,,,,,True,True,hold_tujuan_tak_tercapai,0.00344,nan,,nan
+L5-tertutup-28,L5,tertutup,tuning,aktif,0,HOLD,HOLD,hold_r7_sampai_tujuan,0.04004,nan,False,13,,,,,,,,,,,,True,True,hold_r8_gagal:field_dstar:tidak_terhubung,0.14255,nan,,nan
+L5-tertutup-28,L5,tertutup,tuning,aktif,1,HOLD,HOLD,hold_r7_sampai_tujuan,0.04297,nan,False,13,,,,,,,,,,,,True,True,hold_r8_gagal:field_dstar:tidak_terhubung,0.14455,nan,,nan
+L5-tertutup-28,L5,tertutup,tuning,aktif,2,HOLD,HOLD,hold_r7_sampai_tujuan,0.04208,nan,False,13,,,,,,,,,,,,True,True,hold_r8_gagal:field_dstar:tidak_terhubung,0.14347,nan,,nan
+L3-dua-29,L3,dua,tuning,aktif,0,OK,OK,kirim_perbaikan|kirim_perbaikan,0.97803,0.97803,True,2,True,0,inf,3.0449,77.54079,0.0,0.0,1.84883,0,1,2.39937,False,True,,,,0.88873,nan
+L3-dua-29,L3,dua,tuning,aktif,1,OK,OK,kirim_perbaikan|kirim_perbaikan,0.95227,0.93877,True,2,True,0,inf,3.06744,77.54398,0.0,0.0,1.89171,0,1,3.30721,False,True,,,,,nan
+L3-dua-29,L3,dua,tuning,aktif,2,OK,OK,kirim_perbaikan|kirim_perbaikan,0.96847,0.96847,True,2,True,0,inf,3.06147,77.54415,0.0,0.0,1.93085,0,2,3.91632,False,True,,,,,nan
+L5-tertutup-26,L5,tertutup,tuning,aktif,0,HOLD,HOLD,hold_r7_sampai_tujuan,0.06067,nan,False,12,,,,,,,,,,,,True,True,hold_r8_gagal:field_dstar:tidak_terhubung,0.21775,nan,,nan
+L5-tertutup-26,L5,tertutup,tuning,aktif,1,HOLD,HOLD,hold_r7_sampai_tujuan,0.06332,nan,False,12,,,,,,,,,,,,True,True,hold_r8_gagal:field_dstar:tidak_terhubung,0.2175,nan,,nan
+L5-tertutup-26,L5,tertutup,tuning,aktif,2,HOLD,HOLD,hold_r7_sampai_tujuan,0.06224,nan,False,12,,,,,,,,,,,,True,True,hold_r8_gagal:field_dstar:tidak_terhubung,0.20195,nan,,nan
+L4-alternatif-04,L4,alternatif,tuning,aktif,0,HOLD,OK,hold_r7_sampai_tujuan,0.0262,nan,False,8,True,0,0.56732,,,,,,,,,True,True,r8_rute_baru,3.25602,5.55602,0.56732,nan
+L4-alternatif-04,L4,alternatif,tuning,aktif,1,HOLD,OK,hold_r7_sampai_tujuan,0.01819,nan,False,8,True,0,0.56565,,,,,,,,,True,True,r8_rute_baru,2.80044,5.10044,,nan
+L4-alternatif-04,L4,alternatif,tuning,aktif,2,HOLD,OK,hold_r7_sampai_tujuan,0.01808,nan,False,8,True,0,0.56565,,,,,,,,,True,True,r8_rute_baru,3.61252,5.91252,,nan
+L4-alternatif-13,L4,alternatif,tuning,aktif,0,HOLD,OK,hold_r7_sampai_tujuan,0.02183,nan,False,9,True,0,0.55918,,,,,,,,,True,True,r8_rute_baru,2.8299,5.1299,0.55918,nan
+L4-alternatif-13,L4,alternatif,tuning,aktif,1,HOLD,OK,hold_r7_sampai_tujuan,0.03125,nan,False,9,True,0,0.55918,,,,,,,,,True,True,r8_rute_baru,3.60578,5.90578,,nan
+L4-alternatif-13,L4,alternatif,tuning,aktif,2,HOLD,OK,hold_r7_sampai_tujuan,0.0216,nan,False,9,True,0,0.55918,,,,,,,,,True,True,r8_rute_baru,3.60449,5.90449,,nan
+L4-alternatif-06,L4,alternatif,tuning,aktif,0,HOLD,OK,hold_r7_sampai_tujuan,0.02872,nan,False,9,True,0,0.504,,,,,,,,,True,True,r8_rute_baru,3.38181,5.68181,0.504,nan
+L4-alternatif-06,L4,alternatif,tuning,aktif,1,HOLD,OK,hold_r7_sampai_tujuan,0.02838,nan,False,9,True,0,0.4911,,,,,,,,,True,True,r8_rute_baru,3.38532,5.68532,,nan
+L4-alternatif-06,L4,alternatif,tuning,aktif,2,HOLD,OK,hold_r7_sampai_tujuan,0.01928,nan,False,9,True,0,0.4911,,,,,,,,,True,True,r8_rute_baru,4.40761,6.70761,,nan
+L4-alternatif-16,L4,alternatif,tuning,aktif,0,HOLD,OK,hold_r7_sampai_tujuan,0.01712,nan,False,8,True,0,0.52857,,,,,,,,,True,True,r8_rute_baru,2.8635,5.1635,0.52857,nan
+L4-alternatif-16,L4,alternatif,tuning,aktif,1,HOLD,OK,hold_r7_sampai_tujuan,0.01766,nan,False,8,True,0,0.52857,,,,,,,,,True,True,r8_rute_baru,2.86968,5.16968,,nan
+L4-alternatif-16,L4,alternatif,tuning,aktif,2,HOLD,OK,hold_r7_sampai_tujuan,0.01754,nan,False,8,True,0,0.52857,,,,,,,,,True,True,r8_rute_baru,2.87372,5.17372,,nan
+L4-alternatif-17,L4,alternatif,tuning,aktif,0,HOLD,OK,hold_r7_sampai_tujuan,0.01894,nan,False,9,True,0,0.50667,,,,,,,,,True,True,r8_rute_baru,2.85089,5.15089,0.50667,nan
+L4-alternatif-17,L4,alternatif,tuning,aktif,1,HOLD,OK,hold_r7_sampai_tujuan,0.01939,nan,False,9,True,0,0.50667,,,,,,,,,True,True,r8_rute_baru,2.85144,5.15144,,nan
+L4-alternatif-17,L4,alternatif,tuning,aktif,2,HOLD,OK,hold_r7_sampai_tujuan,0.01906,nan,False,9,True,0,0.50667,,,,,,,,,True,True,r8_rute_baru,2.84467,5.14467,,nan
+L4-alternatif-19,L4,alternatif,tuning,aktif,0,HOLD,OK,hold_r7_sampai_tujuan,0.04084,nan,False,11,True,0,0.54325,,,,,,,,,True,True,r8_rute_baru,3.44159,5.74159,0.54325,nan
+L4-alternatif-19,L4,alternatif,tuning,aktif,1,HOLD,OK,hold_r7_sampai_tujuan,0.03359,nan,False,11,True,0,0.54325,,,,,,,,,True,True,r8_rute_baru,3.20207,5.50207,,nan
+L4-alternatif-19,L4,alternatif,tuning,aktif,2,HOLD,OK,hold_r7_sampai_tujuan,0.02766,nan,False,11,True,0,0.54325,,,,,,,,,True,True,r8_rute_baru,3.22267,5.52267,,nan
+L4-alternatif-24,L4,alternatif,tuning,aktif,0,HOLD,OK,hold_r7_sampai_tujuan,0.02241,nan,False,10,True,0,0.49281,,,,,,,,,True,True,r8_rute_baru,2.68487,4.98487,0.49281,nan
+L4-alternatif-24,L4,alternatif,tuning,aktif,1,HOLD,OK,hold_r7_sampai_tujuan,0.02214,nan,False,10,True,0,0.49281,,,,,,,,,True,True,r8_rute_baru,2.66957,4.96957,,nan
+L4-alternatif-24,L4,alternatif,tuning,aktif,2,HOLD,OK,hold_r7_sampai_tujuan,0.02234,nan,False,10,True,0,0.49281,,,,,,,,,True,True,r8_rute_baru,2.66149,4.96149,,nan
+L4-alternatif-26,L4,alternatif,tuning,aktif,0,HOLD,OK,hold_r7_sampai_tujuan,0.01804,nan,False,8,True,0,0.56704,,,,,,,,,True,True,r8_rute_baru,2.6893,4.9893,0.56704,nan
+L4-alternatif-26,L4,alternatif,tuning,aktif,1,HOLD,OK,hold_r7_sampai_tujuan,0.0179,nan,False,8,True,0,0.56704,,,,,,,,,True,True,r8_rute_baru,2.71147,5.01147,,nan
+L4-alternatif-26,L4,alternatif,tuning,aktif,2,HOLD,OK,hold_r7_sampai_tujuan,0.01841,nan,False,8,True,0,0.56704,,,,,,,,,True,True,r8_rute_baru,2.70773,5.00773,,nan
+L4-alternatif-27,L4,alternatif,tuning,aktif,0,HOLD,OK,hold_r7_sampai_tujuan,0.01839,nan,False,8,True,0,0.50134,,,,,,,,,True,True,r8_rute_baru,3.5644,5.8644,0.50134,nan
+L4-alternatif-27,L4,alternatif,tuning,aktif,1,HOLD,OK,hold_r7_sampai_tujuan,0.01703,nan,False,8,True,0,0.50134,,,,,,,,,True,True,r8_rute_baru,2.7793,5.0793,,nan
+L4-alternatif-27,L4,alternatif,tuning,aktif,2,HOLD,OK,hold_r7_sampai_tujuan,0.01676,nan,False,8,True,0,0.50134,,,,,,,,,True,True,r8_rute_baru,2.7897,5.0897,,nan

@@ -136,6 +136,7 @@ class ReplanParams:
     rejoin_ke_tujuan: bool = False  # True: bila s_rejoin melewati ujung jalur, tujuan dicoba sebagai k_b sebelum HOLD
     r8: str = "P"                   # metode pemulihan R8 untuk RP2; rantai cadangan dipisah ">", mis. "P>B5"
     r8_n_max: int | None = None     # batas ekspansi Hybrid A* di R8 bila masih ada metode cadangan sesudahnya
+    b5: dict = field(default_factory=dict)   # parameter Field D* + DWA untuk R8 (kunci DWAParams/B5Params); kosong = bawaan kode
 
 
 @dataclass(frozen=True)

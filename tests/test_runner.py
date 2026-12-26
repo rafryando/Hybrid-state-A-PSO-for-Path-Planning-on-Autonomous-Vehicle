@@ -54,7 +54,7 @@ def test_lanjut_tanpa_duplikasi(tmp_path):
 def test_varian_strategi_dalam_satu_berkas(tmp_path, P):
     """Varian = (strategi, override) dengan nama sendiri; hasilnya sama dengan menjalankan strategi itu langsung."""
     sc = next(s for s in S.load(groups=["L1"], split="tuning") if s["variation"] == "15 m")
-    V = {"A": ("RP2", {"replan": {"s_rejoin_ref": "akhir", "s_rejoin_min": 5.14}}), "N": ("RP2", {"replan": {"s_rejoin_min": 5.14}})}
+    V = {"A": ("RP2", {"replan": {"s_rejoin_ref": "akhir", "s_rejoin_min": 5.14}}), "N": ("RP2", {"replan": {"s_rejoin_ref": "awal", "s_rejoin_min": 5.14}})}
     R.execute([sc], ["RP0", "N", "A"], [0], tmp_path / "v.csv", cfg="tuned", jobs=1, cache=tmp_path / "c", variants=V, log=lambda *_: None)
     rows = {r["method"]: r for r in csv.DictReader(open(tmp_path / "v.csv"))}
     assert set(rows) == {"RP0", "N", "A"}

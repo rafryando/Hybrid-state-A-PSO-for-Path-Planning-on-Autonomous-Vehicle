@@ -445,7 +445,7 @@ class LiveApp:
 
         def job(emit):
             t = time.perf_counter()
-            out = lr.recover(sim.pose(), method=method)
+            out = lr.recover(sim.pose(), method=None if method == "P" else method)      # P: ikuti config (replan.r8)
             emit({"type": "recover", "out": out, "t": time.perf_counter() - t})
         self.worker.run(job)
 
@@ -510,7 +510,7 @@ class LiveApp:
             self._on_replan(ev["out"])
         elif t == "recover":
             out = ev["out"]
-            self._metric("Perencanaan ulang", f"R8: {out.action} ({ev['t']:.2f} s)".replace(".", ","))
+            self._metric("Perencanaan ulang", f"R8: {out.action}{' lewat ' + out.r8 if out.r8 else ''} ({ev['t']:.2f} s)".replace(".", ","))
             if out.status == OK:
                 self._replace_route(out.path)
                 self.sim.resume(out.path)

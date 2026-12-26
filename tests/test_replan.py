@@ -249,3 +249,25 @@ def test_runner_at_stop_menerima_keadaan_henti_dan_melewati_r8(P):
     lr, pose = got[0]
     assert len(got) == 1 and r["status_akhir"] == HOLD and "r8_action" not in r
     assert validate(lr.path, P, lr.gm).ok is False and lr.recover(pose, method="B5").status == OK
+
+
+def test_config_aktif_memakai_parameter_b5_yang_diuji():
+    """Rantai R8 di config aktif harus sama dengan yang diuji di scripts/uji_r8.py, termasuk parameter DWA hasil penyetelan."""
+    from hapso.baselines import b5_fd_dwa
+    from hapso.experiments import runner as R
+    from hapso.params import planner_config_path
+    from scripts import uji_r8 as U
+    Q = load_params(planner_yaml=planner_config_path("tuned"))
+    assert (Q.replan.r8, Q.replan.r8_n_max) == U.VARIAN["P>B5"]
+    uji = b5_fd_dwa.config(R.baseline_config(U.CFG)["b5"])
+    lr = LocalReplanner(Q, GridMap(np.zeros((5, 5), np.int8), 0.2, (0.0, 0.0)), None, GOAL)
+    assert lr.b5 == uji and uji != b5_fd_dwa.config()
+    lr = LocalReplanner(Q, lr.gm, None, GOAL, b5={"lookahead": 4.0})                 # argumen eksplisit tetap menang
+    assert lr.b5.dwa.lookahead == 4.0
+
+
+def test_metode_r8_per_strategi(P):
+    """RP0, RP1, RP3 memakai metode R8 miliknya sendiri; hanya RP2 (usulan) yang mengikuti config."""
+    Q = with_r8(P, "P>B5", 10000)
+    gm = GridMap(np.zeros((5, 5), np.int8), 0.2, (0.0, 0.0))
+    assert {s: LocalReplanner(Q, gm, None, GOAL, s).r8 for s in ("RP0", "RP1", "RP2")} == {"RP0": "B0", "RP1": "P", "RP2": "P>B5"}

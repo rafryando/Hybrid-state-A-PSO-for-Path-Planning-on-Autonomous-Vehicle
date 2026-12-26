@@ -90,7 +90,7 @@ kurang dari s_rejoin digabung. Semua jalur terkirim lolos validator. Belum aktif
 | Varian | Instans tanpa HOLD | Mundur | Mundur L2 | Tambahan panjang (m) | t_rep p95 (s) |
 |---|---|---|---|---|---|
 | dari awal, 5,14 m (naskah) | 33 | 100% | 100% | 3,04 | 1,009 |
-| dari awal, 10 m (aktif) | 36 | 64% | 100% | 1,64 | 0,901 |
+| dari awal, 10 m (aktif saat itu) | 36 | 64% | 100% | 1,64 | 0,901 |
 | **dari akhir, 5,14 m (terpilih menurut aturan)** | 36 | 38% | 56% | 0,96 | 0,954 |
 | dari akhir, 6 m | 34 | 16% | 44% | 0,66 | 0,956 |
 | dari akhir, 8 m | 33 | 15% | 33% | 0,56 | 0,980 |
@@ -114,10 +114,10 @@ kurang dari s_rejoin digabung. Semua jalur terkirim lolos validator. Belum aktif
 Rancangan dan aturan keputusan dikunci di commit `2235867` sebelum eksekusi ([`docs/rencana_uji_baru.md`](../docs/rencana_uji_baru.md)); skrip analisisnya tidak
 diubah sesudahnya. 15.246 eksekusi, 21 instans per variasi, semua strategi berselang-seling. Semua tabel: [`uji_baru/tabel/tabel.md`](uji_baru/tabel/tabel.md).
 
-**Keputusan menurut aturan terkunci: RP2-B** (s_rejoin 6 m dari akhir ruas tertutup, tujuan sebagai titik sambung cadangan). Belum diaktifkan di config
-default dan belum disetujui pembimbing.
+**Keputusan menurut aturan terkunci: RP2-B** (s_rejoin 6 m dari akhir ruas tertutup, tujuan sebagai titik sambung cadangan). Aktif di config
+default sejak 2026-12-26, belum disetujui pembimbing.
 
-| Ukuran (L1 10/15 m, L2, L3; 84 instans) | RP2 10 m (aktif) | RP2-A | RP2-B | RP0 | RP1 |
+| Ukuran (L1 10/15 m, L2, L3; 84 instans) | RP2 10 m (aktif saat itu) | RP2-A | RP2-B | RP0 | RP1 |
 |---|---|---|---|---|---|
 | Run tanpa HOLD | 98% | 98% | 100% | 100% | 100% |
 | Perbaikan yang memuat mundur | 58% | 28% | 16% | 7% | 8% |
@@ -203,7 +203,12 @@ Tabel lengkap: [`uji_r8/tabel/tabel.md`](uji_r8/tabel/tabel.md).
 
 Batas: semua instans L4 memakai satu topologi (jalan melingkar tertutup di satu sisi), jadi SR 100% [selang 95%: 91–100%] berlaku untuk topologi
 itu. Tidak ada instans yang menguji keadaan saat kedua metode gagal padahal rute ada. Waktu diukur di container cloud, belum di laptop pengendali.
-R8 naskah memakai Hybrid A*-PSO, jadi P>B5 mengubah naskah dan **belum diaktifkan**. Cara mengaktifkan: `replan: r8: "P>B5"` dan `r8_n_max: 10000`.
+R8 naskah memakai Hybrid A*-PSO, jadi P>B5 mengubah naskah dan perlu persetujuan pembimbing.
+
+**Status:** RP2-B dan rantai R8 aktif di `configs/planner_tuned.yaml` (default) sejak 2026-12-26 atas keputusan user. Config evaluasi tidak berubah.
+Pemeriksaan gabungan di set tuning (3 seed, [`uji_r8/cek_config_aktif.csv`](uji_r8/cek_config_aktif.csv)): 162 run mengirim jalur, semuanya lolos
+validator, d_min audit 0,401 m; laju mundur 54% → 14%; L4 27 dari 27 run mendapat rute baru; p95 t_rep L1 10/15 m, L2, L3 0,976 s. Ini pemeriksaan
+aktivasi, bukan bukti baru, karena set tuning sudah dipakai untuk merancang.
 
 ![Waktu R8 di L4](uji_r8/grafik/1_waktu_l4.png)
 ![Contoh rute L4](uji_r8/grafik/2_contoh_l4.png)
