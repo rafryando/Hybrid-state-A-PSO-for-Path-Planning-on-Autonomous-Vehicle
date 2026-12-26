@@ -1,6 +1,7 @@
 # Evaluasi lengkap Subbab 3.3: 470 skenario, 25.711 eksekusi
 
-> Bagian "Kriteria" sampai "Temuan" memakai s_rejoin naskah (5,14 m). Hasil L1–L5 dengan s_rejoin 10 m ada di bagian
+> **Untuk perencanaan ulang, pakai bagian "Evaluasi akhir L1–L5 dengan metode final".** Bagian lain adalah riwayat pengembangan.
+> Bagian "Kriteria" (evaluasi pertama) sampai "Temuan" memakai s_rejoin naskah (5,14 m). Hasil L1–L5 dengan s_rejoin 10 m ada di bagian
 > **Evaluasi ulang L** di bawah dan di [`replan_sr10/tabel/tabel.md`](replan_sr10/tabel/tabel.md). Hasil terkuat untuk RP2 ada di bagian
 > **Uji konfirmasi pada 126 instans L baru**. Perbandingan dengan A*-PSO dasar dan Field D* + DWA ada di bagian **Pembanding tambahan**, dan uji pemulihan R8 di bagian **Uji R8 dengan Field D* + DWA**.
 
@@ -17,7 +18,62 @@ Dijalankan 2026-12-25 di container cloud (4 core, Xeon 2,3 GHz, Python murni). S
 jarak key node 3 m, ε_S 0,1727, ε_δ 0,333, bobot W2. Konfigurasi ini **menyimpang dari Tabel 3.5 naskah dan belum disetujui
 pembimbing**. Selisih W1–W3 praktis nol (κ maks 0,3311–0,3321).
 
-## Kriteria keberhasilan
+## Evaluasi akhir L1–L5 dengan metode final
+
+**Ini hasil yang dipakai untuk perencanaan ulang di Bab 4.** 147 instans baru, 13.524 eksekusi. Config final (`configs/planner_final.yaml`), delapan klaim,
+dan analisisnya dikunci di [`docs/rencana_evaluasi_akhir.md`](../docs/rencana_evaluasi_akhir.md) (commit `d29fb97`) sebelum instans dibuat. Semua tabel:
+[`akhir/tabel/tabel.md`](akhir/tabel/tabel.md).
+
+Metode final memakai pencarian, PSO, bobot W2, dan ε yang sama dengan evaluasi global, jadi hasil 182 instans G tetap berlaku (seed 0 metode P dijalankan
+ulang pada 98 instans G1, G3, G5: 98 identik).
+
+| Kriteria naskah | Hasil metode final | Status |
+|---|---|---|
+| 1. Nol pelanggaran kinematika | 0 dari 10.708 run yang mengirim jalur (L); 0 pada G | terpenuhi |
+| 2. d_min ≥ 0,3 m | minimum 0,346 m (L), 0,300 m (G) | terpenuhi |
+| 3. Median J P < B0 dan B1 | 0,225 vs 0,631 dan 0,615, p < 0,001 (G) | terpenuhi |
+| 4. p95 t_rep ≤ 1,0 s | 0,981 s pada run yang menghitung perbaikan | terpenuhi di container; belum diukur di laptop pengendali |
+| 5. Tidak mengirim jalur yang belum lolos | 0 jalur; 0 di L5 | terpenuhi |
+
+| Klaim terkunci | Hasil | Status |
+|---|---|---|
+| H1. Bagian jalur yang diganti lebih kecil | 50% vs RP0 dan RP1 94% (p < 0,001) | terbukti |
+| H2. Laju mundur lebih kecil daripada RP2 naskah | 20% vs 100% run (p < 0,001) | terbukti |
+| H3. SR akhir L1–L4 lebih tinggi | 126/126 vs RP0 113, RP1 113, RP2 naskah 110 (p < 0,001) | terbukti |
+| H4. t_rep lebih kecil daripada RP1 | 0,877 vs 0,968 s (p < 0,001) | terbukti |
+
+### Cara membaca klaim itu
+
+1. **H1 hampir pasti benar menurut rancangan.** RP2 menyambung kembali ke jalur lama sebelum tujuan, sedangkan RP0 dan RP1 mengganti semuanya sampai
+   tujuan (r = 1,00). Klaim ini baru berarti bila manfaat mempertahankan jalur ditunjukkan, misalnya pada galat pelacakan modul kontrol. Itu belum diukur.
+2. **H3 seluruhnya berasal dari L4 (13 dari 13 instans), jadi dari R8, bukan dari perbaikan segmen.** Di L1–L3 SR tanpa HOLD RP0, RP1, dan RP2 sama
+   (84 dari 84 instans).
+3. **H4 kecil dan dipengaruhi tenggat.** RP1 dan RP2 memakai sisa t_bud untuk PSO, jadi keduanya menumpuk di dekat 1,0 s. RP0 tanpa PSO selesai dalam 0,098 s.
+   Yang lebih berarti: p95 RP1 1,021 s melewati target, p95 RP2 0,981 s tidak (eksploratif, Tabel 7).
+4. **Kriteria 4 tipis.** L3 sendiri melewati target: p95 1,008 s. Laptop yang sedikit lebih lambat bisa menggagalkannya.
+
+### Di mana RP2 kalah
+
+| Ukuran (median, L1 10/15 m, L2, L3) | RP2 final | RP1 | RP3 Field D* + DWA |
+|---|---|---|---|
+| Run dengan mundur | 20% | **7%** | **0%** |
+| Tambahan panjang (m) | 0,76 | **0,57** | **0,37** |
+| J_smooth (1/m³) | 1,39 | **0,14** | **0,78** |
+| Tanda henti | 1 | **0** | **0** |
+| Deviasi lateral maks (m) | **2,09** | 2,22 | 2,22 (tidak signifikan) |
+| % jalur diganti | **50** | 94 | 94 |
+| SR akhir L1–L4 | **126/126** | 113/126 | 125/126 |
+
+Semua selisih signifikan (p Holm < 0,05) kecuali deviasi lateral dan SR akhir terhadap RP3. Satu kegagalan RP3 ada di L1 5 m (DWA terjebak saat pemulihan). Di instans
+itu Hybrid A*-PSO berhasil, yang mendukung urutan rantai R8 (Hybrid A* dulu).
+
+**Kesimpulan yang didukung data:** RP2 final aman, memenuhi target waktu di container, dan jauh lebih baik daripada RP2 versi naskah. RP2 **tidak** lebih
+baik secara umum daripada ulang penuh (RP1) atau Field D* + DWA (RP3): ia menukar kehalusan, panjang, dan gerak mundur dengan jalur lama yang lebih utuh.
+
+![SR akhir](akhir/grafik/1_sr_akhir.png)
+![Laju mundur](akhir/grafik/2_mundur.png)
+
+## Kriteria keberhasilan (evaluasi pertama, RP2 versi naskah)
 
 | Kriteria | Hasil | Status |
 |---|---|---|
@@ -240,6 +296,8 @@ python -m scripts.uji_baru --jalan --jobs 3 && python -m scripts.uji_baru
 python -m scripts.setel_pembanding --jobs 4
 for f in inflasi global replan waktu heading; do python -m scripts.eval_pembanding --fase $f; done
 python -m scripts.analisis_pembanding && python -m scripts.grafik_pembanding
+# evaluasi akhir dengan metode final
+python -m scripts.evaluasi_akhir --fase jalan --jobs 3 && python -m scripts.evaluasi_akhir --fase analisis
 # uji R8 pada instans baru
 python -m scripts.uji_r8 --fase jalan --jobs 4 && python -m scripts.uji_r8 --fase analisis && python -m scripts.grafik_uji_r8
 ```

@@ -68,7 +68,7 @@ def quality(d, f):
     plt.close(fig)
 
 
-def ecdf(L, t_bud, f):
+def ecdf(L, t_bud, f, judul="L1–L4"):
     fig, ax = plt.subplots(figsize=(6.4, 3.9))
     L = L[L.group != "L5"]
     for m, c in (("RP0", BLUE), ("RP1", ORANGE), ("RP2", AQUA)):
@@ -77,7 +77,7 @@ def ecdf(L, t_bud, f):
     ax.axvline(t_bud, color=INK2, lw=1.5, ls=(0, (6, 4)))
     ax.annotate(f"t_bud = {t_bud:.1f} s".replace(".", ","), (t_bud, 4), (4, 0), textcoords="offset points", color=INK2)
     ax.set(xlabel="t_rep (s)", ylabel="Persen run (%)", ylim=(0, 101), xlim=(0, None))
-    ax.set_title("Sebaran waktu perencanaan ulang, L1–L4", loc="left", pad=26)
+    ax.set_title(f"Sebaran waktu perencanaan ulang, {judul}", loc="left", pad=26)
     ax.legend(frameon=False, loc="lower left", bbox_to_anchor=(-0.02, 1.0), ncol=3, fontsize=8, handlelength=1.5, columnspacing=1.2)
     ax.xaxis.set_major_formatter(COMMA)
     fig.tight_layout()

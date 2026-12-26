@@ -83,6 +83,23 @@ def klaim(d, d_margin, t_bud, hasil=None):
     return out
 
 
+def tambahan(d, t_bud, out, n=2000):
+    """Eksploratif, ditulis setelah hasil terlihat: p95 t_rep RP2 per skenario dengan selang bootstrap atas instans, dan peran tenggat."""
+    rng, rows, r = np.random.default_rng(0), [], d[d.aktif]
+    for v, q0 in [*r.groupby("var"), ("Semua aktif", r)]:
+        for m in ("RP2", "RP1"):
+            q = q0[q0.method == m]
+            g = [x.t_rep.to_numpy() for _, x in q.groupby("id")]
+            b = [np.percentile(np.concatenate([g[j] for j in rng.integers(0, len(g), len(g))]), 95) for _ in range(n)]
+            lo, hi = np.percentile(b, [2.5, 97.5])
+            rows.append({"Skenario": v, "Strategi": m, "run": len(q), "p95 t_rep (s) [95%]": f"{num(float(np.percentile(q.t_rep, 95)))} [{num(float(lo))}; {num(float(hi))}]",
+                         "run > 1,0 s": f"{num(100 * float((q.t_rep > t_bud).mean()), 1)}%", "run ≥ 0,9 s": f"{num(100 * float((q.t_rep >= 0.9).mean()), 1)}%",
+                         "PSO dipakai": f"{100 * (q.used_pso.astype(str) == 'True').mean():.0f}%"})
+    t = pd.DataFrame(rows)
+    t.to_csv(out / "7_tambahan_waktu.csv", index=False)
+    return md(t, "Tabel 7. Tambahan (eksploratif): p95 t_rep per skenario", "Tidak direncanakan; dibuat setelah hasil terlihat. Selang = bootstrap atas instans.")
+
+
 def analisis(f, out, P):
     from scripts.grafik_evaluasi import NAMES, ecdf, pct_bars
     out.mkdir(parents=True, exist_ok=True)
@@ -131,6 +148,7 @@ def analisis(f, out, P):
     F = fmt_mc(q)
     F.insert(0, "SR", list(q.ukuran))
     parts.append(md(F, "Tabel 6. McNemar SR per instans (≥ 15/30 seed), L1–L4"))
+    parts.append(tambahan(d, P.replan.t_bud, out))
     (out / "tabel.md").write_text("\n".join(parts), encoding="utf-8")
     g = out.parent / "grafik"
     g.mkdir(exist_ok=True)
@@ -138,7 +156,7 @@ def analisis(f, out, P):
     q, ms = d[d.group != "L5"], ["RP0", "RP1", "RP3", "RP2N", "RP2"]
     pct_bars(q.groupby(["var", "method"]).ok_akhir.mean().to_dict(), [v for v in order if v[:2] != "L5"], ms, "RP2", "SR akhir perencanaan ulang, 147 instans baru", "Run (%)", g / "1_sr_akhir.png")
     pct_bars(k.groupby(["var", "method"]).mundur.mean().to_dict(), [f"{a} {b}" for a, b in AKTIF], ms, "RP2", "Perbaikan yang memuat manuver mundur, lebih kecil lebih baik", "Run (%)", g / "2_mundur.png")
-    ecdf(d[d.aktif], P.replan.t_bud, g / "3_t_rep.png")
+    ecdf(d[d.aktif], P.replan.t_bud, g / "3_t_rep.png", "L1 10/15 m, L2, L3")
     return parts
 
 

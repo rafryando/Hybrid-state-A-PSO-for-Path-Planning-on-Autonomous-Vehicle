@@ -80,5 +80,6 @@ Pilihan yang bisa dibahas (belum diterapkan):
   sebelum HOLD. Pada 126 instans baru laju mundur turun 44,7 poin dibanding s_rejoin 10 m (`docs/rencana_uji_baru.md`).
 - **R8:** Hybrid A*-PSO dibatasi 10.000 ekspansi, lalu Field D* + DWA bila gagal. Pada 40 instans L4 baru rute ditemukan di 40 instans, naskah 9
   (`docs/rencana_uji_r8.md`).
-- Bila disetujui: tulis di Subbab 3.2.2.6 dan Tabel 3.7, tambahkan Field D* dan DWA ke Bab 2, lalu jalankan satu evaluasi akhir L1–L5 dengan metode final.
+- Bila disetujui: tulis di Subbab 3.2.2.6 dan Tabel 3.7, tambahkan Field D* dan DWA ke Bab 2. Evaluasi akhir
+  L1–L5 sudah dijalankan dengan metode ini (2026-12-26, `hasil_evaluasi/akhir/`) dan harus diulang bila metode diubah.
 - Bila tidak: `--config rev14` atau kembalikan bagian `replan` di `planner_tuned.yaml`.

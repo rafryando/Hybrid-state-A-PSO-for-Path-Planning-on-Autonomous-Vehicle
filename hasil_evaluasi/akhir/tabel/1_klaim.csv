@@ -1,0 +1,9 @@
+Kode,Klaim,Hasil,Status
+A1,Nol pelanggaran kinematika,0 pada 10708 run yang mengirim jalur,terbukti
+A2,"d_min ≥ 0,3 m","minimum 0,3464 m (validator dan audit)",terbukti
+A3,Hanya mengirim jalur yang lolos validator,0 jalur tidak lolos; 0 jalur terkirim di L5,terbukti
+K4,"p95 t_rep RP2 ≤ 1,0 s","p95 0,981 s, maks 1,095 s, 2,7% run > 1,0 s",terbukti
+H1,RP2 mengganti bagian jalur lebih kecil,"50,190 vs RP0 94,149 (p < 0,001, r 1,00); 50,190 vs RP1 94,149 (p < 0,001, r 1,00)",terbukti
+H2,Laju mundur lebih kecil daripada versi naskah,"0,000 vs RP2N 100,000 (p < 0,001, r 1,00)",terbukti
+H3,SR akhir L1–L4 lebih tinggi,"126/126 vs RP0 113/126 (p < 0,001); RP1 113/126 (p < 0,001); RP2N 110/126 (p < 0,001)",terbukti
+H4,t_rep lebih kecil,"0,877 vs RP1 0,968 (p < 0,001, r 0,64)",terbukti
